@@ -124,8 +124,10 @@ failing executable invariant and a repair that passes it. Both negative controls
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
 not a representative sample of production defects. The historical local Qwen results in
 [`RESULTS.md`](RESULTS.md) cover v0.3.0 and a prior ten-case v0.1 suite. They do not measure
-v0.3.1. The lineage cases test explicit source identifiers; they do not measure
-cell-level lineage through arbitrary SQL or query plans. The duplicate-split case detects exact
+v0.3.1. A new 0.3.1 local Qwen baseline is now recorded there. It detected defects, but it
+flagged every clean control and is not reliable evidence for production use. The lineage cases
+test explicit source identifiers; they do not measure cell-level lineage through arbitrary SQL
+or query plans. The duplicate-split case detects exact
 row repeats only. It does not detect near-duplicates or semantic duplicates.
 
 See the [market scan and evidence gates](docs/market-scan.md) for nearby projects, the current

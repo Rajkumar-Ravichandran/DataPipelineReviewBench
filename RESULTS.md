@@ -1,5 +1,39 @@
 # Local pilot results
 
+## Version 0.3.1 end-to-end baseline
+
+Date: 2026-12-20. One local Qwen run used the 48-case blind challenge: 28 positive cases and
+20 clean controls. The challenge had SHA-256 `9edc57e1db80052eb1dd15f5ef85608d31d33971fb66673fe83f5fc60de073ee`.
+The run used `qwen3.5:4b`, model digest `7f3251fa6878`, Ollama `0.40.25`, temperature 0,
+seed 42, and disabled thinking. Runtime was 141 seconds. All 48 requests returned valid JSON.
+
+| Precision | Recall | F1 | Exact family | Exact span | Clean controls with alerts |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.375 | 0.643 | 0.474 | 0.857 | 0.524 | 20/20 |
+
+The model detected 18 defects and missed 10. It reported 30 false positives, including at least
+one finding for every clean control. Its positive-case span recall was 0.750. Confidence was
+poorly calibrated on emitted findings (Brier score 0.565; expected calibration error 0.574).
+These values describe one deterministic run on a small, synthetic, author-selected suite. They
+do not estimate performance on production code. The result is a baseline for later held-out
+prompt or model experiments. Do not tune a prompt on these same cases and report the result as
+independent evidence.
+
+| Defect family | Positive cases | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Evaluation contamination | 3 | 0.667 | 0.667 | 0.667 |
+| Group split | 5 | 0.600 | 0.600 | 0.600 |
+| Join fanout | 4 | 0.200 | 0.250 | 0.222 |
+| Label leakage | 3 | 0.250 | 0.667 | 0.364 |
+| Lineage loss | 3 | 0.600 | 1.000 | 0.750 |
+| Metric misuse | 2 | 0.250 | 0.500 | 0.333 |
+| Preprocessing leakage | 4 | 0.500 | 0.750 | 0.600 |
+| Target leakage | 1 | 0.250 | 1.000 | 0.400 |
+| Temporal split | 3 | 0.250 | 0.667 | 0.364 |
+
+Raw responses, predictions, metrics, the prompt, and run metadata are saved in
+[`runs/qwen3.5-4b-v0.3.1-20261220`](runs/qwen3.5-4b-v0.3.1-20261220).
+
 ## Version 0.3.0 lineage pilot
 
 Date: 2026-12-20. One local Qwen run used the 46-case blind challenge: 27 positive cases and
