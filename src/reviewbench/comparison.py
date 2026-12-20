@@ -45,6 +45,12 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise ReviewBenchError("positive per_case records need gold findings")
         if row["kind"] == "negative_control" and row["gold_findings"] != 0:
             raise ReviewBenchError("negative-control per_case records cannot have gold findings")
+        if row["kind"] == "negative_control" and (
+            row["true_positives"] != 0 or row["false_negatives"] != 0
+        ):
+            raise ReviewBenchError(
+                "negative-control per_case records cannot have true positives or false negatives"
+            )
         if row["predicted_findings"] != row["true_positives"] + row["false_positives"]:
             raise ReviewBenchError("per_case prediction counts are inconsistent")
         if row["gold_findings"] != row["true_positives"] + row["false_negatives"]:
@@ -54,7 +60,25 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
         raise ReviewBenchError("run metrics need at least one positive case")
     if not any(row["kind"] == "negative_control" for row in result.values()):
         raise ReviewBenchError("run metrics need at least one negative control")
+    _validate_aggregate_counts(metrics, result.values())
     return result
+
+
+def _validate_aggregate_counts(
+    metrics: dict[str, Any], rows: Any
+) -> None:
+    """Reject run reports whose top-level counts disagree with per-case evidence."""
+    totals = {
+        "true_positives": sum(row["true_positives"] for row in rows),
+        "false_positives": sum(row["false_positives"] for row in rows),
+        "false_negatives": sum(row["false_negatives"] for row in rows),
+    }
+    for metric, total in totals.items():
+        value = metrics.get(metric)
+        if isinstance(value, bool) or not isinstance(value, int) or value != total:
+            raise ReviewBenchError(
+                f"run {metric} does not match per_case records"
+            )
 
 
 def _aggregate(rows: list[dict[str, Any]]) -> dict[str, float]:

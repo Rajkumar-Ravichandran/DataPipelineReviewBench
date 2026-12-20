@@ -30,6 +30,9 @@ def _metrics(candidate: bool = False) -> dict:
         "challenge_sha256": "challenge-digest",
         "answer_key_sha256": "answer-digest",
         "case_count": len(cases),
+        "true_positives": sum(row["true_positives"] for row in cases),
+        "false_positives": sum(row["false_positives"] for row in cases),
+        "false_negatives": sum(row["false_negatives"] for row in cases),
         "per_case": cases,
     }
 
@@ -113,6 +116,20 @@ class RunComparisonTests(unittest.TestCase):
         candidate["case_count"] = 5
         self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
         with self.assertRaisesRegex(ReviewBenchError, "case_count"):
+            compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
+
+    def test_rejects_aggregate_counts_that_disagree_with_case_records(self) -> None:
+        candidate = _metrics(candidate=True)
+        candidate["false_positives"] = 1
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "false_positives.*per_case"):
+            compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
+
+    def test_rejects_true_positive_in_negative_control(self) -> None:
+        candidate = _metrics(candidate=True)
+        candidate["per_case"][-1]["true_positives"] = 1
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "negative-control.*true positives"):
             compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
 
     def test_cli_writes_reviewable_json(self) -> None:
