@@ -30,7 +30,7 @@ class ReviewBenchTests(unittest.TestCase):
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
         self.assertEqual(manifest["protocol_version"], 2)
-        self.assertEqual(manifest["catalog_version"], "0.4.0")
+        self.assertEqual(manifest["catalog_version"], "0.4.1")
         package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(package["project"]["version"], manifest["catalog_version"])
         self.assertEqual(__version__, manifest["catalog_version"])
@@ -39,6 +39,13 @@ class ReviewBenchTests(unittest.TestCase):
         result = verify_cases(ROOT)
         self.assertEqual(result["positive_cases"], 30)
         self.assertEqual(result["negative_controls"], 20)
+
+        cases_by_id = {case["case_id"]: case for case in cases}
+        gold_by_id = {row["case_id"]: row for row in gold}
+        join_lines = (ROOT / cases_by_id["DPB-049"]["source"]).read_text(encoding="utf-8").splitlines()
+        self.assertIn("if order[\"customer\"] == status[\"customer\"]", join_lines[gold_by_id["DPB-049"]["findings"][0]["start_line"] - 1])
+        lineage_lines = (ROOT / cases_by_id["DPB-050"]["source"]).read_text(encoding="utf-8").splitlines()
+        self.assertIn("result = {", lineage_lines[gold_by_id["DPB-050"]["findings"][0]["start_line"] - 1])
 
     def test_export_omits_gold_and_repairs_and_is_hash_checked(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,5 +1,30 @@
 # Local pilot results
 
+## Version 0.4.0 context-case pilot
+
+Date: 2026-12-20. One local Qwen run used the 50-case v0.4.0 challenge: 30 positive cases,
+20 clean controls, and two cases with separate contract context files. The model was
+`qwen3.5:4b` (digest `7f3251fa6878`) through Ollama `0.40.25`, with temperature 0 and seed 44.
+The run took 157.1 seconds. All 50 requests returned valid JSON. No hosted model API was used.
+
+The inference used the v0.4.0 prompt and challenge. I rescored its saved predictions after I
+corrected both context-case gold spans in v0.4.1. The challenge hash stayed the same; the score
+artifact records the corrected answer-key hash.
+
+| Precision | Recall | F1 | Exact family | Exact span | Positive-case span recall | Clean controls with alerts |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.420 | 0.700 | 0.525 | 0.955 | 0.545 | 0.733 | 20/20 |
+
+The model found both context-dependent defects. For `DPB-049`, it reported lines 13–15, which
+overlap the gold join condition on line 14. For `DPB-050`, it reported the defective aggregate
+assignment on line 5. The model also produced false alarms on all 20 clean controls. Its
+confidence Brier score was 0.513 and its ten-bin expected calibration error was 0.521. This is
+one run on two synthetic context cases. It does not show reliable context review or production
+performance.
+
+The challenge, prompt, raw responses, predictions, corrected metrics, and run metadata are in
+[`docs/evaluations/qwen3.5-4b-v0.4.0-seed44`](docs/evaluations/qwen3.5-4b-v0.4.0-seed44/).
+
 ## Version 0.3.1 end-to-end baseline
 
 Date: 2026-12-20. One local Qwen run used the 48-case blind challenge: 28 positive cases and

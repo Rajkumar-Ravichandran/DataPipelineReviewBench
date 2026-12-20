@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from reviewbench import __version__
 from reviewbench.core import (
     PROTOCOL_VERSION,
     ReviewBenchError,
@@ -211,6 +212,8 @@ def run_local_model(challenge_dir: str | Path, output_dir: str | Path, model: st
         responses_path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in response_rows), encoding="utf-8")
         run = {
             "protocol_version": PROTOCOL_VERSION,
+            "benchmark_version": __version__,
+            "catalog_version": challenge_manifest.get("catalog_version"),
             "benchmark": "data-pipeline-reviewbench",
             "challenge_sha256": _sha256(_json_bytes(challenge_manifest)),
             "prompt_template_sha256": prompt_digest,
