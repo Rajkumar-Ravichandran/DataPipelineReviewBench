@@ -6,10 +6,15 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
-from reviewbench.local_model import _NoRedirect, _local_endpoint, parse_model_findings
 from reviewbench import __version__
-
+from reviewbench.core import (
+    ReviewBenchError,
+    export_challenge,
+    load_catalog,
+    score_predictions,
+    verify_cases,
+)
+from reviewbench.local_model import _local_endpoint, _NoRedirect, parse_model_findings
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,6 +67,10 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["precision"], 1.0)
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
+            self.assertEqual(score["confidence_scored_findings"], 27)
+            self.assertEqual(score["confidence_brier_score"], 0.0)
+            self.assertEqual(score["confidence_calibration"]["expected_calibration_error"], 0.0)
+            self.assertEqual(score["confidence_risk_coverage"]["area_under_risk_coverage"], 0.0)
             self.assertEqual(len(score["by_defect"]), 9)
             self.assertTrue(all(row["precision"] == row["recall"] == row["f1"] == 1.0
                                 for row in score["by_defect"].values() if row["support"] > 0))
@@ -69,6 +78,73 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(sum(row["true_positives"] for row in score["by_defect"].values()), score["true_positives"])
             self.assertEqual(sum(row["false_positives"] for row in score["by_defect"].values()), score["false_positives"])
             self.assertEqual(sum(row["false_negatives"] for row in score["by_defect"].values()), score["false_negatives"])
+
+    def test_finding_confidence_scores_correctness_and_risk_coverage(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            _manifest, cases, gold = load_catalog(ROOT)
+            positive = next(case for case in cases if case["kind"] == "positive")
+            negative = next(case for case in cases if case["kind"] == "negative_control")
+            gold_finding = next(row["findings"][0] for row in gold if row["case_id"] == positive["case_id"])
+            negative_source = (challenge / negative["source"]).read_text(encoding="utf-8")
+            rows = [
+                {"case_id": positive["case_id"], "findings": [{
+                    "case_id": positive["case_id"], **gold_finding,
+                    "summary": "Correct finding with low confidence.", "confidence": 0.1,
+                }]},
+                {"case_id": negative["case_id"], "findings": [{
+                    "case_id": negative["case_id"], "defect": "target_leakage",
+                    "start_line": 1, "end_line": len(negative_source.splitlines()),
+                    "summary": "False finding with high confidence.", "confidence": 0.9,
+                }]},
+            ]
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            risk = score["confidence_risk_coverage"]
+
+            self.assertEqual(score["confidence_scored_findings"], 2)
+            positive_case_score = next(
+                row for row in score["per_case"] if row["case_id"] == positive["case_id"]
+            )
+            self.assertEqual(
+                positive_case_score["confidence_outcomes"],
+                [{"confidence": 0.1, "correct": True}],
+            )
+            self.assertAlmostEqual(score["confidence_brier_score"], 0.81)
+            self.assertAlmostEqual(score["confidence_calibration"]["expected_calibration_error"], 0.9)
+            self.assertEqual(risk["points"][1]["risk"], 1.0)
+            self.assertEqual(risk["points"][1]["coverage"], 0.5)
+            self.assertAlmostEqual(risk["area_under_risk_coverage"], 0.75)
+
+            rows[1]["findings"][0]["confidence"] = 0.1
+            predictions.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            tied = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            tied_points = tied["confidence_risk_coverage"]["points"]
+            self.assertEqual(len(tied_points), 2)
+            self.assertEqual(tied_points[1]["coverage"], 1.0)
+            self.assertEqual(tied_points[1]["risk"], 0.5)
+
+    def test_rejects_unbounded_integer_confidence_without_crashing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text(
+                json.dumps({"case_id": "DPB-001", "findings": [{
+                    "case_id": "DPB-001", "defect": "target_leakage",
+                    "start_line": 5, "end_line": 5, "summary": "bad confidence",
+                    "confidence": 10**400,
+                }]}) + "\n",
+                encoding="utf-8",
+            )
+
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+
+            self.assertEqual(score["confidence_scored_findings"], 0)
+            self.assertEqual(score["false_positives"], 1)
 
     def test_wrong_family_and_out_of_range_findings_are_false_positives(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -88,6 +164,8 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["exact_family_rate"], 0.0)
             self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 27)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
+            self.assertEqual(score["confidence_scored_findings"], 1)
+            self.assertEqual(score["confidence_brier_score"], 0.25)
             self.assertEqual(score["by_defect"]["group_split"]["false_positives"], 1)
             self.assertGreater(score["by_defect"]["label_leakage"]["false_negatives"], 0)
             self.assertEqual(score["by_defect"]["target_leakage"]["false_positives"], 1)

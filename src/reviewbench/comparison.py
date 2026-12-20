@@ -45,6 +45,12 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise ReviewBenchError("positive per_case records need gold findings")
         if row["kind"] == "negative_control" and row["gold_findings"] != 0:
             raise ReviewBenchError("negative-control per_case records cannot have gold findings")
+        if row["kind"] == "negative_control" and (
+            row["true_positives"] != 0 or row["false_negatives"] != 0
+        ):
+            raise ReviewBenchError(
+                "negative-control per_case records cannot have true positives or false negatives"
+            )
         if row["predicted_findings"] != row["true_positives"] + row["false_positives"]:
             raise ReviewBenchError("per_case prediction counts are inconsistent")
         if row["gold_findings"] != row["true_positives"] + row["false_negatives"]:
@@ -54,20 +60,76 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
         raise ReviewBenchError("run metrics need at least one positive case")
     if not any(row["kind"] == "negative_control" for row in result.values()):
         raise ReviewBenchError("run metrics need at least one negative control")
+    _validate_aggregate_counts(metrics, result.values())
+    confidence_presence = ["confidence_outcomes" in row for row in result.values()]
+    if any(confidence_presence) and not all(confidence_presence):
+        raise ReviewBenchError("confidence outcomes must be present for every case or none")
+    for row in result.values():
+        if "confidence_outcomes" not in row:
+            continue
+        outcomes = row["confidence_outcomes"]
+        if not isinstance(outcomes, list):
+            raise ReviewBenchError("per_case confidence_outcomes must be a list")
+        if len(outcomes) > row["predicted_findings"]:
+            raise ReviewBenchError("per_case confidence outcomes exceed predicted findings")
+        for outcome in outcomes:
+            if not isinstance(outcome, dict):
+                raise ReviewBenchError("per_case confidence outcome is invalid")
+            confidence = outcome.get("confidence")
+            if (
+                isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not 0 <= confidence <= 1
+                or not isinstance(outcome.get("correct"), bool)
+            ):
+                raise ReviewBenchError("per_case confidence outcome is invalid")
     return result
 
 
-def _aggregate(rows: list[dict[str, Any]]) -> tuple[float, float]:
+def _validate_aggregate_counts(
+    metrics: dict[str, Any], rows: Any
+) -> None:
+    """Reject run reports whose top-level counts disagree with per-case evidence."""
+    totals = {
+        "true_positives": sum(row["true_positives"] for row in rows),
+        "false_positives": sum(row["false_positives"] for row in rows),
+        "false_negatives": sum(row["false_negatives"] for row in rows),
+    }
+    for metric, total in totals.items():
+        value = metrics.get(metric)
+        if isinstance(value, bool) or not isinstance(value, int) or value != total:
+            raise ReviewBenchError(
+                f"run {metric} does not match per_case records"
+            )
+
+
+def _aggregate(rows: list[dict[str, Any]]) -> dict[str, float | None]:
     true_positives = sum(row["true_positives"] for row in rows)
     false_positives = sum(row["false_positives"] for row in rows)
     false_negatives = sum(row["false_negatives"] for row in rows)
+    precision = true_positives / (true_positives + false_positives) if true_positives + false_positives else 0.0
+    recall = true_positives / (true_positives + false_negatives) if true_positives + false_negatives else 0.0
     f1 = (
         2 * true_positives / (2 * true_positives + false_positives + false_negatives)
         if 2 * true_positives + false_positives + false_negatives else 0.0
     )
     controls = [row for row in rows if row["kind"] == "negative_control"]
     alert_rate = sum(row["predicted_findings"] > 0 for row in controls) / len(controls)
-    return f1, alert_rate
+    scores: dict[str, float | None] = {
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "negative_control_alert_rate": alert_rate,
+    }
+    if rows and all("confidence_outcomes" in row for row in rows):
+        outcomes = [outcome for row in rows for outcome in row["confidence_outcomes"]]
+        scores["confidence_brier_score"] = (
+            sum((outcome["confidence"] - float(outcome["correct"])) ** 2 for outcome in outcomes)
+            / len(outcomes)
+            if outcomes
+            else None
+        )
+    return scores
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -139,6 +201,10 @@ def compare_run_metrics(
             or base_row["gold_findings"] != other["gold_findings"]
         ):
             raise ReviewBenchError(f"case definition differs between runs: {case_id}")
+    baseline_has_confidence = all("confidence_outcomes" in row for row in base_cases.values())
+    candidate_has_confidence = all("confidence_outcomes" in row for row in candidate_cases.values())
+    if baseline_has_confidence != candidate_has_confidence:
+        raise ReviewBenchError("confidence evidence is present in only one run")
 
     case_ids = sorted(base_cases)
     strata = {
@@ -147,12 +213,12 @@ def compare_run_metrics(
     }
     base_rows = [base_cases[case_id] for case_id in case_ids]
     candidate_rows = [candidate_cases[case_id] for case_id in case_ids]
-    base_f1, base_alert_rate = _aggregate(base_rows)
-    candidate_f1, candidate_alert_rate = _aggregate(candidate_rows)
+    baseline_scores = _aggregate(base_rows)
+    candidate_scores = _aggregate(candidate_rows)
 
     rng = random.Random(seed)
-    f1_differences = []
-    alert_rate_differences = []
+    differences = {metric: [] for metric in baseline_scores if metric != "confidence_brier_score"}
+    confidence_differences: list[float] = []
     for _ in range(draws):
         sampled_ids = [
             rng.choice(strata[kind])
@@ -161,10 +227,17 @@ def compare_run_metrics(
         ]
         sampled_base = [base_cases[case_id] for case_id in sampled_ids]
         sampled_candidate = [candidate_cases[case_id] for case_id in sampled_ids]
-        sampled_base_f1, sampled_base_alert = _aggregate(sampled_base)
-        sampled_candidate_f1, sampled_candidate_alert = _aggregate(sampled_candidate)
-        f1_differences.append(sampled_candidate_f1 - sampled_base_f1)
-        alert_rate_differences.append(sampled_candidate_alert - sampled_base_alert)
+        sampled_baseline_scores = _aggregate(sampled_base)
+        sampled_candidate_scores = _aggregate(sampled_candidate)
+        for metric, values in differences.items():
+            values.append(
+                sampled_candidate_scores[metric] - sampled_baseline_scores[metric]
+            )
+        if baseline_has_confidence:
+            baseline_brier = sampled_baseline_scores["confidence_brier_score"]
+            candidate_brier = sampled_candidate_scores["confidence_brier_score"]
+            if baseline_brier is not None and candidate_brier is not None:
+                confidence_differences.append(candidate_brier - baseline_brier)
 
     def interval(values: list[float]) -> dict[str, float]:
         return {
@@ -172,7 +245,7 @@ def compare_run_metrics(
             "upper": round(_percentile(values, 0.975), 6),
         }
 
-    return {
+    result: dict[str, Any] = {
         "schema_version": 1,
         "method": "paired stratified case bootstrap percentile interval",
         "challenge_sha256": baseline["challenge_sha256"],
@@ -182,25 +255,43 @@ def compare_run_metrics(
         "draws": draws,
         "seed": seed,
         "baseline": {
-            "f1": round(base_f1, 6),
-            "negative_control_alert_rate": round(base_alert_rate, 6),
+            metric: round(value, 6) if value is not None else None
+            for metric, value in baseline_scores.items()
         },
         "candidate": {
-            "f1": round(candidate_f1, 6),
-            "negative_control_alert_rate": round(candidate_alert_rate, 6),
+            metric: round(value, 6) if value is not None else None
+            for metric, value in candidate_scores.items()
         },
         "candidate_minus_baseline": {
-            "f1": round(candidate_f1 - base_f1, 6),
-            "negative_control_alert_rate": round(candidate_alert_rate - base_alert_rate, 6),
+            metric: round(candidate_scores[metric] - baseline_scores[metric], 6)
+            for metric in differences
         },
         "paired_bootstrap_95_percent_interval": {
-            "f1_difference": interval(f1_differences),
-            "negative_control_alert_rate_difference": interval(alert_rate_differences),
+            f"{metric}_difference": interval(values)
+            for metric, values in differences.items()
         },
         "limits": [
             "Intervals resample benchmark cases within positive and negative-control strata.",
-            "Intervals describe case-sampling sensitivity only; they do not measure "
-            "model-run variability.",
+            ("Intervals describe case-sampling sensitivity only; they do not measure "
+             "model-run variability."),
             "The synthetic benchmark cases are not a random sample of production reviews.",
         ],
     }
+    if baseline_has_confidence:
+        baseline_brier = baseline_scores["confidence_brier_score"]
+        candidate_brier = candidate_scores["confidence_brier_score"]
+        result["baseline"]["confidence_brier_score"] = (
+            round(baseline_brier, 6) if baseline_brier is not None else None
+        )
+        result["candidate"]["confidence_brier_score"] = (
+            round(candidate_brier, 6) if candidate_brier is not None else None
+        )
+        if baseline_brier is not None and candidate_brier is not None:
+            result["candidate_minus_baseline"]["confidence_brier_score"] = round(
+                candidate_brier - baseline_brier, 6
+            )
+        result["paired_bootstrap_95_percent_interval"]["confidence_brier_score_difference"] = (
+            interval(confidence_differences) if len(confidence_differences) >= 100 else None
+        )
+        result["confidence_brier_valid_draws"] = len(confidence_differences)
+    return result

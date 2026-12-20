@@ -58,6 +58,9 @@ coverage.
 - Report precision, recall, F1, false positives per negative-control case, and localization
   accuracy. The score report also breaks precision, recall, F1, and error counts down by defect
   family.
+- Score confidence on valid emitted findings with Brier score, fixed-width calibration error,
+  and a tied-score-safe risk-coverage curve. These measures describe confidence in reported
+  findings only; recall measures defects that the reviewer did not report.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
 - Keep model-generated scores out of the ground truth. The scorer uses exact, documented
@@ -95,8 +98,8 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
 ```
 
 Compare two runs on the same challenge and answer key. This command resamples paired cases
-within the positive and clean-control groups. It reports percentile intervals for the F1 and
-clean-control alert-rate differences:
+within the positive and clean-control groups. It reports percentile intervals for precision,
+recall, F1, clean-control alert-rate, and confidence Brier-score differences:
 
 ```sh
 reviewbench compare-runs ./runs/baseline/metrics.json ./runs/candidate/metrics.json \
@@ -105,7 +108,12 @@ reviewbench compare-runs ./runs/baseline/metrics.json ./runs/candidate/metrics.j
 
 Use the intervals as case-sampling sensitivity checks for this suite. They do not measure
 variation across model calls, prompts, seeds, or production codebases. The two runs must have
-matching challenge and answer-key hashes and the same per-case records.
+matching challenge and answer-key hashes and the same per-case records. The Brier interval
+resamples whole cases, so all findings from a task stay together. It covers emitted, valid
+findings only. Resamples with no confidence-scored findings in either run do not contribute to
+that interval; the report shows the valid draw count and omits the interval when fewer than 100
+draws remain. Lower Brier scores indicate better probability accuracy. They do not show whether
+the benchmark is representative of production reviews.
 
 `run-local` sends only challenge tasks and source to Ollama on `127.0.0.1`. It records the
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and

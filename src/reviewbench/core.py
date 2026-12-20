@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import shutil
 import subprocess
 import sys
@@ -197,9 +196,78 @@ def _validate_finding(finding: Any, case_id: str, source_lines: int | None, *, a
         if not isinstance(finding.get("summary"), str) or not finding["summary"].strip():
             return "summary must be non-empty text"
         confidence = finding.get("confidence")
-        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+        if (
+            isinstance(confidence, bool)
+            or not isinstance(confidence, (int, float))
+            or not 0 <= confidence <= 1
+        ):
             return "confidence must be finite and from 0 through 1"
     return None
+
+
+def _confidence_metrics(outcomes: list[tuple[float, bool]], bins: int = 10) -> dict[str, Any]:
+    """Score confidence on emitted, valid findings; missed findings have no confidence."""
+    n = len(outcomes)
+    if not n:
+        return {
+            "n": 0,
+            "brier_score": None,
+            "calibration": {"method": f"{bins} equal-width bins", "expected_calibration_error": None, "bins": []},
+            "risk_coverage": {"method": "descending-confidence; tied scores kept together", "area_under_risk_coverage": None, "base_risk": None, "points": []},
+        }
+
+    brier = sum((confidence - float(correct)) ** 2 for confidence, correct in outcomes) / n
+    bucketed: dict[int, list[tuple[float, bool]]] = {index: [] for index in range(bins)}
+    by_confidence: dict[float, list[bool]] = {}
+    for confidence, correct in outcomes:
+        bucketed[min(int(confidence * bins), bins - 1)].append((confidence, correct))
+        by_confidence.setdefault(confidence, []).append(correct)
+
+    calibration_bins = []
+    ece = 0.0
+    for index, values in bucketed.items():
+        if not values:
+            continue
+        mean_confidence = sum(confidence for confidence, _ in values) / len(values)
+        accuracy = sum(correct for _, correct in values) / len(values)
+        ece += len(values) / n * abs(mean_confidence - accuracy)
+        calibration_bins.append({
+            "lower": index / bins,
+            "upper": (index + 1) / bins,
+            "n": len(values),
+            "mean_confidence": mean_confidence,
+            "accuracy": accuracy,
+        })
+
+    selected = errors = 0
+    area = 0.0
+    previous_coverage = 0.0
+    risk_points = [{"coverage": 0.0, "risk": 0.0, "minimum_confidence": None}]
+    for confidence in sorted(by_confidence, reverse=True):
+        members = by_confidence[confidence]
+        selected += len(members)
+        errors += sum(not correct for correct in members)
+        coverage = selected / n
+        risk = errors / selected
+        area += (coverage - previous_coverage) * risk
+        risk_points.append({"coverage": coverage, "risk": risk, "minimum_confidence": confidence})
+        previous_coverage = coverage
+
+    return {
+        "n": n,
+        "brier_score": brier,
+        "calibration": {
+            "method": f"{bins} equal-width bins",
+            "expected_calibration_error": ece,
+            "bins": calibration_bins,
+        },
+        "risk_coverage": {
+            "method": "descending-confidence; tied scores kept together",
+            "area_under_risk_coverage": area,
+            "base_risk": errors / n,
+            "points": risk_points,
+        },
+    }
 
 
 def export_challenge(root: str | Path, output: str | Path) -> dict[str, Any]:
@@ -318,6 +386,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                 raise ReviewBenchError(f"answer-key finding is invalid for {case_id}: {error}")
     tp = fp = fn = exact_span = span_aligned = wrong_family = 0
     invalid = 0
+    confidence_outcomes: list[tuple[float, bool]] = []
     by_defect_counts = {defect: {"true_positives": 0, "false_positives": 0, "false_negatives": 0}
                         for defect in sorted(DEFECTS)}
     per_case = []
@@ -361,6 +430,11 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             by_defect_counts[prediction["defect"]]["true_positives"] += 1
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
                 exact_span += 1
+        case_confidence_outcomes = [
+            (float(prediction["confidence"]), prediction_index in matched_predictions)
+            for prediction_index, prediction in enumerate(valid_predictions)
+        ]
+        confidence_outcomes.extend(case_confidence_outcomes)
         unmatched = [gold for i, gold in enumerate(unmatched) if i not in matched_gold]
         for prediction_index, prediction in enumerate(valid_predictions):
             if prediction_index in matched_predictions:
@@ -388,9 +462,23 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         for gold in unmatched:
             by_defect_counts[gold["defect"]]["false_negatives"] += 1
         fn += len(unmatched)
-        per_case.append({"case_id": case_id, "kind": case_by_id[case_id]["kind"], "gold_findings": len(gold_by_id[case_id]), "predicted_findings": len(predictions_by_id[case_id]), "source_span_hits": case_span_hits, "true_positives": case_tp, "false_positives": case_fp, "false_negatives": case_wrong_family + len(unmatched)})
+        per_case.append({
+            "case_id": case_id,
+            "kind": case_by_id[case_id]["kind"],
+            "gold_findings": len(gold_by_id[case_id]),
+            "predicted_findings": len(predictions_by_id[case_id]),
+            "source_span_hits": case_span_hits,
+            "true_positives": case_tp,
+            "false_positives": case_fp,
+            "false_negatives": case_wrong_family + len(unmatched),
+            "confidence_outcomes": [
+                {"confidence": confidence, "correct": correct}
+                for confidence, correct in case_confidence_outcomes
+            ],
+        })
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
+    confidence = _confidence_metrics(confidence_outcomes)
     positives = [row for row in per_case if row["kind"] == "positive"]
     controls = [row for row in per_case if row["kind"] == "negative_control"]
     positive_detected = sum(row["source_span_hits"] > 0 for row in positives)
@@ -441,6 +529,10 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "wrong_family_findings": wrong_family,
         "exact_span_rate": exact_span / span_aligned if span_aligned else 0.0,
         "exact_family_rate": tp / span_aligned if span_aligned else 0.0,
+        "confidence_scored_findings": confidence["n"],
+        "confidence_brier_score": confidence["brier_score"],
+        "confidence_calibration": confidence["calibration"],
+        "confidence_risk_coverage": confidence["risk_coverage"],
         "by_defect": by_defect,
         "per_case": per_case,
         "limits": ["Synthetic benchmark cases only.", "Finding matching uses defect-family equality and source-span overlap.", "A score does not certify production safety or broad review quality."],
