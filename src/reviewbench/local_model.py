@@ -29,6 +29,7 @@ Choose the most specific defect ID from these definitions:
 - label_leakage: a non-target feature indirectly encodes the outcome or is created after it.
 - metric_misuse: the reported metric does not measure the stated decision objective.
 - evaluation_contamination: test outcomes affect threshold selection, tuning, or model choice.
+- lineage_loss: a requested result cannot be traced to its contributing source records after a transformation.
 Do not report a suspected defect when the code does not support it.
 """
 

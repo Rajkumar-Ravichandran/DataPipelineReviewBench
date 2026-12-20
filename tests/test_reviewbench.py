@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import json
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
 from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
 from reviewbench.local_model import _NoRedirect, _local_endpoint, parse_model_findings
+from reviewbench import __version__
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,18 +18,21 @@ class ReviewBenchTests(unittest.TestCase):
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
         self.assertEqual(manifest["protocol_version"], 1)
-        self.assertEqual(manifest["catalog_version"], "0.2.1")
-        self.assertEqual(len(cases), 40)
-        self.assertEqual(len(gold), 40)
+        self.assertEqual(manifest["catalog_version"], "0.3.0")
+        package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(package["project"]["version"], manifest["catalog_version"])
+        self.assertEqual(__version__, manifest["catalog_version"])
+        self.assertEqual(len(cases), 46)
+        self.assertEqual(len(gold), 46)
         result = verify_cases(ROOT)
-        self.assertEqual(result["positive_cases"], 24)
-        self.assertEqual(result["negative_controls"], 16)
+        self.assertEqual(result["positive_cases"], 27)
+        self.assertEqual(result["negative_controls"], 19)
 
     def test_export_omits_gold_and_repairs_and_is_hash_checked(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "blind"
             result = export_challenge(ROOT, output)
-            self.assertEqual(result["case_count"], 40)
+            self.assertEqual(result["case_count"], 46)
             paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
             self.assertIn("cases.jsonl", paths)
             self.assertTrue(all("gold" not in path and "repair" not in path for path in paths))
@@ -57,7 +62,7 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["precision"], 1.0)
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
-            self.assertEqual(len(score["by_defect"]), 8)
+            self.assertEqual(len(score["by_defect"]), 9)
             self.assertTrue(all(row["precision"] == row["recall"] == row["f1"] == 1.0
                                 for row in score["by_defect"].values() if row["support"] > 0))
             self.assertEqual(score["by_defect"]["target_leakage"]["support"], 1)
@@ -78,10 +83,10 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 0)
             self.assertEqual(score["false_positives"], 2)
-            self.assertEqual(score["false_negatives"], 24)
+            self.assertEqual(score["false_negatives"], 27)
             self.assertEqual(score["wrong_family_findings"], 1)
             self.assertEqual(score["exact_family_rate"], 0.0)
-            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 24)
+            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 27)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
             self.assertEqual(score["by_defect"]["group_split"]["false_positives"], 1)
             self.assertGreater(score["by_defect"]["label_leakage"]["false_negatives"], 0)
@@ -109,7 +114,7 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 1)
             self.assertEqual(score["false_positives"], 1)
-            self.assertEqual(score["false_negatives"], 23)
+            self.assertEqual(score["false_negatives"], 26)
 
     def test_local_model_parser_and_endpoint_are_strict(self):
         findings, error = parse_model_findings('{"case_id":"DPB-001","findings":[]}', "DPB-001")

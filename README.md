@@ -29,9 +29,9 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.2.1 scope
+## Version 0.3.0 scope
 
-Version 0.2.1 covers eight defect families across 24 positive cases and 16 clean controls:
+Version 0.3.0 covers nine defect families across 27 positive cases and 19 clean controls:
 
 | Defect | Required evidence |
 | --- | --- |
@@ -43,6 +43,7 @@ Version 0.2.1 covers eight defect families across 24 positive cases and 16 clean
 | Label leakage | A non-target proxy or post-outcome field reveals the label |
 | Metric misuse | A metric or aggregation hides class imbalance or duplicates |
 | Evaluation contamination | The test set is used for tuning or model selection |
+| Lineage loss | A required result loses the source-record IDs needed for audit drill-down |
 
 Cases use synthetic in-memory data. Each case gives a review task, expected finding, and
 corrected behavior. The project uses Python snippets. It does not claim language-independent
@@ -97,12 +98,13 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
 the deterministic score. It does not send data to a hosted model API.
 
-Version 0.2.1 has 24 positive cases and 16 negative controls. Every positive case has a
+Version 0.3.0 has 27 positive cases and 19 negative controls. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
 not a representative sample of production defects. The local Qwen pilot in
 [`RESULTS.md`](RESULTS.md) also records a prior ten-case v0.1 suite. Do not read it as a
-measurement of v0.2.1.
+measurement of v0.3.0. The lineage cases test explicit source identifiers; they do not measure
+cell-level lineage through arbitrary SQL or query plans.
 
 See the [market scan and evidence gates](docs/market-scan.md) for nearby projects, the current
 scope difference, and the checks required before any broad benchmark claim.
