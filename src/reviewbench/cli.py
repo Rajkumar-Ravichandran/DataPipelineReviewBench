@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from reviewbench.comparison import compare_run_metrics
 from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
 from reviewbench.local_model import run_local_model
 
@@ -30,6 +31,17 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--predictions", type=Path, required=True)
     score.add_argument("--answer-key", type=Path, required=True)
     score.add_argument("--out", type=Path)
+    compare = commands.add_parser(
+        "compare-runs", help="compare two saved runs with paired bootstrap intervals"
+    )
+    compare.add_argument("baseline", type=Path)
+    compare.add_argument("candidate", type=Path)
+    compare.add_argument(
+        "--bootstrap", type=int, default=10_000,
+        help="paired bootstrap draws; minimum 100",
+    )
+    compare.add_argument("--seed", type=int, default=42)
+    compare.add_argument("--out", type=Path, help="optional JSON output path")
     local_run = commands.add_parser("run-local", help="run and score a challenge with local Ollama")
     local_run.add_argument("--challenge", type=Path, required=True)
     local_run.add_argument("--model", required=True)
@@ -47,10 +59,25 @@ def main(argv: list[str] | None = None) -> int:
             result = export_challenge(args.root, args.out)
         elif args.command == "run-local":
             result = run_local_model(args.challenge, args.out, args.model, args.answer_key, prompt_file=args.prompt_file)
+        elif args.command == "compare-runs":
+            result = compare_run_metrics(
+                args.baseline, args.candidate, draws=args.bootstrap, seed=args.seed
+            )
         else:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        if getattr(args, "out", None) and args.command == "score":
+        if getattr(args, "out", None) and args.command in {"score", "compare-runs"}:
+            if args.command == "compare-runs":
+                for input_path in (args.baseline, args.candidate):
+                    try:
+                        matches_input = args.out.samefile(input_path)
+                    except OSError:
+                        matches_input = args.out.resolve() == input_path.resolve()
+                    if matches_input:
+                        raise ReviewBenchError(
+                            "comparison output cannot overwrite an input metrics file"
+                        )
+            args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(rendered, encoding="utf-8")
         else:
             sys.stdout.write(rendered)
