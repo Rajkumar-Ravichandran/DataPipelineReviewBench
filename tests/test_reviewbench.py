@@ -104,6 +104,9 @@ class ReviewBenchTests(unittest.TestCase):
         findings, error = parse_model_findings("not JSON", "DPB-001")
         self.assertTrue(error)
         self.assertEqual(findings, [{"case_id": "DPB-001"}])
+        findings, error = parse_model_findings('{"case_id":"DPB-001","findings":[{"defect":"target_leakage"}]}', "DPB-001")
+        self.assertIsNone(error)
+        self.assertNotIn("case_id", findings[0])
         self.assertEqual(_local_endpoint("http://127.0.0.1:11434"), "http://127.0.0.1:11434/api/chat")
         with self.assertRaisesRegex(ReviewBenchError, "localhost"):
             _local_endpoint("https://api.example.com")

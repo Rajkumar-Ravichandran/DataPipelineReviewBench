@@ -60,9 +60,7 @@ def parse_model_findings(content: str, case_id: str) -> tuple[list[dict[str, Any
         if not isinstance(finding, dict):
             output.append({"case_id": case_id})
             continue
-        item = dict(finding)
-        item.setdefault("case_id", case_id)
-        output.append(item)
+        output.append(dict(finding))
     return output, None
 
 
