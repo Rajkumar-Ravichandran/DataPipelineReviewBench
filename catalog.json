@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.3.0",
+  "catalog_version": "0.3.1",
   "protocol_version": 1,
   "description": "Synthetic Python code-review cases for data-pipeline correctness"
 }

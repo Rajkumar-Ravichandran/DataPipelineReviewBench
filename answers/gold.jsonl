@@ -44,3 +44,5 @@
 {"case_id":"DPB-044","findings":[],"repair":null}
 {"case_id":"DPB-045","findings":[{"defect":"lineage_loss","end_line":3,"start_line":3}],"repair":"answers/repairs/DPB-045.py"}
 {"case_id":"DPB-046","findings":[],"repair":null}
+{"case_id":"DPB-047","findings":[{"defect":"group_split","end_line":2,"start_line":2}],"repair":"answers/repairs/DPB-047.py"}
+{"case_id":"DPB-048","findings":[],"repair":null}

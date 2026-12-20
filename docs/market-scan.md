@@ -29,11 +29,11 @@ invariant that fails on the defect and passes on a separate repair. The benchmar
 clean controls, a blind export, source-span scoring, and deterministic local execution. It
 does not call a model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.3.0 has 27
-positive cases and 19 negative controls. The cases are small and synthetic. They are a
+This distinction is plausible, but it is not yet proven to be useful. Version 0.3.1 has 28
+positive cases and 20 negative controls. The cases are small and synthetic. They are a
 broader protocol suite, not a representative benchmark. The project has no independent
-annotation study. One local Qwen pilot is recorded in `RESULTS.md`; it is too small for a
-general model claim.
+annotation study. The local Qwen pilot in `RESULTS.md` used the earlier v0.3.0 suite; it is too
+small for a general model claim and does not measure the new duplicate-split case.
 
 ## Evidence needed before a benchmark claim
 
