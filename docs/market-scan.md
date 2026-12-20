@@ -28,19 +28,21 @@ case bootstrap still measures case-sampling sensitivity only.
 
 This project evaluates Python data-pipeline snippets. A positive case has an executable
 invariant that fails on the defect and passes on a separate repair. The benchmark also has
-clean controls, a blind export, source-span scoring, and deterministic local execution. It
-does not call a model or make a language-independent claim.
+clean controls, a blind export, source-span scoring, and deterministic local execution. Two
+cases now need a separate context file for a table contract or lineage requirement. This is a
+small protocol probe, not evidence of broad repository-level review ability. It does not call a
+model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.3.1 has 28
+This distinction is plausible, but it is not yet proven to be useful. Version 0.4.0 has 30
 positive cases and 20 negative controls. The cases are small and synthetic. They are a
 broader protocol suite, not a representative benchmark. The project has no independent
-annotation study. The local Qwen pilot in `RESULTS.md` used the earlier v0.3.0 suite; it is too
-small for a general model claim and does not measure the new duplicate-split case.
+annotation study. The local Qwen pilot in `RESULTS.md` used the earlier v0.3.1 suite and does
+not measure the two new context cases.
 
 ## Evidence needed before a benchmark claim
 
-1. Use multi-file examples where the defect depends on data grain, prediction time, or split
-   semantics documented outside the edited line.
+1. Expand multi-file cases across several defect families and add an independent review of the
+   context, gold spans, invariants, and repairs.
 2. Have another reviewer check labels and repairs. Resolve disagreements before scoring.
 3. Add simple deterministic baselines and adversarial output tests. Report each failure mode.
 4. Run several models on an expanded blind export, record model/runtime details, and publish

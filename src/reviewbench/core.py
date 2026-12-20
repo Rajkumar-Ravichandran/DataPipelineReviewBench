@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 DEFECTS = {
     "target_leakage",
     "temporal_split",
@@ -80,8 +80,7 @@ def _safe_file(root: Path, relative: str) -> Path:
     return candidate
 
 
-def _case_source(root: Path, case: dict[str, Any]) -> tuple[str, bytes]:
-    relative = case.get("source")
+def _read_text_source(root: Path, relative: Any) -> tuple[str, bytes]:
     source_path = _safe_file(root, relative)
     if not source_path.is_file():
         raise ReviewBenchError(f"case source must be a regular file: {relative}")
@@ -93,6 +92,19 @@ def _case_source(root: Path, case: dict[str, Any]) -> tuple[str, bytes]:
     if "\r" in text or not text.endswith("\n"):
         raise ReviewBenchError(f"case source must use LF and end with a newline: {relative}")
     return relative, content
+
+
+def _case_source(root: Path, case: dict[str, Any]) -> tuple[str, bytes]:
+    return _read_text_source(root, case.get("source"))
+
+
+def _case_context_files(root: Path, case: dict[str, Any]) -> list[tuple[str, bytes]]:
+    references = case.get("context_files", [])
+    if not isinstance(references, list) or any(not isinstance(path, str) for path in references):
+        raise ReviewBenchError(f"context files must be a list of paths: {case.get('case_id')}")
+    if len(references) != len(set(references)) or case.get("source") in references:
+        raise ReviewBenchError(f"context file paths must be unique and separate from source: {case.get('case_id')}")
+    return [_read_text_source(root, relative) for relative in references]
 
 
 def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -119,11 +131,13 @@ def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]]
         case_id = case.get("case_id")
         if not isinstance(case_id, str) or not case_id or not isinstance(case.get("title"), str) or not isinstance(case.get("task"), str):
             raise ReviewBenchError("case ID must be a non-empty string")
-        if set(case) != {"case_id", "title", "task", "source", "kind"}:
+        required_case_fields = {"case_id", "title", "task", "source", "kind"}
+        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files"}:
             raise ReviewBenchError(f"public case fields are invalid: {case_id}")
         if not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"invalid case kind: {case_id}")
         _case_source(base, case)
+        _case_context_files(base, case)
         label = gold_by_id[case_id]
         if set(label) != {"case_id", "findings", "repair"} or not isinstance(label["findings"], list):
             raise ReviewBenchError(f"answer-key record is invalid: {case_id}")
@@ -282,9 +296,10 @@ def export_challenge(root: str | Path, output: str | Path) -> dict[str, Any]:
         public_cases = []
         for case in cases:
             relative, content = _case_source(base, case)
-            target = out / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
+            for file_relative, file_content in [(relative, content), *_case_context_files(base, case)]:
+                target = out / file_relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(file_content)
             public_cases.append(case)
         (out / "cases.jsonl").write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in public_cases), encoding="utf-8")
         files = []
@@ -339,7 +354,8 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
     ):
         raise ReviewBenchError("challenge case count or IDs are invalid")
     for case in cases:
-        if set(case) != {"case_id", "title", "task", "source", "kind"}:
+        required_case_fields = {"case_id", "title", "task", "source", "kind"}
+        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files"}:
             raise ReviewBenchError("challenge case fields are invalid")
         if not isinstance(case["title"], str) or not isinstance(case["task"], str) or not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"challenge case metadata is invalid: {case['case_id']}")
@@ -347,6 +363,9 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
         source = _safe_file(path, source_name)
         if source_name not in listed_files or not source.is_file():
             raise ReviewBenchError(f"challenge source is missing: {case['case_id']}")
+        for relative, _content in _case_context_files(path, case):
+            if relative not in listed_files:
+                raise ReviewBenchError(f"challenge context file is missing: {case['case_id']}")
     return cases
 
 
@@ -507,6 +526,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "challenge_sha256": _sha256(_json_bytes(challenge_manifest)),
         "answer_key_sha256": _sha256(Path(answer_key_path).read_bytes()),
         "case_count": len(cases),
+        "context_case_count": sum(bool(case.get("context_files")) for case in cases),
         "true_positives": tp,
         "false_positives": fp,
         "false_negatives": fn,
