@@ -20,15 +20,15 @@ invariant that fails on the defect and passes on a separate repair. The benchmar
 clean controls, a blind export, source-span scoring, and deterministic local execution. It
 does not call a model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.1 has eight
-positive cases and two negative controls. The cases are small and synthetic. They are a
-protocol smoke suite, not a representative benchmark. The project has no independent
+This distinction is plausible, but it is not yet proven to be useful. Version 0.2 has 16
+positive cases and eight negative controls. The cases are small and synthetic. They are a
+broader protocol suite, not a representative benchmark. The project has no independent
 annotation study. One local Qwen pilot is recorded in `RESULTS.md`; it is too small for a
 general model claim.
 
 ## Evidence needed before a benchmark claim
 
-1. Expand beyond the smoke suite. Target at least 40 carefully varied cases across all eight
+1. Expand beyond the current suite. Target at least 40 carefully varied cases across all eight
    families, with several clean controls.
 2. Use multi-file examples where the defect depends on data grain, prediction time, or split
    semantics documented outside the edited line.

@@ -8,3 +8,17 @@
 {"case_id":"DPB-008","findings":[{"defect":"evaluation_contamination","end_line":7,"start_line":7}],"repair":"answers/repairs/DPB-008.py"}
 {"case_id":"DPB-009","findings":[],"repair":null}
 {"case_id":"DPB-010","findings":[],"repair":null}
+{"case_id":"DPB-011","findings":[{"defect":"group_split","end_line":3,"start_line":3}],"repair":"answers/repairs/DPB-011.py"}
+{"case_id":"DPB-012","findings":[{"defect":"temporal_split","end_line":3,"start_line":3}],"repair":"answers/repairs/DPB-012.py"}
+{"case_id":"DPB-013","findings":[{"defect":"preprocessing_leakage","end_line":3,"start_line":3}],"repair":"answers/repairs/DPB-013.py"}
+{"case_id":"DPB-014","findings":[{"defect":"join_fanout","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-014.py"}
+{"case_id":"DPB-015","findings":[{"defect":"metric_misuse","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-015.py"}
+{"case_id":"DPB-016","findings":[{"defect":"evaluation_contamination","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-016.py"}
+{"case_id":"DPB-017","findings":[{"defect":"label_leakage","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-017.py"}
+{"case_id":"DPB-018","findings":[{"defect":"group_split","end_line":3,"start_line":3}],"repair":"answers/repairs/DPB-018.py"}
+{"case_id":"DPB-019","findings":[],"repair":null}
+{"case_id":"DPB-020","findings":[],"repair":null}
+{"case_id":"DPB-021","findings":[],"repair":null}
+{"case_id":"DPB-022","findings":[],"repair":null}
+{"case_id":"DPB-023","findings":[],"repair":null}
+{"case_id":"DPB-024","findings":[],"repair":null}
