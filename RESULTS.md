@@ -1,5 +1,24 @@
 # Local pilot results
 
+## Version 0.3.0 lineage pilot
+
+Date: 2026-12-20. One local Qwen run used the 46-case blind challenge: 27 positive cases and
+19 clean controls. The run used `qwen3.5:4b`, model digest `7f3251fa6878`, Ollama `0.40.25`,
+temperature 0, seed 42, and disabled thinking. Runtime was 148 seconds. No request or parse
+errors occurred.
+
+| Precision | Recall | F1 | Exact span | Controls with alerts |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.370 | 0.630 | 0.466 | 0.550 | 19/19 |
+
+For `lineage_loss`, precision was 0.600, recall was 1.000, and F1 was 0.750. The model found
+all three defects and also flagged two of the three lineage controls. It therefore shows
+lineage detection on these small fixtures, but weak discrimination. The model flagged every
+clean control in the full suite. Do not use this run as evidence of production reliability.
+
+The full prompt, responses, predictions, metrics, and run metadata are saved in
+[`runs/qwen3.5-4b-v0.3.0-lineage-20261220`](runs/qwen3.5-4b-v0.3.0-lineage-20261220).
+
 ## Version 0.2.1 expanded-suite pilot
 
 Date: 2026-12-20. These two runs used the same 40-case blind challenge, answer key, local model,
