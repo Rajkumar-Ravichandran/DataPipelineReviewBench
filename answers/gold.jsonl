@@ -46,5 +46,5 @@
 {"case_id":"DPB-046","findings":[],"repair":null}
 {"case_id":"DPB-047","findings":[{"defect":"group_split","end_line":2,"start_line":2}],"repair":"answers/repairs/DPB-047.py"}
 {"case_id":"DPB-048","findings":[],"repair":null}
-{"case_id":"DPB-049","findings":[{"defect":"join_fanout","end_line":16,"start_line":16}],"repair":"answers/repairs/DPB-049.py"}
-{"case_id":"DPB-050","findings":[{"defect":"lineage_loss","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-050.py"}
+{"case_id":"DPB-049","findings":[{"defect":"join_fanout","end_line":14,"start_line":14}],"repair":"answers/repairs/DPB-049.py"}
+{"case_id":"DPB-050","findings":[{"defect":"lineage_loss","end_line":5,"start_line":5}],"repair":"answers/repairs/DPB-050.py"}

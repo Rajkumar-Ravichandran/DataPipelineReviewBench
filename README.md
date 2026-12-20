@@ -29,9 +29,9 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.4.0 scope
+## Version 0.4.1 scope
 
-Version 0.4.0 covers nine defect families across 30 positive cases and 20 clean controls. Two
+Version 0.4.1 covers nine defect families across 30 positive cases and 20 clean controls. Two
 cases include separate repository context files: one defines the valid-time contract for a
 history-table join, and one defines the lineage requirement for an aggregate. Finding spans
 refer to the primary source file. Context files do not change span numbering.
@@ -123,8 +123,12 @@ draws remain. Lower Brier scores indicate better probability accuracy. They do n
 the benchmark is representative of production reviews.
 
 `run-local` sends only challenge tasks and source to Ollama on `127.0.0.1`. It records the
-model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
-the deterministic score. It does not send data to a hosted model API.
+benchmark and catalog versions, model tag and digest, Ollama version, raw responses, latency,
+token counts, parser errors, and deterministic score. It does not send data to a hosted model
+API.
+
+See the [v0.4.0 local Qwen pilot](RESULTS.md#version-040-context-case-pilot) for a saved
+50-case run and its full artifact bundle. It is one run and has weak clean-control performance.
 
 The default local run uses temperature 0 and seed 42. To measure stochastic variation, use the
 same challenge, model and prompt with a non-zero temperature and different seeds. For example,
@@ -148,14 +152,15 @@ These are descriptive results for the supplied seeds. They are not confidence in
 not remove shared benchmark or model bias. Each run records its temperature and seed in
 `run.json` so the run design remains reviewable.
 
-Version 0.4.0 has 30 positive cases and 20 negative controls. Two positive cases require
+Version 0.4.1 has 30 positive cases and 20 negative controls. Two positive cases require
 context from a separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
 not a representative sample of production defects. The historical local Qwen results in
-[`RESULTS.md`](RESULTS.md) cover v0.3.0/v0.3.1 and a prior ten-case v0.1 suite. They do not
-measure v0.4.0. The v0.3.1 local Qwen baseline detected defects, but it
-flagged every clean control and is not reliable evidence for production use. The lineage cases
+[`RESULTS.md`](RESULTS.md) cover v0.3.0/v0.3.1, v0.4.0, and a prior ten-case v0.1 suite. The
+v0.4.0 Qwen run was rescored with the corrected v0.4.1 gold span. It is one local pilot, not
+evidence for production performance. The v0.3.1 Qwen baseline detected defects, but it flagged
+every clean control and is not reliable evidence for production use. The lineage cases
 test explicit source identifiers; they do not measure cell-level lineage through arbitrary SQL
 or query plans. The duplicate-split case detects exact
 row repeats only. It does not detect near-duplicates or semantic duplicates.

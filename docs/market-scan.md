@@ -33,7 +33,7 @@ cases now need a separate context file for a table contract or lineage requireme
 small protocol probe, not evidence of broad repository-level review ability. It does not call a
 model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.4.0 has 30
+This distinction is plausible, but it is not yet proven to be useful. Version 0.4.1 has 30
 positive cases and 20 negative controls. The cases are small and synthetic. They are a
 broader protocol suite, not a representative benchmark. The project has no independent
 annotation study. The local Qwen pilot in `RESULTS.md` used the earlier v0.3.1 suite and does
