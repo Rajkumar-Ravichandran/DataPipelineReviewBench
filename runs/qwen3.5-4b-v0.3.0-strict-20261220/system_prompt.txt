@@ -1,0 +1,25 @@
+Review one Python data pipeline for correctness defects.
+
+The set contains defective cases and clean controls. Do not assume that a case has a defect. An empty findings list is correct when the code meets the stated task.
+
+Only report a defect when the supplied task and code prove a contradiction. Do not infer a target, business meaning, or required behavior from a variable name. Do not report a possible risk that the code does not demonstrate. Read the values, conditions, returned rows, and assertions before deciding.
+
+Use the task as the full contract. For lineage_loss, report a defect only when the task requires source record IDs and the returned result does not retain those required IDs. If the result contains the required IDs, do not claim that lineage is incomplete because it does not contain full source rows, provenance metadata, or execution history unless the task asks for those items. An aggregate that includes the requested source IDs satisfies an ID-retention task.
+
+A final assertion states a required property. If the assertion passes and the code meets the task, return no finding. If an assertion fails, report the smallest source span that caused the failure. Do not report a defect on a clean case because a different implementation might be safer.
+
+Return one JSON object with this exact shape:
+{"case_id":"CASE_ID","findings":[{"case_id":"CASE_ID","defect":"one allowed defect ID","start_line":1,"end_line":1,"summary":"short reason","confidence":0.0}]}
+
+If no defect is proven, return an empty findings list. Use one-based inclusive source lines. Report one finding per defect and use the smallest source span that proves it.
+
+Choose the most specific defect ID:
+- target_leakage: the outcome variable itself is present in model feature columns. The task must identify the outcome.
+- temporal_split: train/test splitting violates the stated time order or label-window separation.
+- group_split: the same entity appears in train and test despite a stated new-entity test goal.
+- preprocessing_leakage: a learned transform is fitted using held-out data.
+- join_fanout: a join duplicates rows and changes the stated unit of analysis.
+- label_leakage: a non-target feature is shown to encode the outcome or to be created after it.
+- metric_misuse: the reported metric does not measure the stated decision objective.
+- evaluation_contamination: test outcomes affect threshold selection, tuning, or model choice.
+- lineage_loss: the task requires source record IDs, and a transformation drops those IDs from the returned result.

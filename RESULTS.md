@@ -19,6 +19,26 @@ clean control in the full suite. Do not use this run as evidence of production r
 The full prompt, responses, predictions, metrics, and run metadata are saved in
 [`runs/qwen3.5-4b-v0.3.0-lineage-20261220`](runs/qwen3.5-4b-v0.3.0-lineage-20261220).
 
+### Strict evidence prompt check
+
+A second run used the same model and challenge with a prompt that required each finding to match
+the explicit task contract. It also stated that retained source IDs satisfy an ID-retention task.
+This was a single prompt comparison, not a tuned or replicated experiment.
+
+| Prompt | Precision | Recall | F1 | Exact span | Controls with alerts | Parse errors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Built-in rubric | 0.370 | 0.630 | 0.466 | 0.550 | 19/19 | 0 |
+| Strict evidence | 0.378 | 0.630 | 0.472 | 0.500 | 18/19 | 1 |
+
+For `lineage_loss`, the strict prompt had precision 0.300, recall 1.000, and F1 0.462. It
+flagged seven findings where only three were correct. The small overall F1 increase does not
+offset the lower lineage precision, lower span accuracy, and one parse error. This prompt is not
+a clear improvement. The false alarms show that this model still does not reliably follow the
+task contract in these cases.
+
+The strict prompt and all raw outputs are saved in
+[`runs/qwen3.5-4b-v0.3.0-strict-20261220`](runs/qwen3.5-4b-v0.3.0-strict-20261220).
+
 ## Version 0.2.1 expanded-suite pilot
 
 Date: 2026-12-20. These two runs used the same 40-case blind challenge, answer key, local model,
