@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import shutil
 import subprocess
 import time
@@ -86,8 +87,22 @@ def _ollama_inventory(model: str) -> dict[str, str]:
 
 def run_local_model(challenge_dir: str | Path, output_dir: str | Path, model: str,
                     answer_key_path: str | Path, base_url: str = "http://127.0.0.1:11434",
-                    prompt_file: str | Path | None = None) -> dict[str, Any]:
+                    prompt_file: str | Path | None = None, *, seed: int = 42,
+                    temperature: float = 0.0) -> dict[str, Any]:
     """Run a saved blind challenge through a localhost Ollama endpoint and score the output."""
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ReviewBenchError("seed must be an integer")
+    try:
+        valid_temperature = (
+            not isinstance(temperature, bool)
+            and isinstance(temperature, (int, float))
+            and math.isfinite(float(temperature))
+            and temperature >= 0
+        )
+    except OverflowError:
+        valid_temperature = False
+    if not valid_temperature:
+        raise ReviewBenchError("temperature must be a finite non-negative number")
     endpoint = _local_endpoint(base_url)
     challenge = Path(challenge_dir).resolve(strict=True)
     challenge_manifest = _read_json(challenge / "challenge.json")
@@ -130,7 +145,7 @@ def run_local_model(challenge_dir: str | Path, output_dir: str | Path, model: st
                 "stream": False,
                 "format": "json",
                 "think": False,
-                "options": {"temperature": 0, "seed": 42, "num_predict": 512},
+                "options": {"temperature": temperature, "seed": seed, "num_predict": 512},
             }
             request = urllib.request.Request(endpoint, data=json.dumps(payload).encode("utf-8"),
                                              headers={"Content-Type": "application/json"}, method="POST")
@@ -169,9 +184,9 @@ def run_local_model(challenge_dir: str | Path, output_dir: str | Path, model: st
             "prompt_template_sha256": prompt_digest,
             "prompt_source": prompt_source,
             **inventory,
-            "temperature": 0,
+            "temperature": temperature,
             "thinking": False,
-            "seed": 42,
+            "seed": seed,
             "endpoint_scope": "localhost only",
             "case_count": len(cases),
             "parse_errors": sum(row["parse_error"] is not None for row in response_rows),

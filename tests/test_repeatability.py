@@ -1,0 +1,140 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from reviewbench.cli import main
+from reviewbench.core import ReviewBenchError
+from reviewbench.local_model import run_local_model
+from reviewbench.repeatability import analyze_repeatability
+
+
+def _write_run(root: Path, name: str, seed: int, *, f1: float, alert: bool) -> Path:
+    directory = root / name
+    directory.mkdir()
+    run = {
+        "protocol_version": 1,
+        "benchmark": "data-pipeline-reviewbench",
+        "challenge_sha256": "challenge-hash",
+        "prompt_template_sha256": "prompt-hash",
+        "model_name": "local-model:tag",
+        "model_id": "model-digest",
+        "ollama_version": "ollama version test",
+        "temperature": 0.2,
+        "thinking": False,
+        "seed": seed,
+    }
+    metrics = {
+        "protocol_version": 1,
+        "case_count": 2,
+        "challenge_sha256": "challenge-hash",
+        "answer_key_sha256": "answer-hash",
+        "precision": 0.8,
+        "recall": f1,
+        "f1": f1,
+        "negative_control_alert_rate": float(alert),
+        "per_case": [
+            {
+                "case_id": "positive-1",
+                "kind": "positive",
+                "gold_findings": 1,
+                "predicted_findings": int(f1 > 0),
+                "true_positives": int(f1 > 0),
+                "false_positives": 0,
+                "false_negatives": int(f1 == 0),
+                "source_span_hits": int(f1 > 0),
+            },
+            {
+                "case_id": "control-1",
+                "kind": "negative_control",
+                "gold_findings": 0,
+                "predicted_findings": int(alert),
+                "true_positives": 0,
+                "false_positives": int(alert),
+                "false_negatives": 0,
+                "source_span_hits": 0,
+            },
+        ],
+    }
+    (directory / "run.json").write_text(json.dumps(run), encoding="utf-8")
+    (directory / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+    return directory
+
+
+class RepeatabilityTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.first = _write_run(self.root, "first", 41, f1=0.5, alert=False)
+        self.second = _write_run(self.root, "second", 42, f1=1.0, alert=True)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def test_reports_score_and_case_variation(self) -> None:
+        report = analyze_repeatability([self.first, self.second])
+
+        self.assertEqual(report["seeds"], [41, 42])
+        self.assertEqual(report["metrics"]["f1"]["mean"], 0.75)
+        self.assertEqual(report["metrics"]["f1"]["range"], 0.5)
+        self.assertEqual(report["metrics"]["f1"]["sample_sd"], 0.353553)
+        self.assertEqual(report["per_case"][0]["positive_detection_rate"], 1.0)
+        self.assertEqual(report["per_case"][1]["alert_rate"], 0.5)
+        self.assertEqual(
+            [row["seed"] for row in report["per_case"][1]["finding_counts_by_seed"]],
+            [41, 42],
+        )
+        self.assertTrue(any("not confidence intervals" in item for item in report["limits"]))
+
+    def test_rejects_duplicate_seeds_and_mismatched_model_settings(self) -> None:
+        duplicate = _write_run(self.root, "duplicate-seed", 41, f1=0.7, alert=False)
+        with self.assertRaisesRegex(ReviewBenchError, "unique seeds"):
+            analyze_repeatability([self.first, duplicate])
+
+        changed = _write_run(self.root, "changed-temperature", 43, f1=0.7, alert=False)
+        run_path = changed / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        run["temperature"] = 0.7
+        run_path.write_text(json.dumps(run), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "same model, prompt"):
+            analyze_repeatability([self.first, changed])
+
+    def test_rejects_different_answer_keys_or_case_sets(self) -> None:
+        changed = _write_run(self.root, "changed-answer", 43, f1=0.7, alert=False)
+        metrics_path = changed / "metrics.json"
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        metrics["answer_key_sha256"] = "other-answer"
+        metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "different answer_key_sha256"):
+            analyze_repeatability([self.first, changed])
+
+    def test_cli_writes_json_and_rejects_overwrite(self) -> None:
+        output = self.root / "nested" / "report.json"
+        self.assertEqual(
+            main(
+                ["analyze-repeatability", str(self.first), str(self.second), "--out", str(output)]
+            ),
+            0,
+        )
+        self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["run_count"], 2)
+        self.assertEqual(
+            main([
+                "analyze-repeatability", str(self.first), str(self.second),
+                "--out", str(self.first / "metrics.json"),
+            ]),
+            2,
+        )
+
+    def test_local_runner_rejects_bad_seed_and_temperature_before_network_access(self) -> None:
+        with self.assertRaisesRegex(ReviewBenchError, "seed must be an integer"):
+            run_local_model("unused", "unused", "unused", "unused", seed=True)
+        with self.assertRaisesRegex(ReviewBenchError, "temperature must be a finite"):
+            run_local_model("unused", "unused", "unused", "unused", temperature=float("nan"))
+        with self.assertRaisesRegex(ReviewBenchError, "temperature must be a finite"):
+            run_local_model("unused", "unused", "unused", "unused", temperature=10**1000)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -19,8 +19,10 @@ The [weekly trending snapshot for 2026-12-20](https://tierlist.tech/daily/) list
 with about 5,515 stars gained that week. This is a third-party tracker estimate, not a measure
 of product quality. Its
 benchmark design supports testing repeated runs and reporting variability. This project now
-adds a paired case bootstrap for saved prompt runs. That interval covers case resampling only;
-it does not measure model-call variability.
+supports repeated local model runs with distinct seeds and reports run-to-run variation in
+scores and per-case alerts. The analysis is descriptive for the supplied seeds. It does not
+produce confidence intervals or remove shared model and benchmark bias. The existing paired
+case bootstrap still measures case-sampling sensitivity only.
 
 ## Current distinction
 
