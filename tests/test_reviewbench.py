@@ -16,17 +16,17 @@ class ReviewBenchTests(unittest.TestCase):
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
         self.assertEqual(manifest["protocol_version"], 1)
-        self.assertEqual(len(cases), 24)
-        self.assertEqual(len(gold), 24)
+        self.assertEqual(len(cases), 40)
+        self.assertEqual(len(gold), 40)
         result = verify_cases(ROOT)
-        self.assertEqual(result["positive_cases"], 16)
-        self.assertEqual(result["negative_controls"], 8)
+        self.assertEqual(result["positive_cases"], 24)
+        self.assertEqual(result["negative_controls"], 16)
 
     def test_export_omits_gold_and_repairs_and_is_hash_checked(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "blind"
             result = export_challenge(ROOT, output)
-            self.assertEqual(result["case_count"], 24)
+            self.assertEqual(result["case_count"], 40)
             paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
             self.assertIn("cases.jsonl", paths)
             self.assertTrue(all("gold" not in path and "repair" not in path for path in paths))
@@ -70,10 +70,10 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 0)
             self.assertEqual(score["false_positives"], 2)
-            self.assertEqual(score["false_negatives"], 16)
+            self.assertEqual(score["false_negatives"], 24)
             self.assertEqual(score["wrong_family_findings"], 1)
             self.assertEqual(score["exact_family_rate"], 0.0)
-            self.assertEqual(score["positive_case_span_recall"], 0.0625)
+            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 24)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
 
     def test_duplicate_empty_prediction_record_is_rejected(self):
@@ -95,7 +95,7 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 1)
             self.assertEqual(score["false_positives"], 1)
-            self.assertEqual(score["false_negatives"], 15)
+            self.assertEqual(score["false_negatives"], 23)
 
     def test_local_model_parser_and_endpoint_are_strict(self):
         findings, error = parse_model_findings('{"case_id":"DPB-001","findings":[]}', "DPB-001")

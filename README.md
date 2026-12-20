@@ -31,7 +31,7 @@ flowchart LR
 
 ## Version 0.2 scope
 
-Version 0.2 covers eight defect families across 16 positive cases and eight clean controls:
+Version 0.2 covers eight defect families across 24 positive cases and 16 clean controls:
 
 | Defect | Required evidence |
 | --- | --- |
@@ -96,10 +96,10 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
 the deterministic score. It does not send data to a hosted model API.
 
-Version 0.2 has 16 positive cases and eight negative controls. Every positive case has a
+Version 0.2 has 24 positive cases and 16 negative controls. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
-invariants. The examples are small synthetic Python snippets. They are a protocol smoke suite,
-not a broad statistical sample of production defects. The local Qwen pilot in
+invariants. The examples are small synthetic Python snippets. They provide executable coverage,
+not a representative sample of production defects. The local Qwen pilot in
 [`RESULTS.md`](RESULTS.md) used the prior ten-case v0.1 suite and must not be read as a
 measurement of v0.2.
 

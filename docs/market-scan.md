@@ -20,21 +20,19 @@ invariant that fails on the defect and passes on a separate repair. The benchmar
 clean controls, a blind export, source-span scoring, and deterministic local execution. It
 does not call a model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.2 has 16
-positive cases and eight negative controls. The cases are small and synthetic. They are a
+This distinction is plausible, but it is not yet proven to be useful. Version 0.2 has 24
+positive cases and 16 negative controls. The cases are small and synthetic. They are a
 broader protocol suite, not a representative benchmark. The project has no independent
 annotation study. One local Qwen pilot is recorded in `RESULTS.md`; it is too small for a
 general model claim.
 
 ## Evidence needed before a benchmark claim
 
-1. Expand beyond the current suite. Target at least 40 carefully varied cases across all eight
-   families, with several clean controls.
-2. Use multi-file examples where the defect depends on data grain, prediction time, or split
+1. Use multi-file examples where the defect depends on data grain, prediction time, or split
    semantics documented outside the edited line.
-3. Have another reviewer check labels and repairs. Resolve disagreements before scoring.
-4. Add simple deterministic baselines and adversarial output tests. Report each failure mode.
-5. Run several models on an expanded blind export, record model/runtime details, and publish
+2. Have another reviewer check labels and repairs. Resolve disagreements before scoring.
+3. Add simple deterministic baselines and adversarial output tests. Report each failure mode.
+4. Run several models on an expanded blind export, record model/runtime details, and publish
    raw predictions with each score. Do not infer model quality from the perfect synthetic
    test fixture or the single local pilot.
 
