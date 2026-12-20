@@ -317,6 +317,8 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                 raise ReviewBenchError(f"answer-key finding is invalid for {case_id}: {error}")
     tp = fp = fn = exact_span = span_aligned = wrong_family = 0
     invalid = 0
+    by_defect_counts = {defect: {"true_positives": 0, "false_positives": 0, "false_negatives": 0}
+                        for defect in sorted(DEFECTS)}
     per_case = []
     for case_id in sorted(case_ids):
         source = (challenge / case_by_id[case_id]["source"]).read_text(encoding="utf-8")
@@ -331,6 +333,9 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                 fp += 1
                 case_fp += 1
                 invalid += 1
+                defect = finding.get("defect") if isinstance(finding, dict) else None
+                if defect in by_defect_counts:
+                    by_defect_counts[defect]["false_positives"] += 1
             else:
                 valid_predictions.append(finding)
         unmatched = list(gold_by_id[case_id])
@@ -352,6 +357,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             case_span_hits += 1
             tp += 1
             case_tp += 1
+            by_defect_counts[prediction["defect"]]["true_positives"] += 1
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
                 exact_span += 1
         unmatched = [gold for i, gold in enumerate(unmatched) if i not in matched_gold]
@@ -362,6 +368,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                                 if prediction["start_line"] <= gold["end_line"]
                                 and gold["start_line"] <= prediction["end_line"]), None)
             if match_index is None:
+                by_defect_counts[prediction["defect"]]["false_positives"] += 1
                 fp += 1
                 case_fp += 1
                 continue
@@ -373,8 +380,12 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             case_fp += 1
             case_wrong_family += 1
             fn += 1
+            by_defect_counts[prediction["defect"]]["false_positives"] += 1
+            by_defect_counts[gold["defect"]]["false_negatives"] += 1
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
                 exact_span += 1
+        for gold in unmatched:
+            by_defect_counts[gold["defect"]]["false_negatives"] += 1
         fn += len(unmatched)
         per_case.append({"case_id": case_id, "kind": case_by_id[case_id]["kind"], "gold_findings": len(gold_by_id[case_id]), "predicted_findings": len(predictions_by_id[case_id]), "source_span_hits": case_span_hits, "true_positives": case_tp, "false_positives": case_fp, "false_negatives": case_wrong_family + len(unmatched)})
     precision = tp / (tp + fp) if tp + fp else 0.0
@@ -383,6 +394,25 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     controls = [row for row in per_case if row["kind"] == "negative_control"]
     positive_detected = sum(row["source_span_hits"] > 0 for row in positives)
     controls_alerted = sum(row["predicted_findings"] > 0 for row in controls)
+    by_defect = {}
+    for defect, counts in by_defect_counts.items():
+        family_precision = counts["true_positives"] / (
+            counts["true_positives"] + counts["false_positives"]
+        ) if counts["true_positives"] + counts["false_positives"] else 0.0
+        family_recall = counts["true_positives"] / (
+            counts["true_positives"] + counts["false_negatives"]
+        ) if counts["true_positives"] + counts["false_negatives"] else 0.0
+        by_defect[defect] = {
+            **counts,
+            "support": counts["true_positives"] + counts["false_negatives"],
+            "predicted": counts["true_positives"] + counts["false_positives"],
+            "precision": family_precision,
+            "recall": family_recall,
+            "f1": (
+                2 * family_precision * family_recall / (family_precision + family_recall)
+                if family_precision + family_recall else 0.0
+            ),
+        }
     return {
         "protocol_version": PROTOCOL_VERSION,
         "challenge_sha256": _sha256(_json_bytes(challenge_manifest)),
@@ -410,6 +440,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "wrong_family_findings": wrong_family,
         "exact_span_rate": exact_span / span_aligned if span_aligned else 0.0,
         "exact_family_rate": tp / span_aligned if span_aligned else 0.0,
+        "by_defect": by_defect,
         "per_case": per_case,
         "limits": ["Synthetic benchmark cases only.", "Finding matching uses defect-family equality and source-span overlap.", "A score does not certify production safety or broad review quality."],
     }

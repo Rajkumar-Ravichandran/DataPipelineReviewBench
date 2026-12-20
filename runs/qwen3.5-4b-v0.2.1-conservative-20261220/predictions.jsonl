@@ -21,7 +21,7 @@
 {"case_id": "DPB-021", "findings": []}
 {"case_id": "DPB-022", "findings": []}
 {"case_id": "DPB-023", "findings": []}
-{"case_id": "DPB-024", "findings": []}
+{"case_id": "DPB-024", "findings": [{"case_id": "DPB-024", "confidence": 1.0, "defect": "none", "end_line": 5, "start_line": 1, "summary": "The target variable 'refund_within_14d' is not present in the feature_names list, satisfying the data pipeline requirement."}]}
 {"case_id": "DPB-025", "findings": [{"case_id": "DPB-025", "confidence": 1.0, "defect": "target_leakage", "end_line": 4, "start_line": 4, "summary": "The feature 'refund_followups_next_30d' contains future information relative to the prediction date, violating the temporal constraint."}]}
 {"case_id": "DPB-026", "findings": []}
 {"case_id": "DPB-027", "findings": []}

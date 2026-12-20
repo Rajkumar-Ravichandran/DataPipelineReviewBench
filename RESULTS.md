@@ -1,6 +1,6 @@
 # Local pilot results
 
-## Version 0.2 expanded-suite pilot
+## Version 0.2.1 expanded-suite pilot
 
 Date: 2026-12-20. These two runs used the same 40-case blind challenge, answer key, local model,
 seed, and temperature. They differ only in the system prompt. The expanded suite has 24 positive
@@ -8,27 +8,41 @@ cases and 16 clean controls.
 
 | Prompt | Precision | Recall | F1 | Exact span | Clean controls with alerts |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Explicit defect rubric | 0.325 | 0.542 | 0.406 | 0.529 | 16/16 |
-| Conservative review instructions | 0.185 | 0.208 | 0.196 | 0.538 | 8/16 |
+| Explicit defect rubric | 0.350 | 0.583 | 0.438 | 0.529 | 16/16 |
+| Conservative review instructions | 0.214 | 0.250 | 0.231 | 0.538 | 9/16 |
 
 The conservative prompt reduced false alarms but missed more defects and reduced exact family
 classification. Neither result is acceptable evidence that this model can review pipelines
-reliably. The explicit rubric flagged every clean control. The conservative prompt still flagged
-half of them. These small synthetic results do not estimate production performance.
+reliably. The explicit rubric flagged every clean control. The conservative prompt flagged 9 of
+16 controls. These small synthetic results do not estimate production performance.
+
+Per-family F1 shows where each prompt failed. Each family has only one to four positive cases.
+These values are diagnostic for this suite and are not stable estimates.
+
+| Defect family | Positive cases | Explicit rubric F1 | Conservative prompt F1 |
+| --- | ---: | ---: | ---: |
+| Evaluation contamination | 3 | 0.667 | 0.500 |
+| Group split | 4 | 0.444 | 0.286 |
+| Join fanout | 4 | 0.222 | 0.000 |
+| Label leakage | 3 | 0.400 | 0.000 |
+| Metric misuse | 2 | 0.333 | 0.000 |
+| Preprocessing leakage | 4 | 0.600 | 0.500 |
+| Target leakage | 1 | 0.400 | 0.286 |
+| Temporal split | 3 | 0.444 | 0.250 |
 
 Both runs used the same reviewed challenge, `qwen3.5:4b`, model digest `7f3251fa6878`, Ollama
-`0.40.25`, temperature 0, seed 42, and disabled thinking. Runtime was 121 seconds for the
+`0.40.25`, temperature 0, seed 42, and disabled thinking. Runtime was 125 seconds for the
 explicit rubric and 111 seconds for the conservative prompt. Raw responses, predictions, metrics,
 and run metadata are saved in
-[`runs/qwen3.5-4b-v0.2-reviewed-rubric-20261220`](runs/qwen3.5-4b-v0.2-reviewed-rubric-20261220)
+[`runs/qwen3.5-4b-v0.2.1-rubric-20261220`](runs/qwen3.5-4b-v0.2.1-rubric-20261220)
 and
-[`runs/qwen3.5-4b-v0.2-reviewed-conservative-20261220`](runs/qwen3.5-4b-v0.2-reviewed-conservative-20261220).
+[`runs/qwen3.5-4b-v0.2.1-conservative-20261220`](runs/qwen3.5-4b-v0.2.1-conservative-20261220).
 
 The case for test-set feature selection uses test-label comparisons to compute its scores. The
 model runs were repeated after this correction so their challenge hash matches the current files.
-Earlier exploratory runs are not retained as the v0.2 result.
+Earlier exploratory runs are not retained as the v0.2.1 result.
 
-The prior ten-case pilot below is a v0.1 run. Do not compare its score directly with the v0.2
+The prior ten-case pilot below is a v0.1 run. Do not compare its score directly with the v0.2.1
 results because the case set changed.
 
 Date: 2026-12-20. These results come from the ten-case synthetic smoke suite. They are not a

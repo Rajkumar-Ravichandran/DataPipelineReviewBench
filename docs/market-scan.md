@@ -20,7 +20,7 @@ invariant that fails on the defect and passes on a separate repair. The benchmar
 clean controls, a blind export, source-span scoring, and deterministic local execution. It
 does not call a model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.2 has 24
+This distinction is plausible, but it is not yet proven to be useful. Version 0.2.1 has 24
 positive cases and 16 negative controls. The cases are small and synthetic. They are a
 broader protocol suite, not a representative benchmark. The project has no independent
 annotation study. One local Qwen pilot is recorded in `RESULTS.md`; it is too small for a

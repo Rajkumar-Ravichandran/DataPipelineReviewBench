@@ -29,9 +29,9 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.2 scope
+## Version 0.2.1 scope
 
-Version 0.2 covers eight defect families across 24 positive cases and 16 clean controls:
+Version 0.2.1 covers eight defect families across 24 positive cases and 16 clean controls:
 
 | Defect | Required evidence |
 | --- | --- |
@@ -55,7 +55,8 @@ coverage.
 - Score finding type and evidence span separately. A correct defect with poor localization
   must not receive full credit.
 - Report precision, recall, F1, false positives per negative-control case, and localization
-  accuracy.
+  accuracy. The score report also breaks precision, recall, F1, and error counts down by defect
+  family.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
 - Keep model-generated scores out of the ground truth. The scorer uses exact, documented
@@ -96,12 +97,12 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
 the deterministic score. It does not send data to a hosted model API.
 
-Version 0.2 has 24 positive cases and 16 negative controls. Every positive case has a
+Version 0.2.1 has 24 positive cases and 16 negative controls. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
 not a representative sample of production defects. The local Qwen pilot in
-[`RESULTS.md`](RESULTS.md) used the prior ten-case v0.1 suite and must not be read as a
-measurement of v0.2.
+[`RESULTS.md`](RESULTS.md) also records a prior ten-case v0.1 suite. Do not read it as a
+measurement of v0.2.1.
 
 See the [market scan and evidence gates](docs/market-scan.md) for nearby projects, the current
 scope difference, and the checks required before any broad benchmark claim.

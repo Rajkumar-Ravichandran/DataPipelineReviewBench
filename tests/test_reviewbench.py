@@ -16,6 +16,7 @@ class ReviewBenchTests(unittest.TestCase):
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
         self.assertEqual(manifest["protocol_version"], 1)
+        self.assertEqual(manifest["catalog_version"], "0.2.1")
         self.assertEqual(len(cases), 40)
         self.assertEqual(len(gold), 40)
         result = verify_cases(ROOT)
@@ -56,6 +57,10 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["precision"], 1.0)
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
+            self.assertEqual(len(score["by_defect"]), 8)
+            self.assertTrue(all(row["precision"] == row["recall"] == row["f1"] == 1.0
+                                for row in score["by_defect"].values() if row["support"] > 0))
+            self.assertEqual(score["by_defect"]["target_leakage"]["support"], 1)
 
     def test_wrong_family_and_out_of_range_findings_are_false_positives(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -75,6 +80,9 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["exact_family_rate"], 0.0)
             self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 24)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
+            self.assertEqual(score["by_defect"]["group_split"]["false_positives"], 1)
+            self.assertGreater(score["by_defect"]["label_leakage"]["false_negatives"], 0)
+            self.assertEqual(score["by_defect"]["target_leakage"]["false_positives"], 1)
 
     def test_duplicate_empty_prediction_record_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
