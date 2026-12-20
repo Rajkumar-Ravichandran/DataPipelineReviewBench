@@ -12,6 +12,15 @@ design. Star counts change. They are not evidence of product quality.
 | [LLM-SRE-Bench](https://github.com/PhyByte/LLM-SRE-Bench) | Includes 52 seeded code-review cases in each of four languages | A ten-case, one-language project cannot claim broad code-review coverage. |
 | [AACR-Bench](https://github.com/alibaba/aacr-bench) | Expert-reviewed repository-level review data across ten languages | Repository context and reviewed labels are an established direction. |
 | [leakage-detection-bench](https://github.com/initiative1972/leakage-detection-bench) | Thirty-six ML task specifications with leakage detection, type, and localization scoring | Leakage reasoning is already covered at the task-specification level. A code benchmark must use executable pipeline behavior to add value. |
+| [Context Mode](https://github.com/mksglu/context-mode) | Local tool-output reduction with a [66-scenario benchmark](https://github.com/mksglu/context-mode/blob/main/bench/README.md) and repeated-run summaries | Measure answer and evidence quality with context savings. Do not use byte reduction alone as a quality score. |
+| [AgenticDataBench](https://github.com/AgenticDataBench/AgenticDataBench) | Broad data-science agent tasks and skills | Workflow breadth is useful, but it does not replace executable checks for specific pipeline defects. |
+
+The [weekly trending snapshot for 2026-12-20](https://tierlist.tech/daily/) lists Context Mode
+with about 5,515 stars gained that week. This is a third-party tracker estimate, not a measure
+of product quality. Its
+benchmark design supports testing repeated runs and reporting variability. This project now
+adds a paired case bootstrap for saved prompt runs. That interval covers case resampling only;
+it does not measure model-call variability.
 
 ## Current distinction
 
