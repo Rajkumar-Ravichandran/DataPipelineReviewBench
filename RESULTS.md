@@ -8,19 +8,25 @@ cases and 16 clean controls.
 
 | Prompt | Precision | Recall | F1 | Exact span | Clean controls with alerts |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Explicit defect rubric | 0.325 | 0.542 | 0.406 | 0.471 | 16/16 |
-| Conservative review instructions | 0.185 | 0.208 | 0.196 | 0.462 | 8/16 |
+| Explicit defect rubric | 0.325 | 0.542 | 0.406 | 0.529 | 16/16 |
+| Conservative review instructions | 0.185 | 0.208 | 0.196 | 0.538 | 8/16 |
 
 The conservative prompt reduced false alarms but missed more defects and reduced exact family
 classification. Neither result is acceptable evidence that this model can review pipelines
 reliably. The explicit rubric flagged every clean control. The conservative prompt still flagged
 half of them. These small synthetic results do not estimate production performance.
 
-Both runs used `qwen3.5:4b`, model digest `7f3251fa6878`, Ollama `0.40.25`, temperature 0,
-seed 42, and disabled thinking. Runtime was 126 seconds for the explicit rubric and 111 seconds
-for the conservative prompt. Raw responses, predictions, metrics, and run metadata are saved in
-[`runs/qwen3.5-4b-v0.2-20261220`](runs/qwen3.5-4b-v0.2-20261220) and
-[`runs/qwen3.5-4b-v0.2-conservative-20261220`](runs/qwen3.5-4b-v0.2-conservative-20261220).
+Both runs used the same reviewed challenge, `qwen3.5:4b`, model digest `7f3251fa6878`, Ollama
+`0.40.25`, temperature 0, seed 42, and disabled thinking. Runtime was 121 seconds for the
+explicit rubric and 111 seconds for the conservative prompt. Raw responses, predictions, metrics,
+and run metadata are saved in
+[`runs/qwen3.5-4b-v0.2-reviewed-rubric-20261220`](runs/qwen3.5-4b-v0.2-reviewed-rubric-20261220)
+and
+[`runs/qwen3.5-4b-v0.2-reviewed-conservative-20261220`](runs/qwen3.5-4b-v0.2-reviewed-conservative-20261220).
+
+The case for test-set feature selection uses test-label comparisons to compute its scores. The
+model runs were repeated after this correction so their challenge hash matches the current files.
+Earlier exploratory runs are not retained as the v0.2 result.
 
 The prior ten-case pilot below is a v0.1 run. Do not compare its score directly with the v0.2
 results because the case set changed.
