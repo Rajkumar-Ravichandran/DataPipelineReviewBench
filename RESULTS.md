@@ -48,13 +48,38 @@ difference is **-0.0526**, with an interval of **-0.1579 to 0.0000**. The data d
 clear F1 improvement. The interval describes sensitivity to these case samples only. It does
 not account for model-run variability or establish performance on production code.
 
-Reproduce this comparison with:
+The saved runs also include confidence scores. I rescored those predictions with the current
+calibration metric. No model calls were made for this comparison.
+
+| Prompt | Scored findings | Brier score | Expected calibration error |
+| --- | ---: | ---: | ---: |
+| Built-in rubric | 44 | 0.5677 | 0.5773 |
+| Strict evidence | 43 | 0.4433 | 0.4512 |
+
+The strict-minus-built-in Brier difference is **-0.1245**. Its paired 95% bootstrap interval is
+**-0.2857 to +0.0328** over 10,000 draws. The interval includes zero, so these saved runs do not
+show a clear calibration improvement. The calculation uses emitted findings with valid confidence
+scores. It does not include model-run variability. The cases are synthetic and author-selected.
+
+Reproduce the calibration comparison from the saved predictions with:
 
 ```sh
-reviewbench compare-runs \
-  runs/qwen3.5-4b-v0.3.0-lineage-20261220/metrics.json \
-  runs/qwen3.5-4b-v0.3.0-strict-20261220/metrics.json \
-  --bootstrap 10000 --seed 42 --out /tmp/reviewbench-prompt-comparison.json
+python -m reviewbench export --out /tmp/reviewbench-confidence-challenge
+python -m reviewbench score \
+  --challenge /tmp/reviewbench-confidence-challenge \
+  --predictions runs/qwen3.5-4b-v0.3.0-lineage-20261220/predictions.jsonl \
+  --answer-key answers/gold.jsonl \
+  --out /tmp/reviewbench-lineage-confidence-metrics.json
+python -m reviewbench score \
+  --challenge /tmp/reviewbench-confidence-challenge \
+  --predictions runs/qwen3.5-4b-v0.3.0-strict-20261220/predictions.jsonl \
+  --answer-key answers/gold.jsonl \
+  --out /tmp/reviewbench-strict-confidence-metrics.json
+python -m reviewbench compare-runs \
+  /tmp/reviewbench-lineage-confidence-metrics.json \
+  /tmp/reviewbench-strict-confidence-metrics.json \
+  --bootstrap 10000 --seed 42 \
+  --out /tmp/reviewbench-prompt-comparison-with-confidence.json
 ```
 
 ## Version 0.2.1 expanded-suite pilot
