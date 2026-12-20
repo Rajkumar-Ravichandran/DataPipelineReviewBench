@@ -95,8 +95,8 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
 ```
 
 Compare two runs on the same challenge and answer key. This command resamples paired cases
-within the positive and clean-control groups. It reports percentile intervals for the F1 and
-clean-control alert-rate differences:
+within the positive and clean-control groups. It reports percentile intervals for precision,
+recall, F1, and clean-control alert-rate differences:
 
 ```sh
 reviewbench compare-runs ./runs/baseline/metrics.json ./runs/candidate/metrics.json \

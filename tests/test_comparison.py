@@ -55,6 +55,11 @@ class RunComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(first["baseline"]["f1"], 2 / 3, places=6)
         self.assertEqual(first["candidate"]["f1"], 1.0)
         self.assertAlmostEqual(first["candidate_minus_baseline"]["f1"], 1 / 3, places=6)
+        self.assertEqual(first["baseline"]["precision"], 1.0)
+        self.assertEqual(first["candidate"]["recall"], 1.0)
+        recall_interval = first["paired_bootstrap_95_percent_interval"]["recall_difference"]
+        self.assertLessEqual(recall_interval["lower"], 0.5)
+        self.assertGreaterEqual(recall_interval["upper"], 0.5)
         f1_interval = first["paired_bootstrap_95_percent_interval"]["f1_difference"]
         self.assertLessEqual(f1_interval["lower"], first["candidate_minus_baseline"]["f1"])
         self.assertGreaterEqual(f1_interval["upper"], first["candidate_minus_baseline"]["f1"])
@@ -63,6 +68,9 @@ class RunComparisonTests(unittest.TestCase):
                 "negative_control_alert_rate_difference"
             ],
             {"lower": 0.0, "upper": 0.0},
+        )
+        self.assertIn(
+            "precision_difference", first["paired_bootstrap_95_percent_interval"]
         )
         self.assertTrue(any("model-run variability" in item for item in first["limits"]))
 

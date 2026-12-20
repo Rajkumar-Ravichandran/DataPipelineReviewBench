@@ -57,17 +57,24 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return result
 
 
-def _aggregate(rows: list[dict[str, Any]]) -> tuple[float, float]:
+def _aggregate(rows: list[dict[str, Any]]) -> dict[str, float]:
     true_positives = sum(row["true_positives"] for row in rows)
     false_positives = sum(row["false_positives"] for row in rows)
     false_negatives = sum(row["false_negatives"] for row in rows)
+    precision = true_positives / (true_positives + false_positives) if true_positives + false_positives else 0.0
+    recall = true_positives / (true_positives + false_negatives) if true_positives + false_negatives else 0.0
     f1 = (
         2 * true_positives / (2 * true_positives + false_positives + false_negatives)
         if 2 * true_positives + false_positives + false_negatives else 0.0
     )
     controls = [row for row in rows if row["kind"] == "negative_control"]
     alert_rate = sum(row["predicted_findings"] > 0 for row in controls) / len(controls)
-    return f1, alert_rate
+    return {
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "negative_control_alert_rate": alert_rate,
+    }
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -147,12 +154,11 @@ def compare_run_metrics(
     }
     base_rows = [base_cases[case_id] for case_id in case_ids]
     candidate_rows = [candidate_cases[case_id] for case_id in case_ids]
-    base_f1, base_alert_rate = _aggregate(base_rows)
-    candidate_f1, candidate_alert_rate = _aggregate(candidate_rows)
+    baseline_scores = _aggregate(base_rows)
+    candidate_scores = _aggregate(candidate_rows)
 
     rng = random.Random(seed)
-    f1_differences = []
-    alert_rate_differences = []
+    differences = {metric: [] for metric in baseline_scores}
     for _ in range(draws):
         sampled_ids = [
             rng.choice(strata[kind])
@@ -161,10 +167,12 @@ def compare_run_metrics(
         ]
         sampled_base = [base_cases[case_id] for case_id in sampled_ids]
         sampled_candidate = [candidate_cases[case_id] for case_id in sampled_ids]
-        sampled_base_f1, sampled_base_alert = _aggregate(sampled_base)
-        sampled_candidate_f1, sampled_candidate_alert = _aggregate(sampled_candidate)
-        f1_differences.append(sampled_candidate_f1 - sampled_base_f1)
-        alert_rate_differences.append(sampled_candidate_alert - sampled_base_alert)
+        sampled_baseline_scores = _aggregate(sampled_base)
+        sampled_candidate_scores = _aggregate(sampled_candidate)
+        for metric, values in differences.items():
+            values.append(
+                sampled_candidate_scores[metric] - sampled_baseline_scores[metric]
+            )
 
     def interval(values: list[float]) -> dict[str, float]:
         return {
@@ -181,26 +189,20 @@ def compare_run_metrics(
         "strata_counts": {kind: len(ids) for kind, ids in strata.items()},
         "draws": draws,
         "seed": seed,
-        "baseline": {
-            "f1": round(base_f1, 6),
-            "negative_control_alert_rate": round(base_alert_rate, 6),
-        },
-        "candidate": {
-            "f1": round(candidate_f1, 6),
-            "negative_control_alert_rate": round(candidate_alert_rate, 6),
-        },
+        "baseline": {metric: round(value, 6) for metric, value in baseline_scores.items()},
+        "candidate": {metric: round(value, 6) for metric, value in candidate_scores.items()},
         "candidate_minus_baseline": {
-            "f1": round(candidate_f1 - base_f1, 6),
-            "negative_control_alert_rate": round(candidate_alert_rate - base_alert_rate, 6),
+            metric: round(candidate_scores[metric] - baseline_scores[metric], 6)
+            for metric in baseline_scores
         },
         "paired_bootstrap_95_percent_interval": {
-            "f1_difference": interval(f1_differences),
-            "negative_control_alert_rate_difference": interval(alert_rate_differences),
+            f"{metric}_difference": interval(values)
+            for metric, values in differences.items()
         },
         "limits": [
             "Intervals resample benchmark cases within positive and negative-control strata.",
-            "Intervals describe case-sampling sensitivity only; they do not measure "
-            "model-run variability.",
+            ("Intervals describe case-sampling sensitivity only; they do not measure "
+             "model-run variability."),
             "The synthetic benchmark cases are not a random sample of production reviews.",
         ],
     }
