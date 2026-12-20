@@ -23,21 +23,21 @@ class ReviewBenchTests(unittest.TestCase):
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
         self.assertEqual(manifest["protocol_version"], 1)
-        self.assertEqual(manifest["catalog_version"], "0.3.0")
+        self.assertEqual(manifest["catalog_version"], "0.3.1")
         package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(package["project"]["version"], manifest["catalog_version"])
         self.assertEqual(__version__, manifest["catalog_version"])
-        self.assertEqual(len(cases), 46)
-        self.assertEqual(len(gold), 46)
+        self.assertEqual(len(cases), 48)
+        self.assertEqual(len(gold), 48)
         result = verify_cases(ROOT)
-        self.assertEqual(result["positive_cases"], 27)
-        self.assertEqual(result["negative_controls"], 19)
+        self.assertEqual(result["positive_cases"], 28)
+        self.assertEqual(result["negative_controls"], 20)
 
     def test_export_omits_gold_and_repairs_and_is_hash_checked(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "blind"
             result = export_challenge(ROOT, output)
-            self.assertEqual(result["case_count"], 46)
+            self.assertEqual(result["case_count"], 48)
             paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
             self.assertIn("cases.jsonl", paths)
             self.assertTrue(all("gold" not in path and "repair" not in path for path in paths))
@@ -67,7 +67,7 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["precision"], 1.0)
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
-            self.assertEqual(score["confidence_scored_findings"], 27)
+            self.assertEqual(score["confidence_scored_findings"], 28)
             self.assertEqual(score["confidence_brier_score"], 0.0)
             self.assertEqual(score["confidence_calibration"]["expected_calibration_error"], 0.0)
             self.assertEqual(score["confidence_risk_coverage"]["area_under_risk_coverage"], 0.0)
@@ -159,10 +159,10 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 0)
             self.assertEqual(score["false_positives"], 2)
-            self.assertEqual(score["false_negatives"], 27)
+            self.assertEqual(score["false_negatives"], 28)
             self.assertEqual(score["wrong_family_findings"], 1)
             self.assertEqual(score["exact_family_rate"], 0.0)
-            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 27)
+            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 28)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
             self.assertEqual(score["confidence_scored_findings"], 1)
             self.assertEqual(score["confidence_brier_score"], 0.25)
@@ -192,7 +192,7 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 1)
             self.assertEqual(score["false_positives"], 1)
-            self.assertEqual(score["false_negatives"], 26)
+            self.assertEqual(score["false_negatives"], 27)
 
     def test_local_model_parser_and_endpoint_are_strict(self):
         findings, error = parse_model_findings('{"case_id":"DPB-001","findings":[]}', "DPB-001")

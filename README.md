@@ -29,15 +29,15 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.3.0 scope
+## Version 0.3.1 scope
 
-Version 0.3.0 covers nine defect families across 27 positive cases and 19 clean controls:
+Version 0.3.1 covers nine defect families across 28 positive cases and 20 clean controls:
 
 | Defect | Required evidence |
 | --- | --- |
 | Target leakage | The target field itself is present in model inputs |
 | Temporal leakage | Random split mixes future records into training |
-| Group leakage | Rows from one entity occur in both train and test |
+| Group leakage | Rows from one entity or exact duplicate group occur in both train and test |
 | Preprocessing leakage | Imputation or scaling is fitted before the split |
 | Join fanout | A many-to-many join changes the unit-of-analysis count |
 | Label leakage | A non-target proxy or post-outcome field reveals the label |
@@ -119,13 +119,14 @@ the benchmark is representative of production reviews.
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
 the deterministic score. It does not send data to a hosted model API.
 
-Version 0.3.0 has 27 positive cases and 19 negative controls. Every positive case has a
+Version 0.3.1 has 28 positive cases and 20 negative controls. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
-not a representative sample of production defects. The local Qwen pilot in
-[`RESULTS.md`](RESULTS.md) also records a prior ten-case v0.1 suite. Do not read it as a
-measurement of v0.3.0. The lineage cases test explicit source identifiers; they do not measure
-cell-level lineage through arbitrary SQL or query plans.
+not a representative sample of production defects. The historical local Qwen results in
+[`RESULTS.md`](RESULTS.md) cover v0.3.0 and a prior ten-case v0.1 suite. They do not measure
+v0.3.1. The lineage cases test explicit source identifiers; they do not measure
+cell-level lineage through arbitrary SQL or query plans. The duplicate-split case detects exact
+row repeats only. It does not detect near-duplicates or semantic duplicates.
 
 See the [market scan and evidence gates](docs/market-scan.md) for nearby projects, the current
 scope difference, and the checks required before any broad benchmark claim.
