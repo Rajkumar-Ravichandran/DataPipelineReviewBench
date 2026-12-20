@@ -58,6 +58,9 @@ coverage.
 - Report precision, recall, F1, false positives per negative-control case, and localization
   accuracy. The score report also breaks precision, recall, F1, and error counts down by defect
   family.
+- Score confidence on valid emitted findings with Brier score, fixed-width calibration error,
+  and a tied-score-safe risk-coverage curve. These measures describe confidence in reported
+  findings only; recall measures defects that the reviewer did not report.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
 - Keep model-generated scores out of the ground truth. The scorer uses exact, documented
