@@ -45,6 +45,11 @@ pairs. Also report positive-case span recall and the share of negative controls 
 least one finding. This separates defect detection from defect classification. Invalid
 findings count as false positives. An empty prediction is valid and earns no false positive.
 
+The score report also includes precision, recall, F1, true positives, false positives, false
+negatives, gold support, and prediction count for each defect family. An invalid finding with a
+known defect-family ID counts as a false positive for that family. An invalid finding with an
+unknown family counts only in the overall invalid and false-positive totals.
+
 Confidence values are validated and retained in input records. They do not change the primary
 score. Calibration claims require a separate, sufficiently large evaluation.
 

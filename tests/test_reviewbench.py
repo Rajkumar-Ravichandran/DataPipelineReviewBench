@@ -61,6 +61,9 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertTrue(all(row["precision"] == row["recall"] == row["f1"] == 1.0
                                 for row in score["by_defect"].values() if row["support"] > 0))
             self.assertEqual(score["by_defect"]["target_leakage"]["support"], 1)
+            self.assertEqual(sum(row["true_positives"] for row in score["by_defect"].values()), score["true_positives"])
+            self.assertEqual(sum(row["false_positives"] for row in score["by_defect"].values()), score["false_positives"])
+            self.assertEqual(sum(row["false_negatives"] for row in score["by_defect"].values()), score["false_negatives"])
 
     def test_wrong_family_and_out_of_range_findings_are_false_positives(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -83,6 +86,9 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["by_defect"]["group_split"]["false_positives"], 1)
             self.assertGreater(score["by_defect"]["label_leakage"]["false_negatives"], 0)
             self.assertEqual(score["by_defect"]["target_leakage"]["false_positives"], 1)
+            self.assertEqual(sum(row["true_positives"] for row in score["by_defect"].values()), score["true_positives"])
+            self.assertEqual(sum(row["false_positives"] for row in score["by_defect"].values()), score["false_positives"])
+            self.assertEqual(sum(row["false_negatives"] for row in score["by_defect"].values()), score["false_negatives"])
 
     def test_duplicate_empty_prediction_record_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
