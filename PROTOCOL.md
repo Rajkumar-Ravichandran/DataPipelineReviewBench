@@ -1,4 +1,4 @@
-# Benchmark protocol
+# Benchmark protocol, version 2
 
 ## Objective
 
@@ -7,17 +7,27 @@ locates them in source code, and distinguishes them from clean code.
 
 ## Unit of evaluation
 
-One case is one self-contained Python module and its synthetic input data. A case can contain
+One case has one executable primary Python module and its synthetic input data. It can also
+include zero or more read-only context files. A context file can define a data contract, grain,
+prediction time, or audit requirement that the primary module must follow. A case can contain
 one primary defect or serve as a negative control. Each positive case has one or more gold
-findings with a defect-family label and source span, a failing executable invariant, and a
-separate repair file that passes the invariant. Each negative control has no gold finding and
-must pass its invariant.
+findings with a defect-family label and a source span in the primary module, a failing executable
+invariant, and a separate repair file that passes the invariant. Each negative control has no
+gold finding and must pass its invariant.
 
 ## Input and output separation
 
-Challenge input contains source code, fixture data, case metadata, and instructions. It does
-not contain gold findings, repair code, or answer labels. Gold files stay in a separate answer
-key directory. Predictions use JSON Lines, with one record per case and zero or more findings.
+Challenge input contains primary source code, context files, fixture data, case metadata, and
+instructions. The manifest hashes every included file. Context files are evidence only. A
+finding span always refers to one-based inclusive lines in the primary source file. Challenge
+input does not contain gold findings, repair code, or answer labels. Gold files stay in a
+separate answer-key directory. Predictions use JSON Lines, with one record per case and zero or
+more findings.
+
+In `cases.jsonl`, `source` names the executable primary module. The optional `context_files`
+field is a list of root-relative paths. Each path must name a regular UTF-8 file without a
+symbolic link. The export copies and hashes each file. Context file paths do not appear in the
+prediction span schema because findings must use primary-source line numbers.
 
 ## Finding schema
 
