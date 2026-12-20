@@ -10,6 +10,7 @@ from pathlib import Path
 from reviewbench.comparison import compare_run_metrics
 from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
 from reviewbench.local_model import run_local_model
+from reviewbench.repeatability import analyze_repeatability
 
 
 def _default_root() -> Path:
@@ -47,7 +48,14 @@ def main(argv: list[str] | None = None) -> int:
     local_run.add_argument("--model", required=True)
     local_run.add_argument("--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl")
     local_run.add_argument("--prompt-file", type=Path, help="optional saved system prompt for a controlled prompt comparison")
+    local_run.add_argument("--seed", type=int, default=42, help="Ollama generation seed")
+    local_run.add_argument("--temperature", type=float, default=0.0, help="Ollama temperature (default: deterministic 0)")
     local_run.add_argument("--out", type=Path, required=True)
+    repeat = commands.add_parser(
+        "analyze-repeatability", help="summarize variation across repeated matching local runs"
+    )
+    repeat.add_argument("run_dirs", nargs="+", type=Path, help="run-local output directories")
+    repeat.add_argument("--out", type=Path, help="optional JSON output path")
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -58,7 +66,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "export":
             result = export_challenge(args.root, args.out)
         elif args.command == "run-local":
-            result = run_local_model(args.challenge, args.out, args.model, args.answer_key, prompt_file=args.prompt_file)
+            result = run_local_model(
+                args.challenge, args.out, args.model, args.answer_key,
+                prompt_file=args.prompt_file, seed=args.seed, temperature=args.temperature,
+            )
+        elif args.command == "analyze-repeatability":
+            result = analyze_repeatability(args.run_dirs)
         elif args.command == "compare-runs":
             result = compare_run_metrics(
                 args.baseline, args.candidate, draws=args.bootstrap, seed=args.seed
@@ -66,16 +79,30 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        if getattr(args, "out", None) and args.command in {"score", "compare-runs"}:
-            if args.command == "compare-runs":
-                for input_path in (args.baseline, args.candidate):
+        if getattr(args, "out", None) and args.command in {"score", "compare-runs", "analyze-repeatability"}:
+            if args.command in {"compare-runs", "analyze-repeatability"}:
+                input_paths = (
+                    (args.baseline, args.candidate)
+                    if args.command == "compare-runs"
+                    else tuple(
+                        file
+                        for path in args.run_dirs
+                        for file in (path / "run.json", path / "metrics.json")
+                    )
+                )
+                for input_path in input_paths:
                     try:
                         matches_input = args.out.samefile(input_path)
                     except OSError:
                         matches_input = args.out.resolve() == input_path.resolve()
                     if matches_input:
+                        operation = (
+                            "comparison"
+                            if args.command == "compare-runs"
+                            else "repeatability analysis"
+                        )
                         raise ReviewBenchError(
-                            "comparison output cannot overwrite an input metrics file"
+                            f"{operation} output cannot overwrite an input file"
                         )
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(rendered, encoding="utf-8")

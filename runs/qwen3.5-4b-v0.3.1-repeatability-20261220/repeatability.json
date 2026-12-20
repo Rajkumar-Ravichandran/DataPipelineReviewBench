@@ -1,0 +1,1614 @@
+{
+  "configuration": {
+    "answer_key_sha256": "e07a82f60fbaa38daaeb7b32073707ab1bb179c8b4883a426587a342ec6ea269",
+    "benchmark": "data-pipeline-reviewbench",
+    "challenge_sha256": "9edc57e1db80052eb1dd15f5ef85608d31d33971fb66673fe83f5fc60de073ee",
+    "model_id": "7f3251fa6878",
+    "model_name": "qwen3.5:4b",
+    "ollama_version": "ollama version is 0.40.25",
+    "prompt_template_sha256": "b69b725be9b92a1eb0c0a3e8a90e29d25b70d68c07f7dd9aca5e297369ab4fee",
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "limits": [
+    "Run-level statistics describe only the supplied seeds and fixed benchmark cases.",
+    "They are not confidence intervals, and they do not measure production variability.",
+    "Repeated calls can share model, prompt, hardware, and benchmark biases."
+  ],
+  "method": "descriptive repeated-run variability",
+  "metrics": {
+    "f1": {
+      "maximum": 0.473684,
+      "mean": 0.45614,
+      "minimum": 0.421053,
+      "range": 0.052632,
+      "run_values": [
+        0.421053,
+        0.473684,
+        0.473684
+      ],
+      "sample_sd": 0.030387
+    },
+    "negative_control_alert_rate": {
+      "maximum": 1.0,
+      "mean": 1.0,
+      "minimum": 1.0,
+      "range": 0.0,
+      "run_values": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sample_sd": 0.0
+    },
+    "precision": {
+      "maximum": 0.375,
+      "mean": 0.361111,
+      "minimum": 0.333333,
+      "range": 0.041667,
+      "run_values": [
+        0.333333,
+        0.375,
+        0.375
+      ],
+      "sample_sd": 0.024056
+    },
+    "recall": {
+      "maximum": 0.642857,
+      "mean": 0.619048,
+      "minimum": 0.571429,
+      "range": 0.071429,
+      "run_values": [
+        0.571429,
+        0.642857,
+        0.642857
+      ],
+      "sample_sd": 0.041239
+    }
+  },
+  "per_case": [
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-001",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-002",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-003",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-004",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-005",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-006",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-007",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-008",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-009",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-010",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-011",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-012",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-013",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-014",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-015",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-016",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-017",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-018",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-019",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-020",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-021",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-022",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-023",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-024",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-025",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-026",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-027",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-028",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-029",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-030",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-031",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-032",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-033",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-034",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-035",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-036",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-037",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-038",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-039",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 1,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 0.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-040",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-041",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-042",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-043",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-044",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-045",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-046",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-047",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 1,
+          "true_positives": 1
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 0,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 1,
+          "true_positives": 1
+        }
+      ],
+      "kind": "positive",
+      "positive_detection_rate": 1.0
+    },
+    {
+      "alert_rate": 1.0,
+      "case_id": "DPB-048",
+      "finding_counts_by_seed": [
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 41,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 42,
+          "source_span_hits": 0,
+          "true_positives": 0
+        },
+        {
+          "false_negatives": 0,
+          "false_positives": 1,
+          "predicted_findings": 1,
+          "seed": 43,
+          "source_span_hits": 0,
+          "true_positives": 0
+        }
+      ],
+      "kind": "negative_control",
+      "positive_detection_rate": null
+    }
+  ],
+  "run_count": 3,
+  "schema_version": 1,
+  "seeds": [
+    41,
+    42,
+    43
+  ]
+}

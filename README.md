@@ -119,6 +119,28 @@ the benchmark is representative of production reviews.
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
 the deterministic score. It does not send data to a hosted model API.
 
+The default local run uses temperature 0 and seed 42. To measure stochastic variation, use the
+same challenge, model and prompt with a non-zero temperature and different seeds. For example,
+run the same challenge with three seeds:
+
+```sh
+for seed in 41 42 43; do
+  reviewbench run-local --challenge /tmp/reviewbench-challenge \
+    --model qwen3.5:4b --temperature 0.2 --seed "$seed" \
+    --out "./runs/seed-$seed"
+done
+
+reviewbench analyze-repeatability ./runs/seed-41 ./runs/seed-42 ./runs/seed-43 \
+  --out ./artifacts/repeatability.json
+```
+
+The analysis checks that model, prompt, challenge, decoding settings and answer key match. It
+reports the mean, sample standard deviation, minimum, maximum and range for precision, recall,
+F1 and clean-control alert rate. It also reports per-case alert and positive-detection rates.
+These are descriptive results for the supplied seeds. They are not confidence intervals and do
+not remove shared benchmark or model bias. Each run records its temperature and seed in
+`run.json` so the run design remains reviewable.
+
 Version 0.3.1 has 28 positive cases and 20 negative controls. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,

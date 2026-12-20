@@ -34,6 +34,30 @@ independent evidence.
 Raw responses, predictions, metrics, the prompt, and run metadata are saved in
 [`runs/qwen3.5-4b-v0.3.1-20261220`](runs/qwen3.5-4b-v0.3.1-20261220).
 
+## Version 0.3.1 three-seed repeatability check
+
+Date: 2026-12-20. These three runs used the same 48-case blind challenge, answer key, built-in
+prompt, model digest, Ollama version, and temperature. Seeds were 41, 42 and 43. Thinking was
+disabled. All 144 requests returned valid JSON without request errors.
+
+| Seed | Precision | Recall | F1 | Clean controls with alerts | Runtime (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 41 | 0.333 | 0.571 | 0.421 | 20/20 | 144.3 |
+| 42 | 0.375 | 0.643 | 0.474 | 20/20 | 146.5 |
+| 43 | 0.375 | 0.643 | 0.474 | 20/20 | 148.9 |
+
+Across these three seeds, mean F1 was 0.456, sample standard deviation was 0.030, and the
+observed range was 0.053. The binary alert and positive-span detection pattern did not change.
+Two positive cases, `DPB-001` and `DPB-031`, had wrong defect-family labels with seed 41; seeds
+42 and 43 assigned the expected family. This shows why aggregate scores and binary detection
+rates alone do not show all run variation.
+
+Every run alerted on every clean control. These results remain weak and do not support production
+use. Three seeds on one synthetic suite do not estimate real-world performance or model behavior
+across hardware and runtimes. The analysis JSON and all raw responses, predictions, metrics,
+prompts and run metadata are saved in
+[`runs/qwen3.5-4b-v0.3.1-repeatability-20261220`](runs/qwen3.5-4b-v0.3.1-repeatability-20261220).
+
 ## Version 0.3.0 lineage pilot
 
 Date: 2026-12-20. One local Qwen run used the 46-case blind challenge: 27 positive cases and
