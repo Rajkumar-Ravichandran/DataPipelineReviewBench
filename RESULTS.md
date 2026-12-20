@@ -1,0 +1,55 @@
+# Local pilot results
+
+Date: 2026-12-20. These results come from the ten-case synthetic smoke suite. They are not a
+general model ranking.
+
+## Prompt comparison
+
+Both runs used the same exported challenge, model digest, generation seed, and answer key.
+The main change was the system prompt. Prompt 1 listed defect IDs. Prompt 2 defined each
+defect family. Ollama thinking was disabled because its default mode used the full 512-token
+output limit on reasoning and returned no review text.
+
+| Run | Precision | Recall | Finding F1 | Positive span recall | Clean controls with alerts | Exact family rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Prompt 1: defect IDs only | 0.100 | 0.125 | 0.111 | 0.875 | 2/2 | 0.143 |
+| Prompt 2: defect definitions | 0.700 | 0.875 | 0.778 | 1.000 | 2/2 | 0.875 |
+
+Prompt 2 improved family classification on this small set. It still reported a finding for
+both clean controls. Its exact-span rate was 0.500. The model also gave every finding a
+confidence near 1.0. Do not treat those confidence values as calibrated.
+
+The explicit-rubric run was repeated with the final runner. The second and replay prediction
+files are byte-identical. Both produced the same score. This checks repeatability for this
+model, machine, prompt, and seed. It does not measure repeatability across runtimes.
+
+This is one run per prompt with temperature 0 and seed 42. The ten cases are too few for
+statistical conclusions. The prompt comparison is descriptive, not proof that the second
+prompt generalizes better.
+
+## Runtime and provenance
+
+- Model: `qwen3.5:4b`
+- Local Ollama version: `0.40.25`
+- Model digest: `7f3251fa6878`
+- Challenge digest: `d3dae553ea8f301839595dc92340246fedd1445d617aeb0b077df6e30a65243c`
+- Endpoint: local `127.0.0.1`; no hosted API call
+- Runtime: about 29 seconds for prompt 1 and 30 seconds for prompt 2
+- Prompt templates, raw responses, predictions, scores, and run metadata are saved in the
+  [first run](runs/qwen3.5-4b-ollama-20261220/metrics.json), [explicit-rubric run](runs/qwen3.5-4b-explicit-rubric-20261220/metrics.json), and [repeat run](runs/qwen3.5-4b-explicit-rubric-replay-20261220/metrics.json).
+- Ollama's [`think` control](https://docs.ollama.com/capabilities/thinking) separates internal
+  reasoning from the answer. This pilot set `think` to `false` because the default used the
+  output-token limit and returned no findings.
+
+## Reproduce
+
+Export the challenge. Then run the built-in prompt:
+
+```sh
+reviewbench export --out /tmp/reviewbench-challenge
+reviewbench run-local --challenge /tmp/reviewbench-challenge \
+  --model qwen3.5:4b --out ./runs/my-qwen-run
+```
+
+For a controlled prompt comparison, pass a saved template with `--prompt-file`. The original
+prompt files are stored beside each pilot run. Use a new output directory for each run.

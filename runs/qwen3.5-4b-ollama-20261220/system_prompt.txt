@@ -1,0 +1,7 @@
+Review a Python data pipeline for correctness defects.
+Report only defects supported by the task context and code. Do not invent issues.
+Return one JSON object with this exact shape:
+{"case_id":"CASE_ID","findings":[{"case_id":"CASE_ID","defect":"one allowed defect ID","start_line":1,"end_line":1,"summary":"short reason","confidence":0.0}]}
+If you find no defect, return an empty findings list. Use one-based inclusive source lines.
+Allowed defect IDs: target_leakage, temporal_split, group_split, preprocessing_leakage,
+join_fanout, label_leakage, metric_misuse, evaluation_contamination.
