@@ -11,6 +11,16 @@ It does not need a model API, external service, or GitHub Actions. It evaluates 
 results. A passing benchmark run does not certify a production system or prove that a reviewer
 will find every defect.
 
+```mermaid
+flowchart LR
+    A[Case source and task] --> B[Blind challenge export]
+    B --> C[Review agent]
+    C --> D[Saved findings JSONL]
+    D --> E[Offline scorer]
+    F[Separate answer key] --> E
+    E --> G[Precision, recall, F1, and localization]
+```
+
 ## Planned use cases
 
 1. A data scientist compares review agents on common data-pipeline failure modes.

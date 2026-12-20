@@ -107,7 +107,12 @@ def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]]
         raise ReviewBenchError("case and answer-key counts must match and be non-zero")
     case_ids = [row.get("case_id") for row in cases]
     gold_ids = [row.get("case_id") for row in gold]
-    if len(case_ids) != len(set(case_ids)) or set(case_ids) != set(gold_ids) or len(gold_ids) != len(set(gold_ids)):
+    if (
+        any(not isinstance(case_id, str) or not case_id for case_id in case_ids + gold_ids)
+        or len(case_ids) != len(set(case_ids))
+        or set(case_ids) != set(gold_ids)
+        or len(gold_ids) != len(set(gold_ids))
+    ):
         raise ReviewBenchError("case IDs must be unique and match the answer key")
     gold_by_id = {row["case_id"]: row for row in gold}
     for case in cases:
@@ -116,7 +121,7 @@ def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]]
             raise ReviewBenchError("case ID must be a non-empty string")
         if set(case) != {"case_id", "title", "task", "source", "kind"}:
             raise ReviewBenchError(f"public case fields are invalid: {case_id}")
-        if case["kind"] not in {"positive", "negative_control"}:
+        if not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"invalid case kind: {case_id}")
         _case_source(base, case)
         label = gold_by_id[case_id]
@@ -180,7 +185,7 @@ def _validate_finding(finding: Any, case_id: str, source_lines: int | None, *, a
         return "required fields are missing"
     if (not allow_missing_summary and finding.get("case_id") != case_id) or (allow_missing_summary and finding.get("case_id", case_id) != case_id):
         return "case ID does not match the containing case"
-    if finding.get("defect") not in DEFECTS:
+    if not isinstance(finding.get("defect"), str) or finding["defect"] not in DEFECTS:
         return "unknown defect family"
     start, end = finding.get("start_line"), finding.get("end_line")
     if type(start) is not int or type(end) is not int or start < 1 or end < start:
@@ -242,6 +247,8 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
         if not isinstance(item, dict) or set(item) != {"path", "sha256"}:
             raise ReviewBenchError("challenge file entry is invalid")
         relative = item["path"]
+        if not isinstance(relative, str):
+            raise ReviewBenchError("challenge file path is invalid")
         if relative in seen_paths:
             raise ReviewBenchError("challenge file manifest has duplicate paths")
         seen_paths.add(relative)
@@ -253,8 +260,24 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
     if actual != expected:
         raise ReviewBenchError("challenge contains unlisted files or has missing files")
     cases = _read_jsonl(path / "cases.jsonl")
-    if type(manifest.get("case_count")) is not int or len(cases) != manifest.get("case_count") or len({row.get("case_id") for row in cases}) != len(cases):
+    case_ids = [row.get("case_id") for row in cases]
+    listed_files = {item["path"] for item in files}
+    if (
+        type(manifest.get("case_count")) is not int
+        or len(cases) != manifest.get("case_count")
+        or any(not isinstance(case_id, str) or not case_id for case_id in case_ids)
+        or len(set(case_ids)) != len(cases)
+    ):
         raise ReviewBenchError("challenge case count or IDs are invalid")
+    for case in cases:
+        if set(case) != {"case_id", "title", "task", "source", "kind"}:
+            raise ReviewBenchError("challenge case fields are invalid")
+        if not isinstance(case["title"], str) or not isinstance(case["task"], str) or not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
+            raise ReviewBenchError(f"challenge case metadata is invalid: {case['case_id']}")
+        source_name = case["source"]
+        source = _safe_file(path, source_name)
+        if source_name not in listed_files or not source.is_file():
+            raise ReviewBenchError(f"challenge source is missing: {case['case_id']}")
     return cases
 
 
@@ -285,6 +308,13 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         seen_prediction_ids.add(row_id)
         predictions_by_id[row_id] = row["findings"]
     case_by_id = {case["case_id"]: case for case in cases}
+    for case_id, findings in gold_by_id.items():
+        source = (challenge / case_by_id[case_id]["source"]).read_text(encoding="utf-8")
+        source_lines = len(source.splitlines())
+        for finding in findings:
+            error = _validate_finding(finding, case_id, source_lines, allow_missing_summary=True)
+            if error:
+                raise ReviewBenchError(f"answer-key finding is invalid for {case_id}: {error}")
     tp = fp = fn = exact_span = span_aligned = wrong_family = 0
     invalid = 0
     per_case = []
