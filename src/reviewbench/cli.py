@@ -1,0 +1,55 @@
+"""Command-line interface for DataPipelineReviewBench."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
+
+
+def _default_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="reviewbench")
+    commands = parser.add_subparsers(dest="command", required=True)
+    validate = commands.add_parser("validate", help="validate catalog and source files")
+    validate.add_argument("--root", type=Path, default=_default_root())
+    verify = commands.add_parser("verify-cases", help="reproduce each defect and check its repair")
+    verify.add_argument("--root", type=Path, default=_default_root())
+    export = commands.add_parser("export", help="write a blind challenge without answer labels")
+    export.add_argument("--root", type=Path, default=_default_root())
+    export.add_argument("--out", type=Path, required=True)
+    score = commands.add_parser("score", help="score saved review findings")
+    score.add_argument("--challenge", type=Path, required=True)
+    score.add_argument("--predictions", type=Path, required=True)
+    score.add_argument("--answer-key", type=Path, required=True)
+    score.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "validate":
+            manifest, cases, _ = load_catalog(args.root)
+            result = {"status": "valid", "catalog_version": manifest["catalog_version"], "cases": len(cases)}
+        elif args.command == "verify-cases":
+            result = verify_cases(args.root)
+        elif args.command == "export":
+            result = export_challenge(args.root, args.out)
+        else:
+            result = score_predictions(args.challenge, args.predictions, args.answer_key)
+        rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
+        if getattr(args, "out", None) and args.command == "score":
+            args.out.write_text(rendered, encoding="utf-8")
+        else:
+            sys.stdout.write(rendered)
+        return 0
+    except (ReviewBenchError, OSError) as exc:
+        print(f"reviewbench: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -9,8 +9,9 @@ locates them in source code, and distinguishes them from clean code.
 
 One case is one self-contained Python module and its synthetic input data. A case can contain
 one primary defect or serve as a negative control. Each positive case has one or more gold
-findings with a defect-family label and source span. Each case also has an executable invariant
-that fails before the repair and passes after the repair.
+findings with a defect-family label and source span, a failing executable invariant, and a
+separate repair file that passes the invariant. Each negative control has no gold finding and
+must pass its invariant.
 
 ## Input and output separation
 
@@ -35,13 +36,16 @@ positives.
 ## Matching and metrics
 
 A prediction matches one unmatched gold finding when the defect family is exact and its
-source span overlaps the gold span. Matching is one-to-one. Report finding precision, recall,
-and F1; case-level detection rate; false positives per negative-control case; exact defect
-family accuracy; and exact-span localization rate. Invalid findings count as false positives.
-An empty prediction is valid and earns no false positive.
+source span overlaps the gold span. Matching is one-to-one. The scorer matches exact-family
+findings first. It then pairs remaining findings whose spans overlap but whose defect family
+is wrong. A wrong-family pair counts as one false positive and one false negative. Report
+finding precision, recall, and F1; false positives per negative-control case; exact defect
+family accuracy among span-aligned pairs; and exact-span localization among span-aligned
+pairs. Invalid findings count as false positives. An empty prediction is valid and earns no
+false positive.
 
-Confidence is reported as a descriptive distribution in version 1. It is not used to change
-the primary score. Calibration claims require a separate, sufficiently large evaluation.
+Confidence values are validated and retained in input records. They do not change the primary
+score. Calibration claims require a separate, sufficiently large evaluation.
 
 ## Reproducibility and limits
 

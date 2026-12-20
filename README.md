@@ -19,7 +19,7 @@ will find every defect.
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Initial benchmark scope
+## Version 0.1 scope
 
 The first version will cover eight defect families:
 
@@ -34,9 +34,9 @@ The first version will cover eight defect families:
 | Metric misuse | A metric or aggregation hides class imbalance or duplicates |
 | Evaluation contamination | The test set is used for tuning or model selection |
 
-Cases will use synthetic data only. Each case will state its unit of analysis, failure
-condition, expected finding, and corrected behavior. The first release will use Python and
-small CSV fixtures. It will not claim language-independent coverage.
+Cases use synthetic in-memory data. Each case gives a review task, expected finding, and
+corrected behavior. The project uses Python snippets. It does not claim language-independent
+coverage.
 
 ## Evaluation design
 
@@ -44,14 +44,43 @@ small CSV fixtures. It will not claim language-independent coverage.
 - Give every case a deterministic ID and content hash.
 - Score finding type and evidence span separately. A correct defect with poor localization
   must not receive full credit.
-- Report precision, recall, F1, false positives per case, and localization accuracy.
+- Report precision, recall, F1, false positives per negative-control case, and localization
+  accuracy.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
 - Keep model-generated scores out of the ground truth. The scorer uses exact, documented
   matching rules.
 - Label the included baseline as a pipeline check unless it comes from a named model run.
 
-## Development status
+## Run the current version
 
-This repository is in initial development. The protocol and scope are being defined before
-the scorer and cases are added. No model results are available yet.
+Requires Python 3.13 or later. It uses only the Python standard library.
+
+```sh
+python3 -m pip install -e .
+reviewbench validate
+reviewbench verify-cases
+reviewbench export --out /tmp/reviewbench-challenge
+```
+
+Run the local checks with `python3 -m unittest discover -s tests -v`.
+
+The export contains source and task descriptions. It does not contain gold findings or repair
+files. Keep the answer key outside the agent workspace. Prediction records use JSON Lines:
+
+```json
+{"case_id":"DPB-001","findings":[{"defect":"target_leakage","start_line":5,"end_line":5,"summary":"A post-outcome value is used as a model feature.","confidence":0.95}]}
+```
+
+Score a saved run from the repository root, where the answer key is stored:
+
+```sh
+reviewbench score --challenge /tmp/reviewbench-challenge \
+  --predictions ./predictions.jsonl --answer-key answers/gold.jsonl \
+  --out ./artifacts/report.json
+```
+
+Version 0.1 has eight positive cases and two negative controls. Every positive case has a
+failing executable invariant and a repair that passes it. Both negative controls pass their
+invariants. The examples are small synthetic Python snippets. They are a protocol smoke suite,
+not a broad statistical sample of production defects. No model has been evaluated yet.

@@ -1,0 +1,372 @@
+"""Validation, blind export, and deterministic scoring for ReviewBench."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+PROTOCOL_VERSION = 1
+DEFECTS = {
+    "target_leakage",
+    "temporal_split",
+    "group_split",
+    "preprocessing_leakage",
+    "join_fanout",
+    "label_leakage",
+    "metric_misuse",
+    "evaluation_contamination",
+}
+REQUIRED_FINDING_FIELDS = {"case_id", "defect", "start_line", "end_line", "summary", "confidence"}
+
+
+class ReviewBenchError(ValueError):
+    """Raised when benchmark inputs do not follow the protocol."""
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _json_bytes(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ReviewBenchError(f"cannot read JSON file: {path}") from exc
+    if not isinstance(value, dict):
+        raise ReviewBenchError(f"JSON root must be an object: {path}")
+    return value
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ReviewBenchError(f"cannot read JSON Lines file: {path}") from exc
+    rows = []
+    for number, line in enumerate(lines, 1):
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ReviewBenchError(f"invalid JSON at {path}:{number}") from exc
+        if not isinstance(row, dict):
+            raise ReviewBenchError(f"JSON Lines record must be an object at {path}:{number}")
+        rows.append(row)
+    return rows
+
+
+def _safe_file(root: Path, relative: str) -> Path:
+    if not isinstance(relative, str) or not relative or "\\" in relative or Path(relative).is_absolute() or ".." in Path(relative).parts:
+        raise ReviewBenchError("file path is unsafe")
+    candidate = root / relative
+    cursor = root
+    for part in Path(relative).parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ReviewBenchError(f"file path contains a symbolic link: {relative}")
+    try:
+        candidate.resolve(strict=True).relative_to(root.resolve(strict=True))
+    except (OSError, ValueError) as exc:
+        raise ReviewBenchError(f"file path escapes its root: {relative}") from exc
+    return candidate
+
+
+def _case_source(root: Path, case: dict[str, Any]) -> tuple[str, bytes]:
+    relative = case.get("source")
+    source_path = _safe_file(root, relative)
+    if not source_path.is_file():
+        raise ReviewBenchError(f"case source must be a regular file: {relative}")
+    try:
+        content = source_path.read_bytes()
+        text = content.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ReviewBenchError(f"case source is not readable UTF-8: {relative}") from exc
+    if "\r" in text or not text.endswith("\n"):
+        raise ReviewBenchError(f"case source must use LF and end with a newline: {relative}")
+    return relative, content
+
+
+def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Load public case records and the separate answer key; reject inconsistent files."""
+    base = Path(root).resolve(strict=True)
+    manifest = _read_json(base / "catalog.json")
+    if manifest.get("protocol_version") != PROTOCOL_VERSION:
+        raise ReviewBenchError("unsupported benchmark protocol version")
+    cases = _read_jsonl(base / "cases" / "cases.jsonl")
+    gold = _read_jsonl(base / "answers" / "gold.jsonl")
+    if not cases or len(cases) != len(gold):
+        raise ReviewBenchError("case and answer-key counts must match and be non-zero")
+    case_ids = [row.get("case_id") for row in cases]
+    gold_ids = [row.get("case_id") for row in gold]
+    if len(case_ids) != len(set(case_ids)) or set(case_ids) != set(gold_ids) or len(gold_ids) != len(set(gold_ids)):
+        raise ReviewBenchError("case IDs must be unique and match the answer key")
+    gold_by_id = {row["case_id"]: row for row in gold}
+    for case in cases:
+        case_id = case.get("case_id")
+        if not isinstance(case_id, str) or not case_id or not isinstance(case.get("title"), str) or not isinstance(case.get("task"), str):
+            raise ReviewBenchError("case ID must be a non-empty string")
+        if set(case) != {"case_id", "title", "task", "source", "kind"}:
+            raise ReviewBenchError(f"public case fields are invalid: {case_id}")
+        if case["kind"] not in {"positive", "negative_control"}:
+            raise ReviewBenchError(f"invalid case kind: {case_id}")
+        _case_source(base, case)
+        label = gold_by_id[case_id]
+        if set(label) != {"case_id", "findings", "repair"} or not isinstance(label["findings"], list):
+            raise ReviewBenchError(f"answer-key record is invalid: {case_id}")
+        if case["kind"] == "negative_control" and label["findings"]:
+            raise ReviewBenchError(f"negative control has gold findings: {case_id}")
+        if case["kind"] == "positive" and (not label["findings"] or label["repair"] is None):
+            raise ReviewBenchError(f"positive case needs a finding and repair: {case_id}")
+        if case["kind"] == "negative_control" and label["repair"] is not None:
+            raise ReviewBenchError(f"negative control must not have a repair: {case_id}")
+        _relative, source_bytes = _case_source(base, case)
+        source_line_count = len(source_bytes.decode("utf-8").splitlines())
+        seen_gold: set[tuple[str, int, int]] = set()
+        for finding in label["findings"]:
+            error = _validate_finding(finding, case_id, source_line_count, allow_missing_summary=True)
+            if error:
+                raise ReviewBenchError(f"gold finding is invalid for {case_id}: {error}")
+            if finding["defect"] not in DEFECTS:
+                raise ReviewBenchError(f"unknown gold defect family: {case_id}")
+            key = (finding["defect"], finding["start_line"], finding["end_line"])
+            if key in seen_gold:
+                raise ReviewBenchError(f"duplicate gold finding: {case_id}")
+            seen_gold.add(key)
+        repair = label["repair"]
+        if repair is not None:
+            repair_path = _safe_file(base, repair)
+            if not repair_path.is_file():
+                raise ReviewBenchError(f"repair source is missing or unsafe: {case_id}")
+    return manifest, cases, gold
+
+
+def verify_cases(root: str | Path) -> dict[str, Any]:
+    """Run each positive defect and repair, and each negative control."""
+    base = Path(root).resolve(strict=True)
+    _manifest, cases, gold = load_catalog(base)
+    labels = {row["case_id"]: row for row in gold}
+    results = []
+    for case in cases:
+        source = base / case["source"]
+        vulnerable = subprocess.run([sys.executable, str(source)], capture_output=True, text=True, timeout=5, check=False)
+        if case["kind"] == "negative_control":
+            if vulnerable.returncode != 0:
+                raise ReviewBenchError(f"negative control fails: {case['case_id']}")
+            results.append({"case_id": case["case_id"], "status": "clean control passed"})
+            continue
+        if vulnerable.returncode == 0 or "AssertionError" not in vulnerable.stderr:
+            raise ReviewBenchError(f"defect did not trigger its invariant: {case['case_id']}")
+        repair_path = base / labels[case["case_id"]]["repair"]
+        repaired = subprocess.run([sys.executable, str(repair_path)], capture_output=True, text=True, timeout=5, check=False)
+        if repaired.returncode != 0:
+            raise ReviewBenchError(f"repair does not pass its invariant: {case['case_id']}")
+        results.append({"case_id": case["case_id"], "status": "defect reproduced and repair passed"})
+    return {"status": "verified", "positive_cases": sum(c["kind"] == "positive" for c in cases),
+            "negative_controls": sum(c["kind"] == "negative_control" for c in cases), "results": results}
+
+
+def _validate_finding(finding: Any, case_id: str, source_lines: int | None, *, allow_missing_summary: bool = False) -> str | None:
+    fields = REQUIRED_FINDING_FIELDS - ({"summary", "confidence", "case_id"} if allow_missing_summary else set())
+    if not isinstance(finding, dict) or not fields <= set(finding):
+        return "required fields are missing"
+    if (not allow_missing_summary and finding.get("case_id") != case_id) or (allow_missing_summary and finding.get("case_id", case_id) != case_id):
+        return "case ID does not match the containing case"
+    if finding.get("defect") not in DEFECTS:
+        return "unknown defect family"
+    start, end = finding.get("start_line"), finding.get("end_line")
+    if type(start) is not int or type(end) is not int or start < 1 or end < start:
+        return "source span is invalid"
+    if source_lines is not None and end > source_lines:
+        return "source span is outside the source file"
+    if not allow_missing_summary:
+        if not isinstance(finding.get("summary"), str) or not finding["summary"].strip():
+            return "summary must be non-empty text"
+        confidence = finding.get("confidence")
+        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+            return "confidence must be finite and from 0 through 1"
+    return None
+
+
+def export_challenge(root: str | Path, output: str | Path) -> dict[str, Any]:
+    """Export only public case data, with a manifest that binds the challenge contents."""
+    base = Path(root).resolve(strict=True)
+    manifest, cases, _gold = load_catalog(base)
+    out = Path(output).expanduser().absolute()
+    if out.exists() or out.is_symlink():
+        raise ReviewBenchError(f"challenge output already exists: {out}")
+    out.mkdir(parents=True)
+    try:
+        public_cases = []
+        for case in cases:
+            relative, content = _case_source(base, case)
+            target = out / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            public_cases.append(case)
+        (out / "cases.jsonl").write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in public_cases), encoding="utf-8")
+        files = []
+        for path in sorted(p for p in out.rglob("*") if p.is_file()):
+            files.append({"path": path.relative_to(out).as_posix(), "sha256": _sha256(path.read_bytes())})
+        challenge_manifest = {
+            "format": "data-pipeline-reviewbench-challenge",
+            "protocol_version": PROTOCOL_VERSION,
+            "catalog_version": manifest.get("catalog_version"),
+            "case_count": len(public_cases),
+            "files": files,
+        }
+        (out / "challenge.json").write_text(json.dumps(challenge_manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    except Exception:
+        shutil.rmtree(out, ignore_errors=True)
+        raise
+    return {"path": str(out), "case_count": len(public_cases), "challenge_sha256": _sha256(_json_bytes(challenge_manifest))}
+
+
+def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    if manifest.get("format") != "data-pipeline-reviewbench-challenge" or manifest.get("protocol_version") != PROTOCOL_VERSION:
+        raise ReviewBenchError("unsupported challenge format")
+    files = manifest.get("files")
+    if not isinstance(files, list) or not files:
+        raise ReviewBenchError("challenge file manifest is invalid")
+    expected = {"challenge.json"}
+    seen_paths: set[str] = set()
+    for item in files:
+        if not isinstance(item, dict) or set(item) != {"path", "sha256"}:
+            raise ReviewBenchError("challenge file entry is invalid")
+        relative = item["path"]
+        if relative in seen_paths:
+            raise ReviewBenchError("challenge file manifest has duplicate paths")
+        seen_paths.add(relative)
+        source = _safe_file(path, relative)
+        if not source.is_file() or not isinstance(item["sha256"], str) or _sha256(source.read_bytes()) != item["sha256"]:
+            raise ReviewBenchError(f"challenge file is missing or changed: {relative}")
+        expected.add(relative)
+    actual = {p.relative_to(path).as_posix() for p in path.rglob("*") if p.is_file()}
+    if actual != expected:
+        raise ReviewBenchError("challenge contains unlisted files or has missing files")
+    cases = _read_jsonl(path / "cases.jsonl")
+    if type(manifest.get("case_count")) is not int or len(cases) != manifest.get("case_count") or len({row.get("case_id") for row in cases}) != len(cases):
+        raise ReviewBenchError("challenge case count or IDs are invalid")
+    return cases
+
+
+def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, answer_key_path: str | Path) -> dict[str, Any]:
+    """Score saved findings with one-to-one family and span-overlap matching."""
+    challenge = Path(challenge_dir).resolve(strict=True)
+    challenge_manifest = _read_json(challenge / "challenge.json")
+    cases = _validate_challenge(challenge, challenge_manifest)
+    prediction_rows = _read_jsonl(Path(predictions_path))
+    gold_rows = _read_jsonl(Path(answer_key_path))
+    case_ids = {case["case_id"] for case in cases}
+    gold_by_id: dict[str, list[dict[str, Any]]] = {}
+    for row in gold_rows:
+        row_id = row.get("case_id")
+        if set(row) != {"case_id", "findings", "repair"} or not isinstance(row_id, str) or row_id not in case_ids or row_id in gold_by_id or not isinstance(row["findings"], list):
+            raise ReviewBenchError("answer key has invalid, unknown, or duplicate case records")
+        gold_by_id[row_id] = row["findings"]
+    if set(gold_by_id) != case_ids:
+        raise ReviewBenchError("answer key does not cover every challenge case")
+    predictions_by_id: dict[str, list[Any]] = {case_id: [] for case_id in case_ids}
+    seen_prediction_ids: set[str] = set()
+    for row in prediction_rows:
+        row_id = row.get("case_id")
+        if isinstance(row_id, str) and row_id in seen_prediction_ids:
+            raise ReviewBenchError(f"duplicate prediction record: {row_id}")
+        if set(row) != {"case_id", "findings"} or not isinstance(row_id, str) or row_id not in case_ids or not isinstance(row["findings"], list):
+            raise ReviewBenchError("prediction has invalid or unknown case record")
+        seen_prediction_ids.add(row_id)
+        predictions_by_id[row_id] = row["findings"]
+    case_by_id = {case["case_id"]: case for case in cases}
+    tp = fp = fn = exact_span = span_aligned = wrong_family = 0
+    invalid = 0
+    per_case = []
+    for case_id in sorted(case_ids):
+        source = (challenge / case_by_id[case_id]["source"]).read_text(encoding="utf-8")
+        source_lines = len(source.splitlines())
+        valid_predictions = []
+        case_fp = 0
+        case_wrong_family = 0
+        for finding in predictions_by_id[case_id]:
+            error = _validate_finding(finding, case_id, source_lines)
+            if error:
+                fp += 1
+                case_fp += 1
+                invalid += 1
+            else:
+                valid_predictions.append(finding)
+        unmatched = list(gold_by_id[case_id])
+        case_tp = 0
+        matched_predictions: set[int] = set()
+        matched_gold: set[int] = set()
+        for prediction_index, prediction in enumerate(valid_predictions):
+            match_index = next((i for i, gold in enumerate(unmatched)
+                                if i not in matched_gold
+                                and gold["defect"] == prediction["defect"]
+                                and prediction["start_line"] <= gold["end_line"]
+                                and gold["start_line"] <= prediction["end_line"]), None)
+            if match_index is None:
+                continue
+            gold = unmatched[match_index]
+            matched_predictions.add(prediction_index)
+            matched_gold.add(match_index)
+            span_aligned += 1
+            tp += 1
+            case_tp += 1
+            if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
+                exact_span += 1
+        unmatched = [gold for i, gold in enumerate(unmatched) if i not in matched_gold]
+        for prediction_index, prediction in enumerate(valid_predictions):
+            if prediction_index in matched_predictions:
+                continue
+            match_index = next((i for i, gold in enumerate(unmatched)
+                                if prediction["start_line"] <= gold["end_line"]
+                                and gold["start_line"] <= prediction["end_line"]), None)
+            if match_index is None:
+                fp += 1
+                case_fp += 1
+                continue
+            gold = unmatched.pop(match_index)
+            span_aligned += 1
+            wrong_family += 1
+            fp += 1
+            case_fp += 1
+            case_wrong_family += 1
+            fn += 1
+            if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
+                exact_span += 1
+        fn += len(unmatched)
+        per_case.append({"case_id": case_id, "kind": case_by_id[case_id]["kind"], "gold_findings": len(gold_by_id[case_id]), "predicted_findings": len(predictions_by_id[case_id]), "true_positives": case_tp, "false_positives": case_fp, "false_negatives": case_wrong_family + len(unmatched)})
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    return {
+        "protocol_version": PROTOCOL_VERSION,
+        "challenge_sha256": _sha256(_json_bytes(challenge_manifest)),
+        "answer_key_sha256": _sha256(Path(answer_key_path).read_bytes()),
+        "case_count": len(cases),
+        "true_positives": tp,
+        "false_positives": fp,
+        "false_negatives": fn,
+        "invalid_findings": invalid,
+        "precision": precision,
+        "recall": recall,
+        "f1": 2 * precision * recall / (precision + recall) if precision + recall else 0.0,
+        "mean_false_positives_per_negative_control": (
+            sum(row["false_positives"] for row in per_case if row["kind"] == "negative_control")
+            / sum(row["kind"] == "negative_control" for row in per_case)
+            if any(row["kind"] == "negative_control" for row in per_case) else None
+        ),
+        "span_aligned_findings": span_aligned,
+        "wrong_family_findings": wrong_family,
+        "exact_span_rate": exact_span / span_aligned if span_aligned else 0.0,
+        "exact_family_rate": tp / span_aligned if span_aligned else 0.0,
+        "per_case": per_case,
+        "limits": ["Synthetic benchmark cases only.", "Finding matching uses defect-family equality and source-span overlap.", "A score does not certify production safety or broad review quality."],
+    }

@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ReviewBenchTests(unittest.TestCase):
+    def test_catalog_and_all_executable_invariants(self):
+        manifest, cases, gold = load_catalog(ROOT)
+        self.assertEqual(manifest["protocol_version"], 1)
+        self.assertEqual(len(cases), 10)
+        self.assertEqual(len(gold), 10)
+        result = verify_cases(ROOT)
+        self.assertEqual(result["positive_cases"], 8)
+        self.assertEqual(result["negative_controls"], 2)
+
+    def test_export_omits_gold_and_repairs_and_is_hash_checked(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "blind"
+            result = export_challenge(ROOT, output)
+            self.assertEqual(result["case_count"], 10)
+            paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
+            self.assertIn("cases.jsonl", paths)
+            self.assertTrue(all("gold" not in path and "repair" not in path for path in paths))
+            (output / "cases/source/DPB-001.py").write_text("changed\n", encoding="utf-8")
+            with self.assertRaisesRegex(ReviewBenchError, "changed"):
+                score_predictions(output, Path(temporary) / "missing.jsonl", ROOT / "answers/gold.jsonl")
+
+    def test_perfect_predictions_score_exactly(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            _manifest, cases, gold = load_catalog(ROOT)
+            rows = []
+            for case, answer in zip(cases, gold, strict=True):
+                findings = []
+                for item in answer["findings"]:
+                    findings.append({
+                        "case_id": case["case_id"],
+                        **item,
+                        "summary": "Known benchmark defect.",
+                        "confidence": 1.0,
+                    })
+                rows.append({"case_id": case["case_id"], "findings": findings})
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            self.assertEqual(score["precision"], 1.0)
+            self.assertEqual(score["recall"], 1.0)
+            self.assertEqual(score["exact_span_rate"], 1.0)
+
+    def test_wrong_family_and_out_of_range_findings_are_false_positives(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            rows = [{"case_id": "DPB-001", "findings": [
+                {"case_id": "DPB-001", "defect": "group_split", "start_line": 5, "end_line": 5, "summary": "wrong family", "confidence": 0.5},
+                {"case_id": "DPB-001", "defect": "target_leakage", "start_line": 500, "end_line": 500, "summary": "bad span", "confidence": 0.5},
+            ]}]
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            self.assertEqual(score["true_positives"], 0)
+            self.assertEqual(score["false_positives"], 2)
+            self.assertEqual(score["false_negatives"], 8)
+            self.assertEqual(score["wrong_family_findings"], 1)
+            self.assertEqual(score["exact_family_rate"], 0.0)
+
+    def test_duplicate_empty_prediction_record_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text('{"case_id":"DPB-001","findings":[]}\n{"case_id":"DPB-001","findings":[]}\n', encoding="utf-8")
+            with self.assertRaisesRegex(ReviewBenchError, "duplicate"):
+                score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+
+    def test_duplicate_findings_match_one_gold_finding_once(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            finding = {"case_id": "DPB-001", "defect": "target_leakage", "start_line": 5, "end_line": 5, "summary": "leakage", "confidence": 0.8}
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text(json.dumps({"case_id": "DPB-001", "findings": [finding, finding]}) + "\n", encoding="utf-8")
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            self.assertEqual(score["true_positives"], 1)
+            self.assertEqual(score["false_positives"], 1)
+            self.assertEqual(score["false_negatives"], 7)
+
+
+if __name__ == "__main__":
+    unittest.main()
