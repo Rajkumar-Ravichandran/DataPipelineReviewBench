@@ -1,4 +1,4 @@
-{"case_id":"DPB-001","findings":[{"defect":"target_leakage","end_line":5,"start_line":5}],"repair":"answers/repairs/DPB-001.py"}
+{"case_id":"DPB-001","findings":[{"defect":"label_leakage","end_line":5,"start_line":5}],"repair":"answers/repairs/DPB-001.py"}
 {"case_id":"DPB-002","findings":[{"defect":"temporal_split","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-002.py"}
 {"case_id":"DPB-003","findings":[{"defect":"group_split","end_line":4,"start_line":4}],"repair":"answers/repairs/DPB-003.py"}
 {"case_id":"DPB-004","findings":[{"defect":"preprocessing_leakage","end_line":3,"start_line":3}],"repair":"answers/repairs/DPB-004.py"}

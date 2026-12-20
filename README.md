@@ -31,16 +31,16 @@ flowchart LR
 
 ## Version 0.1 scope
 
-The first version will cover eight defect families:
+Version 0.1 covers eight defect families:
 
 | Defect | Required evidence |
 | --- | --- |
-| Target leakage | A feature is derived from the target or a post-outcome field |
+| Target leakage | The target field itself is present in model inputs |
 | Temporal leakage | Random split mixes future records into training |
 | Group leakage | Rows from one entity occur in both train and test |
 | Preprocessing leakage | Imputation or scaling is fitted before the split |
 | Join fanout | A many-to-many join changes the unit-of-analysis count |
-| Label leakage | A feature directly or indirectly encodes the label |
+| Label leakage | A non-target proxy or post-outcome field reveals the label |
 | Metric misuse | A metric or aggregation hides class imbalance or duplicates |
 | Evaluation contamination | The test set is used for tuning or model selection |
 
@@ -71,6 +71,8 @@ python3 -m pip install -e .
 reviewbench validate
 reviewbench verify-cases
 reviewbench export --out /tmp/reviewbench-challenge
+reviewbench run-local --challenge /tmp/reviewbench-challenge \
+  --model qwen3.5:4b --out ./results/qwen3.5-4b
 ```
 
 Run the local checks with `python3 -m unittest discover -s tests -v`.
@@ -90,7 +92,15 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
   --out ./artifacts/report.json
 ```
 
+`run-local` sends only challenge tasks and source to Ollama on `127.0.0.1`. It records the
+model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
+the deterministic score. It does not send data to a hosted model API.
+
 Version 0.1 has eight positive cases and two negative controls. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They are a protocol smoke suite,
-not a broad statistical sample of production defects. No model has been evaluated yet.
+not a broad statistical sample of production defects. A local Qwen pilot is recorded in
+[`RESULTS.md`](RESULTS.md); it does not support a broad model-quality claim.
+
+See the [market scan and evidence gates](docs/market-scan.md) for nearby projects, the current
+scope difference, and the checks required before any broad benchmark claim.

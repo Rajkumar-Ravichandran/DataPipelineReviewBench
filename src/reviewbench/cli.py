@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
+from reviewbench.local_model import run_local_model
 
 
 def _default_root() -> Path:
@@ -29,6 +30,12 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--predictions", type=Path, required=True)
     score.add_argument("--answer-key", type=Path, required=True)
     score.add_argument("--out", type=Path)
+    local_run = commands.add_parser("run-local", help="run and score a challenge with local Ollama")
+    local_run.add_argument("--challenge", type=Path, required=True)
+    local_run.add_argument("--model", required=True)
+    local_run.add_argument("--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl")
+    local_run.add_argument("--prompt-file", type=Path, help="optional saved system prompt for a controlled prompt comparison")
+    local_run.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -38,6 +45,8 @@ def main(argv: list[str] | None = None) -> int:
             result = verify_cases(args.root)
         elif args.command == "export":
             result = export_challenge(args.root, args.out)
+        elif args.command == "run-local":
+            result = run_local_model(args.challenge, args.out, args.model, args.answer_key, prompt_file=args.prompt_file)
         else:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"

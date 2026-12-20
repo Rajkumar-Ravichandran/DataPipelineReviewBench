@@ -324,6 +324,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         valid_predictions = []
         case_fp = 0
         case_wrong_family = 0
+        case_span_hits = 0
         for finding in predictions_by_id[case_id]:
             error = _validate_finding(finding, case_id, source_lines)
             if error:
@@ -348,6 +349,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             matched_predictions.add(prediction_index)
             matched_gold.add(match_index)
             span_aligned += 1
+            case_span_hits += 1
             tp += 1
             case_tp += 1
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
@@ -365,6 +367,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                 continue
             gold = unmatched.pop(match_index)
             span_aligned += 1
+            case_span_hits += 1
             wrong_family += 1
             fp += 1
             case_fp += 1
@@ -373,9 +376,13 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
                 exact_span += 1
         fn += len(unmatched)
-        per_case.append({"case_id": case_id, "kind": case_by_id[case_id]["kind"], "gold_findings": len(gold_by_id[case_id]), "predicted_findings": len(predictions_by_id[case_id]), "true_positives": case_tp, "false_positives": case_fp, "false_negatives": case_wrong_family + len(unmatched)})
+        per_case.append({"case_id": case_id, "kind": case_by_id[case_id]["kind"], "gold_findings": len(gold_by_id[case_id]), "predicted_findings": len(predictions_by_id[case_id]), "source_span_hits": case_span_hits, "true_positives": case_tp, "false_positives": case_fp, "false_negatives": case_wrong_family + len(unmatched)})
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
+    positives = [row for row in per_case if row["kind"] == "positive"]
+    controls = [row for row in per_case if row["kind"] == "negative_control"]
+    positive_detected = sum(row["source_span_hits"] > 0 for row in positives)
+    controls_alerted = sum(row["predicted_findings"] > 0 for row in controls)
     return {
         "protocol_version": PROTOCOL_VERSION,
         "challenge_sha256": _sha256(_json_bytes(challenge_manifest)),
@@ -393,6 +400,12 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             / sum(row["kind"] == "negative_control" for row in per_case)
             if any(row["kind"] == "negative_control" for row in per_case) else None
         ),
+        "positive_cases_detected_by_overlapping_span": positive_detected,
+        "positive_case_count": len(positives),
+        "positive_case_span_recall": positive_detected / len(positives) if positives else None,
+        "negative_controls_alerted": controls_alerted,
+        "negative_control_count": len(controls),
+        "negative_control_alert_rate": controls_alerted / len(controls) if controls else None,
         "span_aligned_findings": span_aligned,
         "wrong_family_findings": wrong_family,
         "exact_span_rate": exact_span / span_aligned if span_aligned else 0.0,

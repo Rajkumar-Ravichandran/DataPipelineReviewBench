@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
+from reviewbench.local_model import _NoRedirect, _local_endpoint, parse_model_findings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,8 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["false_negatives"], 8)
             self.assertEqual(score["wrong_family_findings"], 1)
             self.assertEqual(score["exact_family_rate"], 0.0)
+            self.assertEqual(score["positive_case_span_recall"], 0.125)
+            self.assertEqual(score["negative_control_alert_rate"], 0.0)
 
     def test_duplicate_empty_prediction_record_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -86,13 +89,25 @@ class ReviewBenchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             challenge = Path(temporary) / "challenge"
             export_challenge(ROOT, challenge)
-            finding = {"case_id": "DPB-001", "defect": "target_leakage", "start_line": 5, "end_line": 5, "summary": "leakage", "confidence": 0.8}
+            finding = {"case_id": "DPB-001", "defect": "label_leakage", "start_line": 5, "end_line": 5, "summary": "leakage", "confidence": 0.8}
             predictions = Path(temporary) / "predictions.jsonl"
             predictions.write_text(json.dumps({"case_id": "DPB-001", "findings": [finding, finding]}) + "\n", encoding="utf-8")
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 1)
             self.assertEqual(score["false_positives"], 1)
             self.assertEqual(score["false_negatives"], 7)
+
+    def test_local_model_parser_and_endpoint_are_strict(self):
+        findings, error = parse_model_findings('{"case_id":"DPB-001","findings":[]}', "DPB-001")
+        self.assertEqual(findings, [])
+        self.assertIsNone(error)
+        findings, error = parse_model_findings("not JSON", "DPB-001")
+        self.assertTrue(error)
+        self.assertEqual(findings, [{"case_id": "DPB-001"}])
+        self.assertEqual(_local_endpoint("http://127.0.0.1:11434"), "http://127.0.0.1:11434/api/chat")
+        with self.assertRaisesRegex(ReviewBenchError, "localhost"):
+            _local_endpoint("https://api.example.com")
+        self.assertIsNone(_NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://example.com"))
 
 
 if __name__ == "__main__":

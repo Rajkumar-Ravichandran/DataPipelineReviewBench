@@ -41,8 +41,9 @@ findings first. It then pairs remaining findings whose spans overlap but whose d
 is wrong. A wrong-family pair counts as one false positive and one false negative. Report
 finding precision, recall, and F1; false positives per negative-control case; exact defect
 family accuracy among span-aligned pairs; and exact-span localization among span-aligned
-pairs. Invalid findings count as false positives. An empty prediction is valid and earns no
-false positive.
+pairs. Also report positive-case span recall and the share of negative controls that receive at
+least one finding. This separates defect detection from defect classification. Invalid
+findings count as false positives. An empty prediction is valid and earns no false positive.
 
 Confidence values are validated and retained in input records. They do not change the primary
 score. Calibration claims require a separate, sufficiently large evaluation.
