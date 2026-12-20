@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import shutil
 import subprocess
 import sys
@@ -197,7 +196,11 @@ def _validate_finding(finding: Any, case_id: str, source_lines: int | None, *, a
         if not isinstance(finding.get("summary"), str) or not finding["summary"].strip():
             return "summary must be non-empty text"
         confidence = finding.get("confidence")
-        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+        if (
+            isinstance(confidence, bool)
+            or not isinstance(confidence, (int, float))
+            or not 0 <= confidence <= 1
+        ):
             return "confidence must be finite and from 0 through 1"
     return None
 
@@ -427,10 +430,11 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             by_defect_counts[prediction["defect"]]["true_positives"] += 1
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
                 exact_span += 1
-        confidence_outcomes.extend(
+        case_confidence_outcomes = [
             (float(prediction["confidence"]), prediction_index in matched_predictions)
             for prediction_index, prediction in enumerate(valid_predictions)
-        )
+        ]
+        confidence_outcomes.extend(case_confidence_outcomes)
         unmatched = [gold for i, gold in enumerate(unmatched) if i not in matched_gold]
         for prediction_index, prediction in enumerate(valid_predictions):
             if prediction_index in matched_predictions:
@@ -458,7 +462,20 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         for gold in unmatched:
             by_defect_counts[gold["defect"]]["false_negatives"] += 1
         fn += len(unmatched)
-        per_case.append({"case_id": case_id, "kind": case_by_id[case_id]["kind"], "gold_findings": len(gold_by_id[case_id]), "predicted_findings": len(predictions_by_id[case_id]), "source_span_hits": case_span_hits, "true_positives": case_tp, "false_positives": case_fp, "false_negatives": case_wrong_family + len(unmatched)})
+        per_case.append({
+            "case_id": case_id,
+            "kind": case_by_id[case_id]["kind"],
+            "gold_findings": len(gold_by_id[case_id]),
+            "predicted_findings": len(predictions_by_id[case_id]),
+            "source_span_hits": case_span_hits,
+            "true_positives": case_tp,
+            "false_positives": case_fp,
+            "false_negatives": case_wrong_family + len(unmatched),
+            "confidence_outcomes": [
+                {"confidence": confidence, "correct": correct}
+                for confidence, correct in case_confidence_outcomes
+            ],
+        })
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
     confidence = _confidence_metrics(confidence_outcomes)

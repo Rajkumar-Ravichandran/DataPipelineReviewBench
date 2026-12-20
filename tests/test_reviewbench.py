@@ -106,6 +106,13 @@ class ReviewBenchTests(unittest.TestCase):
             risk = score["confidence_risk_coverage"]
 
             self.assertEqual(score["confidence_scored_findings"], 2)
+            positive_case_score = next(
+                row for row in score["per_case"] if row["case_id"] == positive["case_id"]
+            )
+            self.assertEqual(
+                positive_case_score["confidence_outcomes"],
+                [{"confidence": 0.1, "correct": True}],
+            )
             self.assertAlmostEqual(score["confidence_brier_score"], 0.81)
             self.assertAlmostEqual(score["confidence_calibration"]["expected_calibration_error"], 0.9)
             self.assertEqual(risk["points"][1]["risk"], 1.0)
@@ -119,6 +126,25 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(len(tied_points), 2)
             self.assertEqual(tied_points[1]["coverage"], 1.0)
             self.assertEqual(tied_points[1]["risk"], 0.5)
+
+    def test_rejects_unbounded_integer_confidence_without_crashing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text(
+                json.dumps({"case_id": "DPB-001", "findings": [{
+                    "case_id": "DPB-001", "defect": "target_leakage",
+                    "start_line": 5, "end_line": 5, "summary": "bad confidence",
+                    "confidence": 10**400,
+                }]}) + "\n",
+                encoding="utf-8",
+            )
+
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+
+            self.assertEqual(score["confidence_scored_findings"], 0)
+            self.assertEqual(score["false_positives"], 1)
 
     def test_wrong_family_and_out_of_range_findings_are_false_positives(self):
         with tempfile.TemporaryDirectory() as temporary:

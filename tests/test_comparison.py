@@ -132,6 +132,66 @@ class RunComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ReviewBenchError, "negative-control.*true positives"):
             compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
 
+    def test_compares_confidence_brier_with_paired_case_bootstrap(self) -> None:
+        baseline = _metrics()
+        candidate = _metrics(candidate=True)
+        baseline["per_case"][1].update(
+            predicted_findings=1, true_positives=1, false_negatives=0,
+            confidence_outcomes=[{"confidence": 0.8, "correct": True}],
+        )
+        baseline["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.8, "correct": True}
+        ]
+        baseline["true_positives"] = 2
+        baseline["false_negatives"] = 0
+        candidate["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.9, "correct": True}
+        ]
+        candidate["per_case"][1]["confidence_outcomes"] = [
+            {"confidence": 0.9, "correct": True}
+        ]
+        for metrics in (baseline, candidate):
+            for row in metrics["per_case"][2:]:
+                row["confidence_outcomes"] = []
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=500, seed=7)
+
+        self.assertEqual(report["baseline"]["confidence_brier_score"], 0.04)
+        self.assertEqual(report["candidate"]["confidence_brier_score"], 0.01)
+        self.assertEqual(report["candidate_minus_baseline"]["confidence_brier_score"], -0.03)
+        self.assertEqual(report["confidence_brier_valid_draws"], 500)
+        interval = report["paired_bootstrap_95_percent_interval"][
+            "confidence_brier_score_difference"
+        ]
+        self.assertEqual(interval, {"lower": -0.03, "upper": -0.03})
+
+    def test_rejects_confidence_evidence_only_in_one_run(self) -> None:
+        baseline = _metrics()
+        baseline["per_case"][0]["confidence_outcomes"] = []
+        for row in baseline["per_case"][1:]:
+            row["confidence_outcomes"] = []
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+
+        with self.assertRaisesRegex(ReviewBenchError, "only one run"):
+            compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
+
+    def test_rejects_invalid_confidence_outcomes(self) -> None:
+        baseline = _metrics()
+        candidate = _metrics(candidate=True)
+        for metrics in (baseline, candidate):
+            for row in metrics["per_case"]:
+                row["confidence_outcomes"] = []
+        baseline["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.8, "correct": 1}
+        ]
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+        with self.assertRaisesRegex(ReviewBenchError, "confidence outcome is invalid"):
+            compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
+
     def test_cli_writes_reviewable_json(self) -> None:
         output = self.root / "nested" / "comparison.json"
         self.assertEqual(main([
