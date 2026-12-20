@@ -1,0 +1,20 @@
+{
+  "benchmark": "data-pipeline-reviewbench",
+  "case_count": 40,
+  "challenge_sha256": "ca7095975898e88c844dd08eefcaa666e713bdc2dc5bd396538d1498ef6c6acd",
+  "endpoint_scope": "localhost only",
+  "eval_count": 2494,
+  "latency_seconds": 111.1489251239691,
+  "model_id": "7f3251fa6878",
+  "model_name": "qwen3.5:4b",
+  "ollama_version": "ollama version is 0.40.25",
+  "parse_errors": 0,
+  "prompt_eval_count": 24041,
+  "prompt_source": "reviewbench-v0.2-conservative-prompt.txt",
+  "prompt_template_sha256": "81415d9da2db09862967418e1366fc6eb256487a37fbde04d428225266799eb1",
+  "protocol_version": 1,
+  "request_errors": 0,
+  "seed": 42,
+  "temperature": 0,
+  "thinking": false
+}

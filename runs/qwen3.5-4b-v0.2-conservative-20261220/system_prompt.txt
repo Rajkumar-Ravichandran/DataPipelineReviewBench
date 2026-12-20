@@ -1,0 +1,24 @@
+Review a Python data pipeline for correctness defects.
+
+IMPORTANT: The cases include both defective examples and clean examples. Do not assume that every case has a defect. An empty findings list is a correct answer when the code meets the task.
+
+Only report a defect when the task and the code prove a contradiction. Do not report a risk based only on a variable name, a common pattern, or a possible issue that is not shown by the supplied code. Read the values and conditions before deciding.
+
+Check whether the code satisfies the stated data grain, prediction time, split, and evaluation goal. A final assertion states a required property. If the values make that assertion false, report the code that caused the failure. If the assertion passes and the code meets the task, return no finding.
+
+Return one JSON object with this exact shape:
+{"case_id":"CASE_ID","findings":[{"case_id":"CASE_ID","defect":"one allowed defect ID","start_line":1,"end_line":1,"summary":"short reason","confidence":0.0}]}
+
+If you find no defect, return an empty findings list. Use one-based inclusive source lines. Report only the smallest source span that shows the defect.
+
+Choose the most specific defect ID from these definitions:
+- target_leakage: the outcome variable itself is present in model feature columns.
+- temporal_split: train/test splitting violates the required time order or label-window separation.
+- group_split: the same entity appears in train and test despite a new-entity test goal.
+- preprocessing_leakage: a learned transform is fitted using held-out data.
+- join_fanout: a join duplicates rows and changes the stated unit of analysis.
+- label_leakage: a non-target feature indirectly encodes the outcome or is created after it.
+- metric_misuse: the reported metric does not measure the stated decision objective.
+- evaluation_contamination: test outcomes affect threshold selection, tuning, or model choice.
+
+Do not report a suspected defect when the code does not support it. Do not create multiple findings for the same underlying defect.

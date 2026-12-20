@@ -1,0 +1,431 @@
+{
+  "answer_key_sha256": "985264a3c7676bd0b54353f406a705dad425570d807184648c914e3241b3d080",
+  "case_count": 40,
+  "challenge_sha256": "ca7095975898e88c844dd08eefcaa666e713bdc2dc5bd396538d1498ef6c6acd",
+  "exact_family_rate": 0.38461538461538464,
+  "exact_span_rate": 0.46153846153846156,
+  "f1": 0.19607843137254902,
+  "false_negatives": 19,
+  "false_positives": 22,
+  "invalid_findings": 3,
+  "limits": [
+    "Synthetic benchmark cases only.",
+    "Finding matching uses defect-family equality and source-span overlap.",
+    "A score does not certify production safety or broad review quality."
+  ],
+  "mean_false_positives_per_negative_control": 0.5,
+  "negative_control_alert_rate": 0.5,
+  "negative_control_count": 16,
+  "negative_controls_alerted": 8,
+  "per_case": [
+    {
+      "case_id": "DPB-001",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-002",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-003",
+      "false_negatives": 1,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-004",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-005",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-006",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-007",
+      "false_negatives": 1,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-008",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-009",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-010",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-011",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-012",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-013",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-014",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-015",
+      "false_negatives": 1,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-016",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-017",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-018",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-019",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-020",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-021",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-022",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-023",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-024",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-025",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-026",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-027",
+      "false_negatives": 1,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-028",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-029",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-030",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-031",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-032",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-033",
+      "false_negatives": 1,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-034",
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 0,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-035",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-036",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-037",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-038",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-039",
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-040",
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "true_positives": 0
+    }
+  ],
+  "positive_case_count": 24,
+  "positive_case_span_recall": 0.5416666666666666,
+  "positive_cases_detected_by_overlapping_span": 13,
+  "precision": 0.18518518518518517,
+  "protocol_version": 1,
+  "recall": 0.20833333333333334,
+  "span_aligned_findings": 13,
+  "true_positives": 5,
+  "wrong_family_findings": 8
+}
