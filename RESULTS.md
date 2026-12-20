@@ -39,6 +39,24 @@ task contract in these cases.
 The strict prompt and all raw outputs are saved in
 [`runs/qwen3.5-4b-v0.3.0-strict-20261220`](runs/qwen3.5-4b-v0.3.0-strict-20261220).
 
+### Paired case bootstrap
+
+The built-in-rubric and strict-evidence runs use the same 46 cases and answer key. A paired
+stratified bootstrap with 10,000 draws gives an F1 difference of **+0.0065** for the strict
+prompt, with a 95% percentile interval of **-0.1313 to +0.1427**. The clean-control alert-rate
+difference is **-0.0526**, with an interval of **-0.1579 to 0.0000**. The data do not show a
+clear F1 improvement. The interval describes sensitivity to these case samples only. It does
+not account for model-run variability or establish performance on production code.
+
+Reproduce this comparison with:
+
+```sh
+reviewbench compare-runs \
+  runs/qwen3.5-4b-v0.3.0-lineage-20261220/metrics.json \
+  runs/qwen3.5-4b-v0.3.0-strict-20261220/metrics.json \
+  --bootstrap 10000 --seed 42 --out /tmp/reviewbench-prompt-comparison.json
+```
+
 ## Version 0.2.1 expanded-suite pilot
 
 Date: 2026-12-20. These two runs used the same 40-case blind challenge, answer key, local model,

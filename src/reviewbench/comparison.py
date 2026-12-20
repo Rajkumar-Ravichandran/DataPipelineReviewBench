@@ -1,0 +1,206 @@
+"""Compare saved ReviewBench runs with a paired, stratified case bootstrap."""
+
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+from typing import Any
+
+from reviewbench.core import ReviewBenchError
+
+
+def _load_metrics(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ReviewBenchError(f"cannot read run metrics: {path}") from exc
+    if not isinstance(value, dict):
+        raise ReviewBenchError(f"run metrics must be a JSON object: {path}")
+    return value
+
+
+def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    rows = metrics.get("per_case")
+    if not isinstance(rows, list) or not rows:
+        raise ReviewBenchError("run metrics need non-empty per_case records")
+    result: dict[str, dict[str, Any]] = {}
+    required = {
+        "case_id", "kind", "gold_findings", "predicted_findings",
+        "true_positives", "false_positives", "false_negatives",
+    }
+    for row in rows:
+        if not isinstance(row, dict) or not required.issubset(row):
+            raise ReviewBenchError("per_case record is invalid")
+        case_id = row["case_id"]
+        if not isinstance(case_id, str) or not case_id or case_id in result:
+            raise ReviewBenchError("per_case IDs must be unique non-empty strings")
+        if not isinstance(row["kind"], str) or row["kind"] not in {"positive", "negative_control"}:
+            raise ReviewBenchError("per_case kind is invalid")
+        for field in required - {"case_id", "kind"}:
+            value = row[field]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ReviewBenchError(f"per_case {field} must be a non-negative integer")
+        if row["kind"] == "positive" and row["gold_findings"] == 0:
+            raise ReviewBenchError("positive per_case records need gold findings")
+        if row["kind"] == "negative_control" and row["gold_findings"] != 0:
+            raise ReviewBenchError("negative-control per_case records cannot have gold findings")
+        if row["predicted_findings"] != row["true_positives"] + row["false_positives"]:
+            raise ReviewBenchError("per_case prediction counts are inconsistent")
+        if row["gold_findings"] != row["true_positives"] + row["false_negatives"]:
+            raise ReviewBenchError("per_case gold counts are inconsistent")
+        result[case_id] = row
+    if not any(row["kind"] == "positive" for row in result.values()):
+        raise ReviewBenchError("run metrics need at least one positive case")
+    if not any(row["kind"] == "negative_control" for row in result.values()):
+        raise ReviewBenchError("run metrics need at least one negative control")
+    return result
+
+
+def _aggregate(rows: list[dict[str, Any]]) -> tuple[float, float]:
+    true_positives = sum(row["true_positives"] for row in rows)
+    false_positives = sum(row["false_positives"] for row in rows)
+    false_negatives = sum(row["false_negatives"] for row in rows)
+    f1 = (
+        2 * true_positives / (2 * true_positives + false_positives + false_negatives)
+        if 2 * true_positives + false_positives + false_negatives else 0.0
+    )
+    controls = [row for row in rows if row["kind"] == "negative_control"]
+    alert_rate = sum(row["predicted_findings"] > 0 for row in controls) / len(controls)
+    return f1, alert_rate
+
+
+def _percentile(values: list[float], fraction: float) -> float:
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * fraction
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    weight = position - lower
+    return ordered[lower] * (1 - weight) + ordered[upper] * weight
+
+
+def compare_run_metrics(
+    baseline_path: str | Path,
+    candidate_path: str | Path,
+    *,
+    draws: int = 10_000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Compare same-case runs; resample cases within positive and control strata."""
+    if isinstance(draws, bool) or not isinstance(draws, int) or draws < 100:
+        raise ReviewBenchError("bootstrap draws must be an integer of at least 100")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ReviewBenchError("bootstrap seed must be an integer")
+
+    baseline = _load_metrics(Path(baseline_path))
+    candidate = _load_metrics(Path(candidate_path))
+    protocol_version = baseline.get("protocol_version")
+    candidate_protocol_version = candidate.get("protocol_version")
+    if (
+        isinstance(protocol_version, bool)
+        or not isinstance(protocol_version, int)
+        or isinstance(candidate_protocol_version, bool)
+        or not isinstance(candidate_protocol_version, int)
+        or protocol_version != candidate_protocol_version
+    ):
+        raise ReviewBenchError("run protocol versions do not match")
+    challenge_hash = baseline.get("challenge_sha256")
+    answer_key_hash = baseline.get("answer_key_sha256")
+    if (
+        not isinstance(challenge_hash, str)
+        or not challenge_hash
+        or challenge_hash != candidate.get("challenge_sha256")
+    ):
+        raise ReviewBenchError("runs do not use the same challenge")
+    if (
+        not isinstance(answer_key_hash, str)
+        or not answer_key_hash
+        or answer_key_hash != candidate.get("answer_key_sha256")
+    ):
+        raise ReviewBenchError("runs do not use the same answer key")
+
+    base_cases = _case_rows(baseline)
+    candidate_cases = _case_rows(candidate)
+    if base_cases.keys() != candidate_cases.keys():
+        raise ReviewBenchError("runs do not contain the same case IDs")
+    if (
+        isinstance(baseline.get("case_count"), bool)
+        or isinstance(candidate.get("case_count"), bool)
+        or not isinstance(baseline.get("case_count"), int)
+        or not isinstance(candidate.get("case_count"), int)
+        or baseline.get("case_count") != len(base_cases)
+        or candidate.get("case_count") != len(candidate_cases)
+    ):
+        raise ReviewBenchError("run case_count does not match per_case records")
+    for case_id, base_row in base_cases.items():
+        other = candidate_cases[case_id]
+        if (
+            base_row["kind"] != other["kind"]
+            or base_row["gold_findings"] != other["gold_findings"]
+        ):
+            raise ReviewBenchError(f"case definition differs between runs: {case_id}")
+
+    case_ids = sorted(base_cases)
+    strata = {
+        kind: [case_id for case_id in case_ids if base_cases[case_id]["kind"] == kind]
+        for kind in ("positive", "negative_control")
+    }
+    base_rows = [base_cases[case_id] for case_id in case_ids]
+    candidate_rows = [candidate_cases[case_id] for case_id in case_ids]
+    base_f1, base_alert_rate = _aggregate(base_rows)
+    candidate_f1, candidate_alert_rate = _aggregate(candidate_rows)
+
+    rng = random.Random(seed)
+    f1_differences = []
+    alert_rate_differences = []
+    for _ in range(draws):
+        sampled_ids = [
+            rng.choice(strata[kind])
+            for kind in ("positive", "negative_control")
+            for _ in strata[kind]
+        ]
+        sampled_base = [base_cases[case_id] for case_id in sampled_ids]
+        sampled_candidate = [candidate_cases[case_id] for case_id in sampled_ids]
+        sampled_base_f1, sampled_base_alert = _aggregate(sampled_base)
+        sampled_candidate_f1, sampled_candidate_alert = _aggregate(sampled_candidate)
+        f1_differences.append(sampled_candidate_f1 - sampled_base_f1)
+        alert_rate_differences.append(sampled_candidate_alert - sampled_base_alert)
+
+    def interval(values: list[float]) -> dict[str, float]:
+        return {
+            "lower": round(_percentile(values, 0.025), 6),
+            "upper": round(_percentile(values, 0.975), 6),
+        }
+
+    return {
+        "schema_version": 1,
+        "method": "paired stratified case bootstrap percentile interval",
+        "challenge_sha256": baseline["challenge_sha256"],
+        "answer_key_sha256": baseline["answer_key_sha256"],
+        "case_count": len(case_ids),
+        "strata_counts": {kind: len(ids) for kind, ids in strata.items()},
+        "draws": draws,
+        "seed": seed,
+        "baseline": {
+            "f1": round(base_f1, 6),
+            "negative_control_alert_rate": round(base_alert_rate, 6),
+        },
+        "candidate": {
+            "f1": round(candidate_f1, 6),
+            "negative_control_alert_rate": round(candidate_alert_rate, 6),
+        },
+        "candidate_minus_baseline": {
+            "f1": round(candidate_f1 - base_f1, 6),
+            "negative_control_alert_rate": round(candidate_alert_rate - base_alert_rate, 6),
+        },
+        "paired_bootstrap_95_percent_interval": {
+            "f1_difference": interval(f1_differences),
+            "negative_control_alert_rate_difference": interval(alert_rate_differences),
+        },
+        "limits": [
+            "Intervals resample benchmark cases within positive and negative-control strata.",
+            "Intervals describe case-sampling sensitivity only; they do not measure "
+            "model-run variability.",
+            "The synthetic benchmark cases are not a random sample of production reviews.",
+        ],
+    }

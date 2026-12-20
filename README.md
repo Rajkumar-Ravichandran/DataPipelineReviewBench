@@ -94,6 +94,19 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
   --out ./artifacts/report.json
 ```
 
+Compare two runs on the same challenge and answer key. This command resamples paired cases
+within the positive and clean-control groups. It reports percentile intervals for the F1 and
+clean-control alert-rate differences:
+
+```sh
+reviewbench compare-runs ./runs/baseline/metrics.json ./runs/candidate/metrics.json \
+  --bootstrap 10000 --seed 42 --out ./artifacts/comparison.json
+```
+
+Use the intervals as case-sampling sensitivity checks for this suite. They do not measure
+variation across model calls, prompts, seeds, or production codebases. The two runs must have
+matching challenge and answer-key hashes and the same per-case records.
+
 `run-local` sends only challenge tasks and source to Ollama on `127.0.0.1`. It records the
 model tag and digest, Ollama version, raw responses, latency, token counts, parser errors, and
 the deterministic score. It does not send data to a hosted model API.
