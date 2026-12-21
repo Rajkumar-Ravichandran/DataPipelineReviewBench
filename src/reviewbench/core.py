@@ -284,6 +284,50 @@ def _confidence_metrics(outcomes: list[tuple[float, bool]], bins: int = 10) -> d
     }
 
 
+def _maximum_span_matching(
+    predictions: list[dict[str, Any]],
+    gold_findings: list[dict[str, Any]],
+    *,
+    require_same_defect: bool,
+    require_different_defect: bool = False,
+) -> dict[int, int]:
+    """Match the largest possible number of overlapping prediction and gold spans."""
+    choices: list[list[int]] = []
+    for prediction_index, prediction in enumerate(predictions):
+        matches = [
+            index
+            for index, gold in enumerate(gold_findings)
+            if (not require_same_defect or prediction["defect"] == gold["defect"])
+            and (not require_different_defect or prediction["defect"] != gold["defect"])
+            and prediction["start_line"] <= gold["end_line"]
+            and gold["start_line"] <= prediction["end_line"]
+        ]
+        matches.sort(
+            key=lambda index: (
+                prediction["start_line"] != gold_findings[index]["start_line"]
+                or prediction["end_line"] != gold_findings[index]["end_line"],
+                index,
+            )
+        )
+        choices.append(matches)
+
+    gold_owner: dict[int, int] = {}
+
+    def assign(prediction_index: int, visited: set[int]) -> bool:
+        for gold_index in choices[prediction_index]:
+            if gold_index in visited:
+                continue
+            visited.add(gold_index)
+            if gold_index not in gold_owner or assign(gold_owner[gold_index], visited):
+                gold_owner[gold_index] = prediction_index
+                return True
+        return False
+
+    for prediction_index in range(len(predictions)):
+        assign(prediction_index, set())
+    return {prediction_index: gold_index for gold_index, prediction_index in gold_owner.items()}
+
+
 def export_challenge(root: str | Path, output: str | Path) -> dict[str, Any]:
     """Export only public case data, with a manifest that binds the challenge contents."""
     base = Path(root).resolve(strict=True)
@@ -427,21 +471,16 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                     by_defect_counts[defect]["false_positives"] += 1
             else:
                 valid_predictions.append(finding)
-        unmatched = list(gold_by_id[case_id])
+        case_gold = list(gold_by_id[case_id])
         case_tp = 0
-        matched_predictions: set[int] = set()
-        matched_gold: set[int] = set()
-        for prediction_index, prediction in enumerate(valid_predictions):
-            match_index = next((i for i, gold in enumerate(unmatched)
-                                if i not in matched_gold
-                                and gold["defect"] == prediction["defect"]
-                                and prediction["start_line"] <= gold["end_line"]
-                                and gold["start_line"] <= prediction["end_line"]), None)
-            if match_index is None:
-                continue
-            gold = unmatched[match_index]
-            matched_predictions.add(prediction_index)
-            matched_gold.add(match_index)
+        family_matches = _maximum_span_matching(
+            valid_predictions, case_gold, require_same_defect=True
+        )
+        matched_predictions = set(family_matches)
+        matched_gold = set(family_matches.values())
+        for prediction_index, match_index in family_matches.items():
+            prediction = valid_predictions[prediction_index]
+            gold = case_gold[match_index]
             span_aligned += 1
             case_span_hits += 1
             tp += 1
@@ -454,33 +493,47 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             for prediction_index, prediction in enumerate(valid_predictions)
         ]
         confidence_outcomes.extend(case_confidence_outcomes)
-        unmatched = [gold for i, gold in enumerate(unmatched) if i not in matched_gold]
-        for prediction_index, prediction in enumerate(valid_predictions):
-            if prediction_index in matched_predictions:
-                continue
-            match_index = next((i for i, gold in enumerate(unmatched)
-                                if prediction["start_line"] <= gold["end_line"]
-                                and gold["start_line"] <= prediction["end_line"]), None)
-            if match_index is None:
-                by_defect_counts[prediction["defect"]]["false_positives"] += 1
-                fp += 1
-                case_fp += 1
-                continue
-            gold = unmatched.pop(match_index)
+        unmatched_prediction_indexes = [
+            index for index in range(len(valid_predictions)) if index not in matched_predictions
+        ]
+        unmatched_gold_indexes = [
+            index for index in range(len(case_gold)) if index not in matched_gold
+        ]
+        remaining_predictions = [valid_predictions[index] for index in unmatched_prediction_indexes]
+        remaining_gold = [case_gold[index] for index in unmatched_gold_indexes]
+        wrong_family_matches = _maximum_span_matching(
+            remaining_predictions,
+            remaining_gold,
+            require_same_defect=False,
+            require_different_defect=True,
+        )
+        wrong_family_prediction_indexes = set(wrong_family_matches)
+        wrong_family_gold_indexes = set(wrong_family_matches.values())
+        for prediction_index, match_index in wrong_family_matches.items():
+            prediction = remaining_predictions[prediction_index]
+            gold = remaining_gold[match_index]
             span_aligned += 1
             case_span_hits += 1
             wrong_family += 1
             fp += 1
             case_fp += 1
             case_wrong_family += 1
-            fn += 1
             by_defect_counts[prediction["defect"]]["false_positives"] += 1
             by_defect_counts[gold["defect"]]["false_negatives"] += 1
             if prediction["start_line"] == gold["start_line"] and prediction["end_line"] == gold["end_line"]:
                 exact_span += 1
-        for gold in unmatched:
+        for prediction_index, prediction in enumerate(remaining_predictions):
+            if prediction_index in wrong_family_prediction_indexes:
+                continue
+            by_defect_counts[prediction["defect"]]["false_positives"] += 1
+            fp += 1
+            case_fp += 1
+        unmatched_gold = [
+            gold for index, gold in enumerate(remaining_gold) if index not in wrong_family_gold_indexes
+        ]
+        for gold in unmatched_gold:
             by_defect_counts[gold["defect"]]["false_negatives"] += 1
-        fn += len(unmatched)
+        fn += case_wrong_family + len(unmatched_gold)
         per_case.append({
             "case_id": case_id,
             "kind": case_by_id[case_id]["kind"],
@@ -489,7 +542,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             "source_span_hits": case_span_hits,
             "true_positives": case_tp,
             "false_positives": case_fp,
-            "false_negatives": case_wrong_family + len(unmatched),
+            "false_negatives": case_wrong_family + len(unmatched_gold),
             "confidence_outcomes": [
                 {"confidence": confidence, "correct": correct}
                 for confidence, correct in case_confidence_outcomes
