@@ -76,6 +76,27 @@ class RunComparisonTests(unittest.TestCase):
             "precision_difference", first["paired_bootstrap_95_percent_interval"]
         )
         self.assertTrue(any("model-run variability" in item for item in first["limits"]))
+        self.assertEqual(first["selection_adjustment"]["status"], "insufficient_resamples")
+
+    def test_reports_familywise_adjusted_intervals_when_draws_are_sufficient(self) -> None:
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=10_000, seed=11)
+
+        adjustment = report["selection_adjustment"]
+        self.assertEqual(adjustment["status"], "evaluated")
+        self.assertEqual(adjustment["comparison_count"], 4)
+        self.assertGreaterEqual(adjustment["expected_tail_draws"], 10)
+        for metric, pointwise in report["paired_bootstrap_95_percent_interval"].items():
+            adjusted = adjustment["intervals"][metric]
+            self.assertLessEqual(adjusted["lower"], pointwise["lower"])
+            self.assertGreaterEqual(adjusted["upper"], pointwise["upper"])
+
+    def test_reports_when_bootstrap_is_too_small_for_familywise_intervals(self) -> None:
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=100, seed=11)
+
+        adjustment = report["selection_adjustment"]
+        self.assertEqual(adjustment["status"], "insufficient_resamples")
+        self.assertNotIn("intervals", adjustment)
+        self.assertLess(adjustment["expected_tail_draws"], 10)
 
     def test_rejects_different_challenge_answer_key_or_case_set(self) -> None:
         candidate = _metrics(candidate=True)
@@ -156,16 +177,22 @@ class RunComparisonTests(unittest.TestCase):
         self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
         self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
 
-        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=500, seed=7)
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=10_000, seed=7)
 
         self.assertEqual(report["baseline"]["confidence_brier_score"], 0.04)
         self.assertEqual(report["candidate"]["confidence_brier_score"], 0.01)
         self.assertEqual(report["candidate_minus_baseline"]["confidence_brier_score"], -0.03)
-        self.assertEqual(report["confidence_brier_valid_draws"], 500)
+        self.assertEqual(report["confidence_brier_valid_draws"], 10_000)
+        self.assertEqual(report["selection_adjustment"]["status"], "evaluated")
+        self.assertEqual(report["selection_adjustment"]["comparison_count"], 5)
         interval = report["paired_bootstrap_95_percent_interval"][
             "confidence_brier_score_difference"
         ]
         self.assertEqual(interval, {"lower": -0.03, "upper": -0.03})
+        self.assertEqual(
+            report["selection_adjustment"]["intervals"]["confidence_brier_score_difference"],
+            {"lower": -0.03, "upper": -0.03},
+        )
 
     def test_rejects_confidence_evidence_only_in_one_run(self) -> None:
         baseline = _metrics()
