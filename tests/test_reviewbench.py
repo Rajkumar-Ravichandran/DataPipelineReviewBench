@@ -10,6 +10,7 @@ from pathlib import Path
 from reviewbench import __version__
 from reviewbench.core import (
     ReviewBenchError,
+    _maximum_span_matching,
     export_challenge,
     load_catalog,
     score_predictions,
@@ -27,6 +28,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReviewBenchTests(unittest.TestCase):
+    def test_finding_matching_avoids_greedy_overlap_loss(self):
+        predictions = [
+            {"defect": "join_fanout", "start_line": 4, "end_line": 7},
+            {"defect": "join_fanout", "start_line": 4, "end_line": 4},
+        ]
+        gold = [
+            {"defect": "join_fanout", "start_line": 4, "end_line": 5},
+            {"defect": "join_fanout", "start_line": 6, "end_line": 7},
+        ]
+
+        matches = _maximum_span_matching(predictions, gold, require_same_defect=True)
+
+        self.assertEqual(matches, {0: 1, 1: 0})
+
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
         self.assertEqual(manifest["protocol_version"], 2)
