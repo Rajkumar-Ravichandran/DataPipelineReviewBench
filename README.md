@@ -89,15 +89,6 @@ reviewbench run-local --challenge /tmp/reviewbench-challenge \
 
 Run the local checks with `python3 -m unittest discover -s tests -v`.
 
-## Use the portable review skill
-
-The repository includes an [Agent Skill](.agents/skills/analytics-pipeline-review/SKILL.md) for
-evidence-based review of Python and SQL analytics or machine-learning pipelines. Keep the
-`.agents/skills/` directory in the repository so compatible coding agents can discover it. Ask
-the agent to review the target code; the skill asks it to verify findings and report exact source
-locations. The skill does not run the benchmark against the target repository or certify it as
-safe.
-
 The export contains source and task descriptions. It does not contain gold findings or repair
 files. Keep the answer key outside the agent workspace. Prediction records use JSON Lines:
 

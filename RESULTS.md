@@ -1,5 +1,28 @@
 # Local pilot results
 
+## Version 0.4.1 review-skill prompt check
+
+Date: 2026-12-20. I tested whether the portable analytics-review skill improved Qwen's results.
+Both runs used the same 50-case blind challenge, answer key, `qwen3.5:4b` model digest,
+temperature 0, seed 42, and local Ollama `0.40.25`. The candidate prompt added the skill
+instructions to the built-in defect rubric. Both runs returned valid JSON for all cases. This
+tests one model and one run per prompt; it does not measure run-to-run variation or production
+review quality.
+
+| Prompt | Precision | Recall | F1 | Clean controls with alerts | Positive span recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Built-in rubric | 0.420 | 0.700 | 0.525 | 20/20 | 0.733 |
+| Rubric plus skill instructions | 0.375 | 0.600 | 0.462 | 19/20 | 0.767 |
+
+The added instructions did not improve F1 or recall. They reduced the clean-control alert rate by
+one case, but it remained 95%. The paired case-bootstrap interval for the F1 difference was
+[-0.192, 0.065]. This interval measures sensitivity to the cases in this synthetic suite only.
+The skill is not retained as a product feature because this check found no evidence of value.
+
+Raw responses, predictions, metrics, prompt text, and run metadata are saved in
+[`runs/qwen3.5-4b-skill-eval-base-20261220`](runs/qwen3.5-4b-skill-eval-base-20261220) and
+[`runs/qwen3.5-4b-skill-eval-treated-retry-20261220`](runs/qwen3.5-4b-skill-eval-treated-retry-20261220).
+
 ## Version 0.4.0 context-case pilot
 
 Date: 2026-12-20. One local Qwen run used the 50-case v0.4.0 challenge: 30 positive cases,
