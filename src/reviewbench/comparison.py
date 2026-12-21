@@ -245,6 +245,44 @@ def compare_run_metrics(
             "upper": round(_percentile(values, 0.975), 6),
         }
 
+    interval_values = dict(differences)
+    if baseline_has_confidence and len(confidence_differences) >= 100:
+        interval_values["confidence_brier_score"] = confidence_differences
+    family_size = len(interval_values)
+    family_draws = min((len(values) for values in interval_values.values()), default=0)
+    expected_tail_draws = family_draws * 0.05 / (2 * family_size) if family_size else 0.0
+    selection_adjustment: dict[str, Any] = {
+        "method": "Bonferroni-corrected paired stratified case-bootstrap percentiles",
+        "familywise_confidence_level": 0.95,
+        "comparison_count": family_size,
+        "minimum_expected_tail_draws": 10,
+    }
+    if family_size < 2:
+        selection_adjustment.update(
+            status="not_needed",
+            reason="fewer than two metrics have evaluable intervals",
+        )
+    elif expected_tail_draws < 10:
+        selection_adjustment.update(
+            status="insufficient_resamples",
+            expected_tail_draws=round(expected_tail_draws, 6),
+            reason="increase --bootstrap to estimate adjusted interval tails",
+        )
+    else:
+        confidence_level = 1 - 0.05 / family_size
+        tail_probability = (1 - confidence_level) / 2
+        selection_adjustment.update(
+            status="evaluated",
+            expected_tail_draws=round(expected_tail_draws, 6),
+            intervals={
+                f"{metric}_difference": {
+                    "lower": round(_percentile(values, tail_probability), 6),
+                    "upper": round(_percentile(values, 1 - tail_probability), 6),
+                }
+                for metric, values in interval_values.items()
+            },
+        )
+
     result: dict[str, Any] = {
         "schema_version": 1,
         "method": "paired stratified case bootstrap percentile interval",
@@ -270,6 +308,7 @@ def compare_run_metrics(
             f"{metric}_difference": interval(values)
             for metric, values in differences.items()
         },
+        "selection_adjustment": selection_adjustment,
         "limits": [
             "Intervals resample benchmark cases within positive and negative-control strata.",
             ("Intervals describe case-sampling sensitivity only; they do not measure "

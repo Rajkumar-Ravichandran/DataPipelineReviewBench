@@ -122,6 +122,15 @@ that interval; the report shows the valid draw count and omits the interval when
 draws remain. Lower Brier scores indicate better probability accuracy. They do not show whether
 the benchmark is representative of production reviews.
 
+The report also includes `selection_adjustment`. It gives Bonferroni-corrected 95% family-wise
+intervals across all metrics with an evaluable pointwise interval. The family includes the
+confidence Brier score only when its pointwise interval has at least 100 valid draws. The adjusted
+intervals use the same paired, stratified case-bootstrap draws. When an adjusted tail has fewer
+than 10 expected draws, the report gives `insufficient_resamples` and asks for a larger
+`--bootstrap` value. Pointwise intervals remain in `paired_bootstrap_95_percent_interval`.
+The adjusted family covers every metric with an evaluable interval in this report. Neither
+interval type corrects for choosing benchmark cases after inspecting results.
+
 `run-local` sends only challenge tasks and source to Ollama on `127.0.0.1`. It records the
 benchmark and catalog versions, model tag and digest, Ollama version, raw responses, latency,
 token counts, parser errors, and deterministic score. It does not send data to a hosted model
