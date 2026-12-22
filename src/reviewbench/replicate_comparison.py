@@ -1,0 +1,340 @@
+"""Compare two prompt variants across paired local-model seeds."""
+
+from __future__ import annotations
+
+import json
+import math
+import random
+from pathlib import Path
+from typing import Any
+
+from reviewbench.comparison import _aggregate, _case_rows, _percentile
+from reviewbench.core import ReviewBenchError
+
+_SHARED_FIELDS = (
+    "benchmark",
+    "benchmark_version",
+    "catalog_version",
+    "protocol_version",
+    "challenge_sha256",
+    "model_name",
+    "model_id",
+    "ollama_version",
+    "temperature",
+    "thinking",
+    "endpoint_scope",
+    "case_count",
+    "context_case_count",
+)
+_METRICS = (
+    "precision",
+    "recall",
+    "f1",
+    "negative_control_alert_rate",
+    "confidence_brier_score",
+)
+
+
+def _read_object(path: Path) -> dict[str, Any]:
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ReviewBenchError(f"cannot read replicate input: {path}") from exc
+    if not isinstance(result, dict):
+        raise ReviewBenchError(f"replicate input must be a JSON object: {path}")
+    return result
+
+
+def _load_runs(directories: list[str | Path], label: str) -> list[dict[str, Any]]:
+    runs = []
+    for item in directories:
+        directory = Path(item)
+        metadata = _read_object(directory / "run.json")
+        metrics = _read_object(directory / "metrics.json")
+        cases = _case_rows(metrics)
+        if metrics.get("case_count") != len(cases):
+            raise ReviewBenchError(f"run case_count does not match per_case records: {directory}")
+        answer_hash = metrics.get("answer_key_sha256")
+        if not isinstance(answer_hash, str) or not answer_hash:
+            raise ReviewBenchError(f"run needs an answer-key hash: {directory}")
+        missing = [field for field in _SHARED_FIELDS if metadata.get(field) is None]
+        if missing:
+            raise ReviewBenchError(
+                f"run metadata is missing required fields {', '.join(missing)}: {directory}"
+            )
+        string_fields = (
+            "benchmark",
+            "benchmark_version",
+            "catalog_version",
+            "challenge_sha256",
+            "model_name",
+            "model_id",
+            "ollama_version",
+            "endpoint_scope",
+        )
+        for field in string_fields:
+            if not isinstance(metadata[field], str) or not metadata[field]:
+                raise ReviewBenchError(f"run metadata needs a valid {field}: {directory}")
+        for field in ("protocol_version", "case_count", "context_case_count"):
+            value = metadata[field]
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value < 0
+                or (field == "case_count" and value == 0)
+            ):
+                raise ReviewBenchError(f"run metadata needs a valid {field}: {directory}")
+        if not isinstance(metadata["thinking"], bool):
+            raise ReviewBenchError(f"run metadata needs a boolean thinking setting: {directory}")
+        temperature = metadata["temperature"]
+        try:
+            valid_temperature = (
+                not isinstance(temperature, bool)
+                and isinstance(temperature, (int, float))
+                and math.isfinite(float(temperature))
+                and temperature >= 0
+            )
+        except OverflowError:
+            valid_temperature = False
+        if not valid_temperature:
+            raise ReviewBenchError(
+                f"run metadata needs a finite non-negative temperature: {directory}"
+            )
+        seed = metadata.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            raise ReviewBenchError(f"{label} run needs an integer seed: {directory}")
+        if metadata.get("protocol_version") != metrics.get("protocol_version"):
+            raise ReviewBenchError(f"run and metrics protocol versions differ: {directory}")
+        if metadata.get("challenge_sha256") != metrics.get("challenge_sha256"):
+            raise ReviewBenchError(f"run and metrics challenge hashes differ: {directory}")
+        prompt_hash = metadata.get("prompt_template_sha256")
+        if not isinstance(prompt_hash, str) or not prompt_hash:
+            raise ReviewBenchError(f"run needs a prompt hash: {directory}")
+        runs.append({
+            "directory": directory,
+            "metadata": metadata,
+            "metrics": metrics,
+            "cases": cases,
+            "seed": seed,
+            "scores": _aggregate([cases[key] for key in sorted(cases)]),
+        })
+    if len(runs) < 2:
+        raise ReviewBenchError(f"{label} needs at least two repeated runs")
+    seeds = [run["seed"] for run in runs]
+    if len(set(seeds)) != len(seeds):
+        raise ReviewBenchError(f"{label} runs must have unique seeds")
+    return sorted(runs, key=lambda run: run["seed"])
+
+
+def compare_replicates(
+    baseline_dirs: list[str | Path],
+    candidate_dirs: list[str | Path],
+    *,
+    draws: int = 10_000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Compare prompt variants with a paired bootstrap over generation seeds.
+
+    Each bootstrap draw resamples paired seeds. It estimates run-to-run sensitivity on the
+    fixed case suite and does not resample cases or support production-level claims.
+    """
+    if isinstance(draws, bool) or not isinstance(draws, int) or draws < 100:
+        raise ReviewBenchError("bootstrap draws must be an integer of at least 100")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ReviewBenchError("bootstrap seed must be an integer")
+
+    baseline = _load_runs(baseline_dirs, "baseline")
+    candidate = _load_runs(candidate_dirs, "candidate")
+    baseline_seeds = [run["seed"] for run in baseline]
+    candidate_seeds = [run["seed"] for run in candidate]
+    if baseline_seeds != candidate_seeds:
+        raise ReviewBenchError("baseline and candidate must have the same paired seeds")
+
+    first_base = baseline[0]
+    first_candidate = candidate[0]
+    for label, runs in (("baseline", baseline), ("candidate", candidate)):
+        reference = runs[0]["metadata"]
+        reference_cases = runs[0]["cases"]
+        for run in runs:
+            if any(
+                run["metadata"].get(field) != reference.get(field)
+                for field in _SHARED_FIELDS
+            ):
+                raise ReviewBenchError(f"{label} repeats use different run configurations")
+            if (
+                run["metadata"].get("prompt_template_sha256")
+                != reference.get("prompt_template_sha256")
+            ):
+                raise ReviewBenchError(f"{label} repeats use different prompts")
+            if (
+                run["metrics"].get("answer_key_sha256")
+                != runs[0]["metrics"].get("answer_key_sha256")
+            ):
+                raise ReviewBenchError(f"{label} repeats use different answer keys")
+            if set(run["cases"]) != set(runs[0]["cases"]):
+                raise ReviewBenchError(f"{label} repeats use different case IDs")
+            if any(
+                (
+                    run["cases"][case_id]["kind"],
+                    run["cases"][case_id]["gold_findings"],
+                )
+                != (
+                    reference_cases[case_id]["kind"],
+                    reference_cases[case_id]["gold_findings"],
+                )
+                for case_id in reference_cases
+            ):
+                raise ReviewBenchError(f"{label} repeats use different gold case definitions")
+    for field in _SHARED_FIELDS:
+        if first_base["metadata"].get(field) != first_candidate["metadata"].get(field):
+            raise ReviewBenchError(f"baseline and candidate use different {field}")
+    for field in ("challenge_sha256", "answer_key_sha256"):
+        if first_base["metrics"].get(field) != first_candidate["metrics"].get(field):
+            raise ReviewBenchError(f"baseline and candidate use different {field}")
+    if set(first_base["cases"]) != set(first_candidate["cases"]):
+        raise ReviewBenchError("baseline and candidate use different case IDs")
+    if any(
+        (
+            first_base["cases"][case_id]["kind"],
+            first_base["cases"][case_id]["gold_findings"],
+        )
+        != (
+            first_candidate["cases"][case_id]["kind"],
+            first_candidate["cases"][case_id]["gold_findings"],
+        )
+        for case_id in first_base["cases"]
+    ):
+        raise ReviewBenchError("baseline and candidate use different gold case definitions")
+
+    available_metrics = []
+    omitted_metrics = []
+    for metric in _METRICS:
+        values = [run["scores"].get(metric) for run in baseline + candidate]
+        if all(
+            not isinstance(value, bool)
+            and isinstance(value, (int, float))
+            and math.isfinite(float(value))
+            for value in values
+        ):
+            available_metrics.append(metric)
+        else:
+            omitted_metrics.append(metric)
+
+    baseline_means = {
+        metric: sum(float(run["scores"][metric]) for run in baseline) / len(baseline)
+        for metric in available_metrics
+    }
+    candidate_means = {
+        metric: sum(float(run["scores"][metric]) for run in candidate) / len(candidate)
+        for metric in available_metrics
+    }
+    seed_differences = {
+        metric: [
+            float(cand["scores"][metric]) - float(base["scores"][metric])
+            for base, cand in zip(baseline, candidate, strict=True)
+        ]
+        for metric in available_metrics
+    }
+    rng = random.Random(seed)
+    bootstrap_differences = {metric: [] for metric in available_metrics}
+    sampled_seed_sets: set[tuple[int, ...]] = set()
+    for _ in range(draws):
+        indices = tuple(rng.randrange(len(baseline)) for _ in baseline)
+        sampled_seed_sets.add(indices)
+        for metric in available_metrics:
+            sampled = [seed_differences[metric][index] for index in indices]
+            bootstrap_differences[metric].append(sum(sampled) / len(sampled))
+
+    intervals = (
+        {
+            metric: {
+                "lower": round(_percentile(values, 0.025), 6),
+                "upper": round(_percentile(values, 0.975), 6),
+            }
+            for metric, values in bootstrap_differences.items()
+        }
+        if len(baseline) >= 5
+        else {}
+    )
+    family_size = len(bootstrap_differences)
+    expected_tail_resamples = (
+        len(sampled_seed_sets) * 0.05 / (2 * family_size) if family_size else 0.0
+    )
+    adjusted: dict[str, Any] = {
+        "method": "Bonferroni-adjusted paired generation-seed bootstrap percentiles",
+        "familywise_confidence_level": 0.95,
+        "comparison_count": family_size,
+        "minimum_replicates": 5,
+        "minimum_expected_tail_resamples": 10,
+        "expected_tail_seed_resamples": expected_tail_resamples,
+        "distinct_seed_resamples": len(sampled_seed_sets),
+    }
+    if family_size < 2:
+        adjusted["status"] = "not_required"
+    elif len(baseline) < 5:
+        adjusted["status"] = "insufficient_replicates"
+    elif expected_tail_resamples < 10:
+        adjusted["status"] = "insufficient_resamples"
+    else:
+        tail = 0.05 / (2 * family_size)
+        adjusted["status"] = "evaluated"
+        adjusted["intervals"] = {
+            metric: {
+                "lower": round(_percentile(values, tail), 6),
+                "upper": round(_percentile(values, 1 - tail), 6),
+            }
+            for metric, values in bootstrap_differences.items()
+        }
+
+    return {
+        "schema_version": 1,
+        "method": "paired generation-seed bootstrap percentile intervals",
+        "replicate_count": len(baseline),
+        "seeds": baseline_seeds,
+        "draws": draws,
+        "seed": seed,
+        "configuration": {
+            field: first_base["metadata"].get(field) for field in _SHARED_FIELDS
+        },
+        "baseline_prompt_sha256": first_base["metadata"]["prompt_template_sha256"],
+        "candidate_prompt_sha256": first_candidate["metadata"]["prompt_template_sha256"],
+        "baseline_mean": {key: round(value, 6) for key, value in baseline_means.items()},
+        "candidate_mean": {key: round(value, 6) for key, value in candidate_means.items()},
+        "candidate_minus_baseline_mean": {
+            metric: round(sum(seed_differences[metric]) / len(seed_differences[metric]), 6)
+            for metric in available_metrics
+        },
+        "paired_seed_results": [
+            {
+                "seed": base["seed"],
+                "baseline": {
+                    metric: round(float(base["scores"][metric]), 6)
+                    for metric in available_metrics
+                },
+                "candidate": {
+                    metric: round(float(cand["scores"][metric]), 6)
+                    for metric in available_metrics
+                },
+                "candidate_minus_baseline": {
+                    metric: round(
+                        float(cand["scores"][metric]) - float(base["scores"][metric]), 6
+                    )
+                    for metric in available_metrics
+                },
+            }
+            for base, cand in zip(baseline, candidate, strict=True)
+        ],
+        "paired_seed_differences": {
+            metric: [round(value, 6) for value in values]
+            for metric, values in seed_differences.items()
+        },
+        "interval_status": "evaluated" if len(baseline) >= 5 else "insufficient_replicates",
+        "paired_seed_bootstrap_95_percent_interval": intervals,
+        "selection_adjustment": adjusted,
+        "omitted_metrics": omitted_metrics,
+        "limits": [
+            "Intervals resample paired generation seeds on this fixed case suite.",
+            "These intervals do not measure case-sampling uncertainty or production performance.",
+            "Small replicate counts give coarse and unstable intervals.",
+        ],
+    }

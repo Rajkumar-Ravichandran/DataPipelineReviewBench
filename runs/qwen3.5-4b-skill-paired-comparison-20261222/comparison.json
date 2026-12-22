@@ -1,0 +1,272 @@
+{
+  "baseline_mean": {
+    "confidence_brier_score": 0.506259,
+    "f1": 0.53,
+    "negative_control_alert_rate": 1.0,
+    "precision": 0.424,
+    "recall": 0.706667
+  },
+  "baseline_prompt_sha256": "4b346ed089bbf080be874ac0c221a5154b20a72dc8e9ce753d7a898da89d6b80",
+  "candidate_mean": {
+    "confidence_brier_score": 0.526295,
+    "f1": 0.455112,
+    "negative_control_alert_rate": 0.95,
+    "precision": 0.369133,
+    "recall": 0.593333
+  },
+  "candidate_minus_baseline_mean": {
+    "confidence_brier_score": 0.020036,
+    "f1": -0.074888,
+    "negative_control_alert_rate": -0.05,
+    "precision": -0.054867,
+    "recall": -0.113333
+  },
+  "candidate_prompt_sha256": "48498c2d06f2a336ee65c6c9f6652eac5286b64abbf3fad556858ba878148aea",
+  "configuration": {
+    "benchmark": "data-pipeline-reviewbench",
+    "benchmark_version": "0.4.1",
+    "case_count": 50,
+    "catalog_version": "0.4.1",
+    "challenge_sha256": "cd3d241ab5b22e5436a0fe20b7f142def6c4b0ab874c4001463f4fe2d60f5a6e",
+    "context_case_count": 2,
+    "endpoint_scope": "localhost only",
+    "model_id": "7f3251fa6878",
+    "model_name": "qwen3.5:4b",
+    "ollama_version": "ollama version is 0.40.25",
+    "protocol_version": 2,
+    "temperature": 0.0,
+    "thinking": false
+  },
+  "draws": 10000,
+  "interval_status": "evaluated",
+  "limits": [
+    "Intervals resample paired generation seeds on this fixed case suite.",
+    "These intervals do not measure case-sampling uncertainty or production performance.",
+    "Small replicate counts give coarse and unstable intervals."
+  ],
+  "method": "paired generation-seed bootstrap percentile intervals",
+  "omitted_metrics": [],
+  "paired_seed_bootstrap_95_percent_interval": {
+    "confidence_brier_score": {
+      "lower": -0.00244,
+      "upper": 0.042495
+    },
+    "f1": {
+      "lower": -0.104359,
+      "upper": -0.045545
+    },
+    "negative_control_alert_rate": {
+      "lower": -0.05,
+      "upper": -0.05
+    },
+    "precision": {
+      "lower": -0.078167,
+      "upper": -0.031735
+    },
+    "recall": {
+      "lower": -0.153333,
+      "upper": -0.073333
+    }
+  },
+  "paired_seed_differences": {
+    "confidence_brier_score": [
+      0.005798,
+      0.044309,
+      0.012128,
+      -0.017917,
+      0.055864
+    ],
+    "f1": [
+      -0.063462,
+      -0.114744,
+      -0.063462,
+      -0.018671,
+      -0.114103
+    ],
+    "negative_control_alert_rate": [
+      -0.05,
+      -0.05,
+      -0.05,
+      -0.05,
+      -0.05
+    ],
+    "precision": [
+      -0.045,
+      -0.086667,
+      -0.045,
+      -0.011837,
+      -0.085833
+    ],
+    "recall": [
+      -0.1,
+      -0.166667,
+      -0.1,
+      -0.033333,
+      -0.166667
+    ]
+  },
+  "paired_seed_results": [
+    {
+      "baseline": {
+        "confidence_brier_score": 0.5125,
+        "f1": 0.525,
+        "negative_control_alert_rate": 1.0,
+        "precision": 0.42,
+        "recall": 0.7
+      },
+      "candidate": {
+        "confidence_brier_score": 0.518298,
+        "f1": 0.461538,
+        "negative_control_alert_rate": 0.95,
+        "precision": 0.375,
+        "recall": 0.6
+      },
+      "candidate_minus_baseline": {
+        "confidence_brier_score": 0.005798,
+        "f1": -0.063462,
+        "negative_control_alert_rate": -0.05,
+        "precision": -0.045,
+        "recall": -0.1
+      },
+      "seed": 42
+    },
+    {
+      "baseline": {
+        "confidence_brier_score": 0.5125,
+        "f1": 0.525,
+        "negative_control_alert_rate": 1.0,
+        "precision": 0.42,
+        "recall": 0.7
+      },
+      "candidate": {
+        "confidence_brier_score": 0.556809,
+        "f1": 0.410256,
+        "negative_control_alert_rate": 0.95,
+        "precision": 0.333333,
+        "recall": 0.533333
+      },
+      "candidate_minus_baseline": {
+        "confidence_brier_score": 0.044309,
+        "f1": -0.114744,
+        "negative_control_alert_rate": -0.05,
+        "precision": -0.086667,
+        "recall": -0.166667
+      },
+      "seed": 43
+    },
+    {
+      "baseline": {
+        "confidence_brier_score": 0.502128,
+        "f1": 0.525,
+        "negative_control_alert_rate": 1.0,
+        "precision": 0.42,
+        "recall": 0.7
+      },
+      "candidate": {
+        "confidence_brier_score": 0.514255,
+        "f1": 0.461538,
+        "negative_control_alert_rate": 0.95,
+        "precision": 0.375,
+        "recall": 0.6
+      },
+      "candidate_minus_baseline": {
+        "confidence_brier_score": 0.012128,
+        "f1": -0.063462,
+        "negative_control_alert_rate": -0.05,
+        "precision": -0.045,
+        "recall": -0.1
+      },
+      "seed": 44
+    },
+    {
+      "baseline": {
+        "confidence_brier_score": 0.508542,
+        "f1": 0.525,
+        "negative_control_alert_rate": 1.0,
+        "precision": 0.42,
+        "recall": 0.7
+      },
+      "candidate": {
+        "confidence_brier_score": 0.490625,
+        "f1": 0.506329,
+        "negative_control_alert_rate": 0.95,
+        "precision": 0.408163,
+        "recall": 0.666667
+      },
+      "candidate_minus_baseline": {
+        "confidence_brier_score": -0.017917,
+        "f1": -0.018671,
+        "negative_control_alert_rate": -0.05,
+        "precision": -0.011837,
+        "recall": -0.033333
+      },
+      "seed": 45
+    },
+    {
+      "baseline": {
+        "confidence_brier_score": 0.495625,
+        "f1": 0.55,
+        "negative_control_alert_rate": 1.0,
+        "precision": 0.44,
+        "recall": 0.733333
+      },
+      "candidate": {
+        "confidence_brier_score": 0.551489,
+        "f1": 0.435897,
+        "negative_control_alert_rate": 0.95,
+        "precision": 0.354167,
+        "recall": 0.566667
+      },
+      "candidate_minus_baseline": {
+        "confidence_brier_score": 0.055864,
+        "f1": -0.114103,
+        "negative_control_alert_rate": -0.05,
+        "precision": -0.085833,
+        "recall": -0.166667
+      },
+      "seed": 46
+    }
+  ],
+  "replicate_count": 5,
+  "schema_version": 1,
+  "seed": 42,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "selection_adjustment": {
+    "comparison_count": 5,
+    "distinct_seed_resamples": 2980,
+    "expected_tail_seed_resamples": 14.9,
+    "familywise_confidence_level": 0.95,
+    "intervals": {
+      "confidence_brier_score": {
+        "lower": -0.008431,
+        "upper": 0.048931
+      },
+      "f1": {
+        "lower": -0.114487,
+        "upper": -0.036587
+      },
+      "negative_control_alert_rate": {
+        "lower": -0.05,
+        "upper": -0.05
+      },
+      "precision": {
+        "lower": -0.086333,
+        "upper": -0.025102
+      },
+      "recall": {
+        "lower": -0.166667,
+        "upper": -0.06
+      }
+    },
+    "method": "Bonferroni-adjusted paired generation-seed bootstrap percentiles",
+    "minimum_expected_tail_resamples": 10,
+    "minimum_replicates": 5,
+    "status": "evaluated"
+  }
+}
