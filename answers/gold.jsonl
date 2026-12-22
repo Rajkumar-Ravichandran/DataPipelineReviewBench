@@ -48,3 +48,4 @@
 {"case_id":"DPB-048","findings":[],"repair":null}
 {"case_id":"DPB-049","findings":[{"defect":"join_fanout","end_line":14,"start_line":14}],"repair":"answers/repairs/DPB-049.py"}
 {"case_id":"DPB-050","findings":[{"defect":"lineage_loss","end_line":5,"start_line":5}],"repair":"answers/repairs/DPB-050.py"}
+{"case_id":"DPB-051","findings":[{"defect":"point_in_time_leakage","end_line":9,"start_line":9}],"repair":"answers/repairs/DPB-051.py"}
