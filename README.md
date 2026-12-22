@@ -51,8 +51,8 @@ Context files do not change span numbering.
 | Lineage loss | A required result loses the source-record IDs needed for audit drill-down |
 
 `metric_misuse` concerns whether a metric serves the decision objective. `semantic_contract_violation`
-concerns whether the code follows an explicit business definition, such as a metric formula in a
-context file.
+concerns whether the code follows an explicit business formula or definition in a separate context
+file. `lineage_loss` concerns missing source identifiers.
 
 Cases use synthetic in-memory data. Each case gives a review task, expected finding, and
 corrected behavior. Most cases use one Python source file. Context cases test whether a reviewer

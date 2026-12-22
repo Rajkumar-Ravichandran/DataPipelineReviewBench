@@ -1,8 +1,29 @@
 # Local pilot results
 
 These saved model results use earlier benchmark versions. Version 0.5.0 added a point-in-time
-feature case. Version 0.6.0 adds a semantic-contract defect and a matching clean control. No model
-has been evaluated on either addition.
+feature case. Version 0.6.0 added a semantic-contract defect and a matching clean control. One
+exploratory local run evaluated the full 0.6.0 suite, including the point-in-time case, as
+described below.
+
+## Version 0.6.0 exploratory local run
+
+Date: 2026-12-22. One local run used the 53-case v0.6.0 challenge, `qwen3.5:4b` (digest
+`7f3251fa6878`), Ollama `0.40.25`, temperature 0, and seed 42. It took 219.5 seconds. All 53
+requests returned valid JSON. The run used no hosted model API.
+
+| Precision | Recall | F1 | Exact family | Exact span | Clean controls with alerts |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.321 | 0.531 | 0.400 | 0.739 | 0.522 | 21/21 |
+
+The model found the positive semantic-contract case, but it also assigned that family to three
+unrelated cases and one clean control. The clean control therefore received a false alert. These
+results show one failure pattern on an author-written synthetic suite. They do not estimate
+performance on production code or other models. The saved prompt predates a later clarification
+that restricts this family to definitions in separate context files. That clarification has not
+been evaluated in an independent test set.
+
+The challenge manifest, system prompt, raw responses, predictions, metrics, and run metadata are
+in [`docs/evaluations/qwen3.5-4b-v0.6.0-seed42-20261222`](docs/evaluations/qwen3.5-4b-v0.6.0-seed42-20261222/).
 
 ## Version 0.4.1 review-skill prompt check
 
