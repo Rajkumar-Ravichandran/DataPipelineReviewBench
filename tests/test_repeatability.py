@@ -7,7 +7,7 @@ from pathlib import Path
 
 from reviewbench.cli import main
 from reviewbench.core import ReviewBenchError
-from reviewbench.local_model import run_local_model
+from reviewbench.local_model import _token_usage_summary, run_local_model
 from reviewbench.repeatability import analyze_repeatability
 
 
@@ -134,6 +134,17 @@ class RepeatabilityTests(unittest.TestCase):
             run_local_model("unused", "unused", "unused", "unused", temperature=float("nan"))
         with self.assertRaisesRegex(ReviewBenchError, "temperature must be a finite"):
             run_local_model("unused", "unused", "unused", "unused", temperature=10**1000)
+
+    def test_token_totals_are_unknown_when_any_response_lacks_usage(self) -> None:
+        summary = _token_usage_summary([
+            {"prompt_eval_count": 12, "eval_count": 3},
+            {"prompt_eval_count": None, "eval_count": 0},
+        ])
+
+        self.assertEqual(summary["prompt_eval_count"], None)
+        self.assertEqual(summary["prompt_eval_count_available_case_count"], 1)
+        self.assertEqual(summary["eval_count"], 3)
+        self.assertEqual(summary["eval_count_available_case_count"], 2)
 
 
 if __name__ == "__main__":
