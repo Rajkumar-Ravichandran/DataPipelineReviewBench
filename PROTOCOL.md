@@ -9,11 +9,11 @@ locates them in source code, and distinguishes them from clean code.
 
 One case has one executable primary Python module and its synthetic input data. It can also
 include zero or more read-only context files. A context file can define a data contract, grain,
-prediction time, or audit requirement that the primary module must follow. A case can contain
-one primary defect or serve as a negative control. Each positive case has one or more gold
-findings with a defect-family label and a source span in the primary module, a failing executable
-invariant, and a separate repair file that passes the invariant. Each negative control has no
-gold finding and must pass its invariant.
+prediction time, audit requirement, or business metric definition that the primary module must
+follow. A case can contain one primary defect or serve as a negative control. Each positive case
+has one or more gold findings with a defect-family label and a source span in the primary module,
+a failing executable invariant, and a separate repair file that passes the invariant. Each
+negative control has no gold finding and must pass its invariant.
 
 ## Input and output separation
 

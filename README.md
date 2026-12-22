@@ -57,8 +57,8 @@ context file.
 Cases use synthetic in-memory data. Each case gives a review task, expected finding, and
 corrected behavior. Most cases use one Python source file. Context cases test whether a reviewer
 uses an additional contract file for a join, lineage requirement, point-in-time feature rule, or
-metric definition. The project does not claim language-independent coverage or broad repository-level
-review quality.
+metric definition. The project does not claim language-independent coverage or broad
+repository-level review quality.
 
 ## Evaluation design
 
