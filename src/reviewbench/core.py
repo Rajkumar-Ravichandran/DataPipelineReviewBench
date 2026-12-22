@@ -14,6 +14,7 @@ PROTOCOL_VERSION = 2
 DEFECTS = {
     "target_leakage",
     "temporal_split",
+    "point_in_time_leakage",
     "group_split",
     "preprocessing_leakage",
     "join_fanout",

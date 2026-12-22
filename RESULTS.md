@@ -1,5 +1,8 @@
 # Local pilot results
 
+These saved model results use earlier benchmark versions. Version 0.5.0 adds one point-in-time
+feature case. No model has been evaluated on that case yet.
+
 ## Version 0.4.1 review-skill prompt check
 
 Date: 2026-12-20. I tested whether the portable analytics-review skill improved Qwen's results.

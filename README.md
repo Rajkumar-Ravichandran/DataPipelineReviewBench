@@ -29,17 +29,18 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.4.1 scope
+## Version 0.5.0 scope
 
-Version 0.4.1 covers nine defect families across 30 positive cases and 20 clean controls. Two
-cases include separate repository context files: one defines the valid-time contract for a
-history-table join, and one defines the lineage requirement for an aggregate. Finding spans
-refer to the primary source file. Context files do not change span numbering.
+Version 0.5.0 covers ten defect families across 31 positive cases and 20 clean controls. Three
+cases include a separate context file. They define a valid-time join contract, an aggregate
+lineage requirement, and a feature-availability contract. Finding spans refer to the primary
+source file. Context files do not change span numbering.
 
 | Defect | Required evidence |
 | --- | --- |
 | Target leakage | The target field itself is present in model inputs |
 | Temporal leakage | Random split mixes future records into training |
+| Point-in-time leakage | A feature uses an event that occurred after the row's prediction time |
 | Group leakage | Rows from one entity or exact duplicate group occur in both train and test |
 | Preprocessing leakage | Imputation or scaling is fitted before the split |
 | Join fanout | A many-to-many join changes the unit-of-analysis count |
@@ -49,9 +50,10 @@ refer to the primary source file. Context files do not change span numbering.
 | Lineage loss | A required result loses the source-record IDs needed for audit drill-down |
 
 Cases use synthetic in-memory data. Each case gives a review task, expected finding, and
-corrected behavior. Most cases use one Python source file. The two context cases test whether a
-reviewer uses an additional contract file. The project does not claim language-independent
-coverage or broad repository-level review quality.
+corrected behavior. Most cases use one Python source file. The three context cases test whether a
+reviewer uses an additional contract file for a join, lineage requirement, or point-in-time
+feature rule. The project does not claim language-independent coverage or broad repository-level
+review quality.
 
 ## Evaluation design
 
@@ -187,7 +189,7 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.4.1 has 30 positive cases and 20 negative controls. Two positive cases require
+Version 0.5.0 has 31 positive cases and 20 negative controls. Three positive cases require
 context from a separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,

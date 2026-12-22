@@ -8,6 +8,7 @@ design. Star counts change. They are not evidence of product quality.
 | Project | Published focus | Design implication |
 | --- | --- | --- |
 | [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) | A cross-agent catalog with 3,899+ skills, local discovery, agent selection, stack validation, and plan preview | Catalog size and structural validity do not show task benefit. Compare a skill-assisted prompt with its baseline across paired seeds and report limits. The catalog also includes third-party skills with separate terms. |
+| [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) | Static skill checks, harness compatibility, security checks, and live agent evaluation | Keep skill-file quality separate from measured task lift. ReviewBench scores saved task outcomes and does not claim general skill safety or harness compatibility. |
 | [Alibaba Open Code Review](https://github.com/alibaba/open-code-review) | Hybrid deterministic and agent review, with line-level findings and multi-language rules | Do not build another general code-review agent. Measure a narrow failure domain. |
 | [Cloudflare Security Audit Skill](https://github.com/cloudflare/security-audit-skill) | Multi-phase security audit with independently checked findings | Reproduction and independent checks matter more than a long list of model-written comments. |
 | [LLM-SRE-Bench](https://github.com/PhyByte/LLM-SRE-Bench) | Includes 52 seeded code-review cases in each of four languages | A ten-case, one-language project cannot claim broad code-review coverage. |
@@ -34,28 +35,32 @@ and reports seed-level intervals, while `compare-runs` retains case-sampling int
 paired runs are required before the comparison emits intervals. This evaluation does not prove
 that one skill catalog or prompt generalizes to other models or repositories.
 
-Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html)
-and the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-skills#readme).
+Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html),
+the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-skills#readme), and
+[NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator). GitHub's API returned 5,101
+stars for SkillEvaluator on this check. The count is a moving visibility signal, not evidence of
+evaluation quality.
 
 ## Current distinction
 
 This project evaluates Python data-pipeline snippets. A positive case has an executable
 invariant that fails on the defect and passes on a separate repair. The benchmark also has
-clean controls, a blind export, source-span scoring, and deterministic local execution. Two
-cases now need a separate context file for a table contract or lineage requirement. This is a
+clean controls, a blind export, source-span scoring, and deterministic local execution. Three
+cases now need a separate context file for a table contract, lineage requirement, or feature
+availability rule. This is a
 small protocol probe, not evidence of broad repository-level review ability. It does not call a
 model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.4.1 has 30
-positive cases and 20 negative controls. The cases are small and synthetic. They are a
-broader protocol suite, not a representative benchmark. The project has no independent
-annotation study. The local Qwen pilot in `RESULTS.md` used the earlier v0.3.1 suite and does
-not measure the two new context cases.
+This distinction is plausible, but it is not yet proven to be useful. Version 0.5.0 has 31
+positive cases and 20 negative controls. The new point-in-time case adds one defect family to the
+context-based tests. The cases are small and synthetic. They are a broader protocol suite, not a
+representative benchmark. The project has no independent annotation study. The local Qwen pilot
+in `RESULTS.md` used an earlier suite and does not measure the three context cases.
 
 ## Evidence needed before a benchmark claim
 
-1. Expand multi-file cases across several defect families and add an independent review of the
-   context, gold spans, invariants, and repairs.
+1. Expand multi-file cases across more defect families and add an independent review of the
+   context, gold spans, invariants, and repairs. The new case does not satisfy this review gate.
 2. Have another reviewer check labels and repairs. Resolve disagreements before scoring.
 3. Add simple deterministic baselines and adversarial output tests. Report each failure mode.
 4. Run several models on an expanded blind export, record model/runtime details, and publish

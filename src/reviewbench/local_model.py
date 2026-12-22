@@ -36,6 +36,7 @@ If you find no defect, return an empty findings list. Use one-based inclusive so
 Choose the most specific defect ID from these definitions:
 - target_leakage: the outcome variable itself is present in model feature columns.
 - temporal_split: train/test splitting violates the required time order.
+- point_in_time_leakage: a feature uses a source event that occurred after the row's prediction time.
 - group_split: the same entity appears in train and test despite a new-entity test goal.
 - preprocessing_leakage: a learned transform is fitted using held-out data.
 - join_fanout: a join duplicates rows and changes the stated unit of analysis.
