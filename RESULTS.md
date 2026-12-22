@@ -286,3 +286,28 @@ reviewbench run-local --challenge /tmp/reviewbench-challenge \
 
 For a controlled prompt comparison, pass a saved template with `--prompt-file`. The original
 prompt files are stored beside each pilot run. Use a new output directory for each run.
+
+## Version 0.4.1 skill-prompt pilot
+
+On December 20, 2026, the same local model, challenge, answer key, seed, and temperature were
+used for two runs. The candidate prompt added a detailed review skill to the built-in rubric.
+This is one run per prompt. It is a pilot, not a replicated estimate of skill impact.
+
+| Prompt | Precision | Recall | F1 | Clean-control alert rate | Confidence Brier score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Built-in rubric | 0.420 | 0.700 | 0.525 | 1.000 | 0.5125 |
+| Rubric plus review skill | 0.375 | 0.600 | 0.462 | 0.950 | 0.5183 |
+
+The candidate-minus-baseline changes were -0.045 precision, -0.100 recall, -0.063 F1,
+-0.050 clean-control alert rate, and +0.0058 Brier score. Lower Brier is better. The paired
+stratified case-bootstrap 95% intervals included zero for all five metrics. The Bonferroni
+family-wise intervals also included zero. The observed point estimates do not show a reliable
+benefit from the added skill. The small synthetic suite and one run per prompt cannot establish
+that the skill has no effect or predict performance on real repositories.
+
+Both runs used Qwen 3.5 4B through local Ollama, with temperature 0 and seed 42. The baseline
+used the built-in prompt. The candidate used `skill-system-prompt.txt`. Both had 30 positive
+cases and 20 clean controls. Their raw responses, predictions, metrics, prompts, and metadata
+are saved in the corresponding `runs/qwen3.5-4b-skill-eval-*` directories. The comparison was
+recomputed with 10,000 paired stratified bootstrap draws and seed 42. This result is not an
+independent reproduction and is not a claim about other models or skills.
