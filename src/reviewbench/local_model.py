@@ -54,6 +54,17 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _token_usage_summary(response_rows: list[dict[str, Any]]) -> dict[str, int | None]:
+    """Summarize token counts without treating missing measurements as zero."""
+    result: dict[str, int | None] = {}
+    for field in ("prompt_eval_count", "eval_count"):
+        values = [row.get(field) for row in response_rows]
+        known = [value for value in values if type(value) is int and value >= 0]
+        result[field] = sum(known) if len(known) == len(values) else None
+        result[f"{field}_available_case_count"] = len(known)
+    return result
+
+
 def format_case_prompt(challenge_dir: str | Path, case: dict[str, Any]) -> str:
     """Format one primary source and its read-only context files for review."""
     root = Path(challenge_dir).resolve(strict=True)
@@ -228,8 +239,7 @@ def run_local_model(challenge_dir: str | Path, output_dir: str | Path, model: st
             "parse_errors": sum(row["parse_error"] is not None for row in response_rows),
             "request_errors": sum(row["request_error"] is not None for row in response_rows),
             "latency_seconds": sum(row["latency_seconds"] for row in response_rows),
-            "prompt_eval_count": sum(row["prompt_eval_count"] or 0 for row in response_rows),
-            "eval_count": sum(row["eval_count"] or 0 for row in response_rows),
+            **_token_usage_summary(response_rows),
         }
         run_path = out / "run.json"
         run_path.write_text(json.dumps(run, indent=2, sort_keys=True) + "\n", encoding="utf-8")

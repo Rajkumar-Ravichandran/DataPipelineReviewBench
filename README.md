@@ -134,7 +134,9 @@ interval type corrects for choosing benchmark cases after inspecting results.
 `run-local` sends only challenge tasks and source to Ollama on `127.0.0.1`. It records the
 benchmark and catalog versions, model tag and digest, Ollama version, raw responses, latency,
 token counts, parser errors, and deterministic score. It does not send data to a hosted model
-API.
+API. Aggregate prompt and output token counts are `null` when Ollama omits a count for any
+case. The run metadata also reports how many case counts are available. This prevents an
+incomplete usage record from appearing to be a lower-cost run.
 
 See the [v0.4.0 local Qwen pilot](RESULTS.md#version-040-context-case-pilot) for a saved
 50-case run and its full artifact bundle. It is one run and has weak clean-control performance.
