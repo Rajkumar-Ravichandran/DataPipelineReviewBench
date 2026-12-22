@@ -29,12 +29,12 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.6.0 scope
+## Version 0.7.0 scope
 
-Version 0.6.0 covers eleven defect families across 32 positive cases and 21 clean controls. Five
+Version 0.7.0 covers eleven defect families across 34 positive cases and 23 clean controls. Nine
 cases include a separate context file. They define valid-time join, aggregate lineage, feature
-availability, and metric semantics requirements. Finding spans refer to the primary source file.
-Context files do not change span numbering.
+availability, and metric requirements for net revenue, day-30 retention, and gross margin. Finding
+spans refer to the primary source file. Context files do not change span numbering.
 
 | Defect | Required evidence |
 | --- | --- |
@@ -194,7 +194,7 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.6.0 has 32 positive cases and 21 negative controls. Five cases require context from a
+Version 0.7.0 has 34 positive cases and 23 negative controls. Nine cases require context from a
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
