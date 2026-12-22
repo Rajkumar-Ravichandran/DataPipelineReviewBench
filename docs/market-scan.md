@@ -1,12 +1,13 @@
 # Market scan and scope check
 
-Checked on 2026-12-20. This note records the adjacent projects that affect the benchmark
+Checked on 2026-12-22. This note records the adjacent projects that affect the benchmark
 design. Star counts change. They are not evidence of product quality.
 
 ## Related projects
 
 | Project | Published focus | Design implication |
 | --- | --- | --- |
+| [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) | A cross-agent catalog with 3,899+ skills, local discovery, agent selection, stack validation, and plan preview | Catalog size and structural validity do not show task benefit. Compare a skill-assisted prompt with its baseline across paired seeds and report limits. The catalog also includes third-party skills with separate terms. |
 | [Alibaba Open Code Review](https://github.com/alibaba/open-code-review) | Hybrid deterministic and agent review, with line-level findings and multi-language rules | Do not build another general code-review agent. Measure a narrow failure domain. |
 | [Cloudflare Security Audit Skill](https://github.com/cloudflare/security-audit-skill) | Multi-phase security audit with independently checked findings | Reproduction and independent checks matter more than a long list of model-written comments. |
 | [LLM-SRE-Bench](https://github.com/PhyByte/LLM-SRE-Bench) | Includes 52 seeded code-review cases in each of four languages | A ten-case, one-language project cannot claim broad code-review coverage. |
@@ -23,6 +24,18 @@ supports repeated local model runs with distinct seeds and reports run-to-run va
 scores and per-case alerts. The analysis is descriptive for the supplied seeds. It does not
 produce confidence intervals or remove shared model and benchmark bias. The existing paired
 case bootstrap still measures case-sampling sensitivity only.
+
+On 2026-12-22, GitHub Trending listed Agentic Awesome Skills first for the day and displayed
+753 stars gained. A third-party daily snapshot reported this figure from GitHub's own display.
+Its README describes a 3,899+ skill catalog and a local selection workflow. The project states
+that structural validation does not certify semantic fit or safety. This benchmark therefore
+tests measured task outcomes. Its repeated-prompt comparison pairs matching generation seeds
+and reports seed-level intervals, while `compare-runs` retains case-sampling intervals. Five
+paired runs are required before the comparison emits intervals. This evaluation does not prove
+that one skill catalog or prompt generalizes to other models or repositories.
+
+Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html)
+and the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-skills#readme).
 
 ## Current distinction
 

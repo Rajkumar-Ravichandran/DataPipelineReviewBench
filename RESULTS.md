@@ -311,3 +311,32 @@ cases and 20 clean controls. Their raw responses, predictions, metrics, prompts,
 are saved in the corresponding `runs/qwen3.5-4b-skill-eval-*` directories. The comparison was
 recomputed with 10,000 paired stratified bootstrap draws and seed 42. This result is not an
 independent reproduction and is not a claim about other models or skills.
+
+## Five-seed prompt comparison
+
+On December 22, 2026, both prompts were run with Qwen 3.5 4B through local Ollama at
+temperature 0 on the same 50 synthetic cases. The run seeds were 42 through 46. Each seed used
+the same challenge and answer key for both prompts. This is a paired comparison of model
+generation seeds. The results do not represent a sample of real repositories.
+
+| Metric | Built-in rubric mean | Rubric plus review skill mean | Candidate minus baseline | Paired-seed 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Precision | 0.424 | 0.369 | -0.055 | [-0.078, -0.032] |
+| Recall | 0.707 | 0.593 | -0.113 | [-0.153, -0.073] |
+| Finding F1 | 0.530 | 0.455 | -0.075 | [-0.104, -0.046] |
+| Clean-control alert rate | 1.000 | 0.950 | -0.050 | [-0.050, -0.050] |
+| Confidence Brier score | 0.5063 | 0.5263 | +0.0200 | [-0.0024, +0.0425] |
+
+Lower Brier score is better. The skill prompt had lower mean precision, recall, and F1 in all
+five paired seeds. Its clean-control alert rate was also lower. Its Brier score was worse on
+average, but its interval includes zero. The Bonferroni-adjusted intervals for precision,
+recall, F1, and clean-control alert rate also exclude zero. This provides evidence that the
+candidate prompt reduced these measured metrics on this fixed suite and model. It does not
+establish why, and it does not support a broad claim about review skills or production use.
+
+The suite has only five seed pairs, 30 positive cases, and 20 clean controls. A seed bootstrap
+does not measure case-sampling uncertainty. In particular, the clean-control rate difference is
+identical across all five seeds, so its interval has no observed seed variation. The results
+need replication on more independent challenges, models, and real code before making broader
+claims. The paired metrics, bootstrap intervals, run metadata, and predictions are saved in
+[`runs/qwen3.5-4b-skill-paired-comparison-20261222/comparison.json`](runs/qwen3.5-4b-skill-paired-comparison-20261222/comparison.json).
