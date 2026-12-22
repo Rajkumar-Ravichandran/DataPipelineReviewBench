@@ -177,7 +177,9 @@ reviewbench compare-replicates \
 ```
 
 This report pairs equal seeds and resamples those pairs. It reports each seed's metric difference,
-mean differences and percentile intervals for run-to-run variability. It does not resample cases.
+mean differences, percentile intervals for run-to-run variability, and per-case outcome summaries.
+The per-case summaries help locate repeated misses and false alerts. They are diagnostics for this
+fixed suite. They do not resample cases or make case-level statistical claims.
 With fewer than five pairs, it reports the differences but suppresses intervals. It requires five
 pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for case-sampling
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on

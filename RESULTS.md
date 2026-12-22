@@ -340,3 +340,30 @@ identical across all five seeds, so its interval has no observed seed variation.
 need replication on more independent challenges, models, and real code before making broader
 claims. The paired metrics, bootstrap intervals, run metadata, and predictions are saved in
 [`runs/qwen3.5-4b-skill-paired-comparison-20261222/comparison.json`](runs/qwen3.5-4b-skill-paired-comparison-20261222/comparison.json).
+
+### Case-level diagnostic
+
+The paired comparison reports per-case outcomes to show where the aggregate differences came
+from. Across the five paired seeds, the review skill found more gold findings on DPB-005
+(dimension join fanout) and DPB-033 (device-group leakage), and fewer on DPB-027 (overlapping
+label windows) than the baseline. It found fewer gold findings on seven other positive cases.
+The candidate also stopped alerting on negative control DPB-042, while the baseline alerted in
+all five runs. These counts describe only these cases and runs. They are not independent
+statistical tests and do not identify a general prompt failure mechanism.
+
+| Case | Short name | Baseline true positives | Skill true positives |
+| --- | --- | ---: | ---: |
+| DPB-003 | Customer-group split | 5/5 | 3/5 |
+| DPB-005 | Join fanout | 1/5 | 5/5 |
+| DPB-017 | Post-outcome feature leakage | 5/5 | 0/5 |
+| DPB-025 | Feature window includes future labels | 5/5 | 2/5 |
+| DPB-027 | Overlapping temporal label windows | 0/5 | 1/5 |
+| DPB-031 | Target encoding across validation folds | 5/5 | 0/5 |
+| DPB-033 | Device-group split | 0/5 | 5/5 |
+| DPB-041 | Missing source IDs after aggregation | 5/5 | 0/5 |
+| DPB-042 | Clean source-ID aggregation control | 5/5 alerts | 0/5 alerts |
+| DPB-045 | Missing snapshot update IDs | 5/5 | 3/5 |
+| DPB-049 | Unbounded historical status join | 5/5 | 0/5 |
+
+The per-case records are in `comparison.json` under `per_case_diagnostics`. The false-positive
+and false-negative counts in that artifact support a more detailed review of these differences.

@@ -122,6 +122,21 @@ class ReplicateComparisonTests(unittest.TestCase):
         self.assertEqual(first["selection_adjustment"]["status"], "evaluated")
         self.assertEqual(len(first["paired_seed_differences"]["f1"]), 5)
         self.assertIn("confidence_brier_score", first["baseline_mean"])
+        diagnostics = {row["case_id"]: row for row in first["per_case_diagnostics"]}
+        self.assertEqual(
+            diagnostics["positive-2"]["candidate_tp_outcomes"],
+            {"better_seed_count": 3, "equal_seed_count": 2, "worse_seed_count": 0},
+        )
+        self.assertEqual(
+            diagnostics["control-1"]["negative_control_alert_rate"]["candidate"],
+            0.2,
+        )
+        self.assertEqual(
+            diagnostics["control-1"]["negative_control_alert_rate"][
+                "candidate_more_alerts_seed_count"
+            ],
+            1,
+        )
 
     def test_marks_fewer_than_five_replicates_insufficient(self) -> None:
         report = compare_replicates(
