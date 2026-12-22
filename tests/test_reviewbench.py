@@ -114,6 +114,8 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertIn("Context file: cases/context/DPB-052/net_revenue_contract.md", semantic_prompt)
             self.assertIn("positive values", semantic_prompt)
             self.assertIn("semantic_contract_violation", SYSTEM_PROMPT)
+            self.assertIn("in a separate context file", SYSTEM_PROMPT)
+            self.assertIn("Use metric_misuse for a task-level decision objective", SYSTEM_PROMPT)
 
             without_context = next(row for row in cases if row["case_id"] == "DPB-001")
             plain_prompt = format_case_prompt(output, without_context)
