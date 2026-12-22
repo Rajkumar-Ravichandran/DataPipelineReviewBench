@@ -51,3 +51,7 @@
 {"case_id":"DPB-051","findings":[{"defect":"point_in_time_leakage","end_line":9,"start_line":9}],"repair":"answers/repairs/DPB-051.py"}
 {"case_id":"DPB-052","findings":[{"defect":"semantic_contract_violation","start_line":4,"end_line":4}],"repair":"answers/repairs/DPB-052.py"}
 {"case_id":"DPB-053","findings":[],"repair":null}
+{"case_id":"DPB-054","findings":[{"defect":"semantic_contract_violation","start_line":3,"end_line":3}],"repair":"answers/repairs/DPB-054.py"}
+{"case_id":"DPB-055","findings":[],"repair":null}
+{"case_id":"DPB-056","findings":[{"defect":"semantic_contract_violation","start_line":4,"end_line":4}],"repair":"answers/repairs/DPB-056.py"}
+{"case_id":"DPB-057","findings":[],"repair":null}

@@ -51,17 +51,18 @@ dependency-free case format. It does not call Auto Ontology or copy its implemen
 
 This project evaluates Python data-pipeline snippets. A positive case has an executable
 invariant that fails on the defect and passes on a separate repair. The benchmark also has
-clean controls, a blind export, source-span scoring, and deterministic local execution. Five
+clean controls, a blind export, source-span scoring, and deterministic local execution. Nine
 cases now need a separate context file for a table contract, lineage requirement, feature
 availability rule, or metric definition. This is a
 small protocol probe, not evidence of broad repository-level review ability. It does not call a
 model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.6.0 has 32
-positive cases and 21 negative controls. The suite adds a contract-grounded metric calculation
-case and a matching clean control. The cases are small and synthetic. They are a broader protocol suite, not a
-representative benchmark. The project has no independent annotation study. The local Qwen pilot
-in `RESULTS.md` used an earlier suite and does not measure the five context cases.
+This distinction is plausible, but it is not yet proven to be useful. Version 0.7.0 has 34
+positive cases and 23 negative controls. It adds two contract-grounded metric cases and matching
+clean controls for day-30 retention and gross margin. The cases are small and synthetic. They are
+a broader protocol suite, not a representative benchmark. The project has no independent
+annotation study. The local Qwen pilot in `RESULTS.md` used v0.6.0 and does not measure these four
+new context cases.
 
 ## Evidence needed before a benchmark claim
 

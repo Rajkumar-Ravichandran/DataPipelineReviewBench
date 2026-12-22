@@ -1,9 +1,9 @@
 # Local pilot results
 
 These saved model results use earlier benchmark versions. Version 0.5.0 added a point-in-time
-feature case. Version 0.6.0 added a semantic-contract defect and a matching clean control. One
-exploratory local run evaluated the full 0.6.0 suite, including the point-in-time case, as
-described below.
+feature case. Version 0.6.0 added a semantic-contract defect and a matching clean control. Version
+0.7.0 adds day-30 retention and gross-margin contracts with matching clean controls. The
+exploratory runs below cover v0.6.0 and v0.7.0.
 
 ## Version 0.6.0 exploratory local run
 
@@ -24,6 +24,27 @@ been evaluated in an independent test set.
 
 The challenge manifest, system prompt, raw responses, predictions, metrics, and run metadata are
 in [`docs/evaluations/qwen3.5-4b-v0.6.0-seed42-20261222`](docs/evaluations/qwen3.5-4b-v0.6.0-seed42-20261222/).
+
+## Version 0.7.0 exploratory local run
+
+Date: 2026-12-22. One local run used all 57 v0.7.0 cases, `qwen3.5:4b` (digest `7f3251fa6878`),
+Ollama `0.40.25`, temperature 0, and seed 42. It took 259.1 seconds. All requests returned JSON,
+but six findings omitted the required confidence field and did not count as valid findings. No
+hosted model API was used.
+
+| Precision | Recall | F1 | Exact family | Exact span | Clean controls with alerts |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.333 | 0.559 | 0.418 | 0.826 | 0.522 | 23/23 |
+
+The semantic-contract family had three positive cases. The model found two and missed one. It
+also made four false-positive findings in that family. One involved an unrelated lineage case.
+One was a schema-invalid finding on the gross-margin positive. All three clean metric-contract
+controls received at least one alert. The model did not meet the required output schema in six
+cases. This single run does not show reliable performance. The
+suite and prompt both changed from v0.6.0, so the two runs are not a controlled comparison.
+
+The challenge manifest, system prompt, raw responses, predictions, metrics, and run metadata are
+in [`docs/evaluations/qwen3.5-4b-v0.7.0-seed42-20261222`](docs/evaluations/qwen3.5-4b-v0.7.0-seed42-20261222/).
 
 ## Version 0.4.1 review-skill prompt check
 
