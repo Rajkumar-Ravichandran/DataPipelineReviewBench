@@ -29,12 +29,12 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.5.0 scope
+## Version 0.6.0 scope
 
-Version 0.5.0 covers ten defect families across 31 positive cases and 20 clean controls. Three
-cases include a separate context file. They define a valid-time join contract, an aggregate
-lineage requirement, and a feature-availability contract. Finding spans refer to the primary
-source file. Context files do not change span numbering.
+Version 0.6.0 covers eleven defect families across 32 positive cases and 21 clean controls. Five
+cases include a separate context file. They define valid-time join, aggregate lineage, feature
+availability, and metric semantics requirements. Finding spans refer to the primary source file.
+Context files do not change span numbering.
 
 | Defect | Required evidence |
 | --- | --- |
@@ -46,13 +46,18 @@ source file. Context files do not change span numbering.
 | Join fanout | A many-to-many join changes the unit-of-analysis count |
 | Label leakage | A non-target proxy or post-outcome field reveals the label |
 | Metric misuse | A metric or aggregation hides class imbalance or duplicates |
+| Semantic contract violation | A calculation contradicts an explicit business metric definition |
 | Evaluation contamination | The test set is used for tuning or model selection |
 | Lineage loss | A required result loses the source-record IDs needed for audit drill-down |
 
+`metric_misuse` concerns whether a metric serves the decision objective. `semantic_contract_violation`
+concerns whether the code follows an explicit business definition, such as a metric formula in a
+context file.
+
 Cases use synthetic in-memory data. Each case gives a review task, expected finding, and
-corrected behavior. Most cases use one Python source file. The three context cases test whether a
-reviewer uses an additional contract file for a join, lineage requirement, or point-in-time
-feature rule. The project does not claim language-independent coverage or broad repository-level
+corrected behavior. Most cases use one Python source file. Context cases test whether a reviewer
+uses an additional contract file for a join, lineage requirement, point-in-time feature rule, or
+metric definition. The project does not claim language-independent coverage or broad repository-level
 review quality.
 
 ## Evaluation design
@@ -189,8 +194,8 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.5.0 has 31 positive cases and 20 negative controls. Three positive cases require
-context from a separate contract file. Every positive case has a
+Version 0.6.0 has 32 positive cases and 21 negative controls. Five cases require context from a
+separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
 not a representative sample of production defects. The historical local Qwen results in

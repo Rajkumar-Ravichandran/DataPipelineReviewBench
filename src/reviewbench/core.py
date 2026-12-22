@@ -22,6 +22,7 @@ DEFECTS = {
     "metric_misuse",
     "evaluation_contamination",
     "lineage_loss",
+    "semantic_contract_violation",
 }
 REQUIRED_FINDING_FIELDS = {"case_id", "defect", "start_line", "end_line", "summary", "confidence"}
 
