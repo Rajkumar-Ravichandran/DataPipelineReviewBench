@@ -10,6 +10,7 @@ from pathlib import Path
 from reviewbench.comparison import compare_run_metrics
 from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
 from reviewbench.local_model import run_local_model
+from reviewbench.replicate_comparison import compare_replicates
 from reviewbench.repeatability import analyze_repeatability
 
 
@@ -43,6 +44,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     compare.add_argument("--seed", type=int, default=42)
     compare.add_argument("--out", type=Path, help="optional JSON output path")
+    replicate_compare = commands.add_parser(
+        "compare-replicates",
+        help="compare prompt variants across paired local-model seeds",
+    )
+    replicate_compare.add_argument(
+        "--baseline", type=Path, action="append", required=True,
+        help="baseline run directory; repeat once per seed",
+    )
+    replicate_compare.add_argument(
+        "--candidate", type=Path, action="append", required=True,
+        help="candidate run directory; repeat once per matching seed",
+    )
+    replicate_compare.add_argument("--bootstrap", type=int, default=10_000)
+    replicate_compare.add_argument("--seed", type=int, default=42)
+    replicate_compare.add_argument("--out", type=Path, help="optional JSON output path")
     local_run = commands.add_parser("run-local", help="run and score a challenge with local Ollama")
     local_run.add_argument("--challenge", type=Path, required=True)
     local_run.add_argument("--model", required=True)
@@ -76,20 +92,31 @@ def main(argv: list[str] | None = None) -> int:
             result = compare_run_metrics(
                 args.baseline, args.candidate, draws=args.bootstrap, seed=args.seed
             )
+        elif args.command == "compare-replicates":
+            result = compare_replicates(
+                args.baseline, args.candidate, draws=args.bootstrap, seed=args.seed
+            )
         else:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        if getattr(args, "out", None) and args.command in {"score", "compare-runs", "analyze-repeatability"}:
-            if args.command in {"compare-runs", "analyze-repeatability"}:
-                input_paths = (
-                    (args.baseline, args.candidate)
-                    if args.command == "compare-runs"
-                    else tuple(
+        if getattr(args, "out", None) and args.command in {
+            "score", "compare-runs", "compare-replicates", "analyze-repeatability"
+        }:
+            if args.command in {"compare-runs", "compare-replicates", "analyze-repeatability"}:
+                if args.command == "compare-runs":
+                    input_paths = (args.baseline, args.candidate)
+                elif args.command == "compare-replicates":
+                    input_paths = tuple(
+                        file
+                        for path in args.baseline + args.candidate
+                        for file in (path / "run.json", path / "metrics.json")
+                    )
+                else:
+                    input_paths = tuple(
                         file
                         for path in args.run_dirs
                         for file in (path / "run.json", path / "metrics.json")
                     )
-                )
                 for input_path in input_paths:
                     try:
                         matches_input = args.out.samefile(input_path)
@@ -99,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
                         operation = (
                             "comparison"
                             if args.command == "compare-runs"
+                            else "replicate comparison"
+                            if args.command == "compare-replicates"
                             else "repeatability analysis"
                         )
                         raise ReviewBenchError(

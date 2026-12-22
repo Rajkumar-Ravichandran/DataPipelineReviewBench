@@ -161,6 +161,28 @@ These are descriptive results for the supplied seeds. They are not confidence in
 not remove shared benchmark or model bias. Each run records its temperature and seed in
 `run.json` so the run design remains reviewable.
 
+To compare a baseline prompt and a candidate prompt over the same generation seeds, save two or
+more runs per prompt with the same challenge, model, answer key and decoding settings. Pass each
+run directory once under its prompt name:
+
+```sh
+reviewbench compare-replicates \
+  --baseline ./runs/base-41 --baseline ./runs/base-42 \
+  --baseline ./runs/base-43 --baseline ./runs/base-44 \
+  --baseline ./runs/base-45 \
+  --candidate ./runs/skill-41 --candidate ./runs/skill-42 \
+  --candidate ./runs/skill-43 --candidate ./runs/skill-44 \
+  --candidate ./runs/skill-45 \
+  --bootstrap 10000 --seed 19 --out ./artifacts/prompt-comparison.json
+```
+
+This report pairs equal seeds and resamples those pairs. It reports each seed's metric difference,
+mean differences and percentile intervals for run-to-run variability. It does not resample cases.
+With fewer than five pairs, it reports the differences but suppresses intervals. It requires five
+pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for case-sampling
+sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
+production repositories. More seed pairs give more information.
+
 Version 0.4.1 has 30 positive cases and 20 negative controls. Two positive cases require
 context from a separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
