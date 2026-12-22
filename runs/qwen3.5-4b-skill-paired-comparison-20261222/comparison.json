@@ -227,6 +227,1298 @@
       "seed": 46
     }
   ],
+  "per_case_diagnostics": [
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-001",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-002",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.4,
+        "false_positives": 0.4,
+        "true_positives": 0.6
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.4,
+        "false_positives": 0.4,
+        "true_positives": -0.4
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 3,
+        "worse_seed_count": 2
+      },
+      "case_id": "DPB-003",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-004",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.8,
+        "false_positives": 0.8,
+        "true_positives": 0.2
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": -0.8,
+        "false_positives": -0.8,
+        "true_positives": 0.8
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 4,
+        "equal_seed_count": 1,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-005",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-006",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-007",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-008",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-009",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-010",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-011",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-012",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-013",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-014",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-015",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-016",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": -1.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 0,
+        "worse_seed_count": 5
+      },
+      "case_id": "DPB-017",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-018",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-019",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-020",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-021",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-022",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-023",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-024",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.6,
+        "false_positives": 0.6,
+        "true_positives": 0.4
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.6,
+        "false_positives": 0.6,
+        "true_positives": -0.6
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 2,
+        "worse_seed_count": 3
+      },
+      "case_id": "DPB-025",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-026",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.8,
+        "false_positives": 0.0,
+        "true_positives": 0.2
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": -0.2,
+        "false_positives": -1.0,
+        "true_positives": 0.2
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 1,
+        "equal_seed_count": 4,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-027",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-028",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-029",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-030",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": -1.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 0,
+        "worse_seed_count": 5
+      },
+      "case_id": "DPB-031",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-032",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": -1.0,
+        "false_positives": -1.0,
+        "true_positives": 1.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 5,
+        "equal_seed_count": 0,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-033",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-034",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-035",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-036",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-037",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-038",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-039",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-040",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": -1.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 0,
+        "worse_seed_count": 5
+      },
+      "case_id": "DPB-041",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": -1.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-042",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 0.0,
+        "candidate_equal_alerts_seed_count": 0,
+        "candidate_fewer_alerts_seed_count": 5,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-043",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-044",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.4,
+        "false_positives": 0.4,
+        "true_positives": 0.6
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.4,
+        "false_positives": 0.4,
+        "true_positives": -0.4
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 3,
+        "worse_seed_count": 2
+      },
+      "case_id": "DPB-045",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-046",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-047",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "case_id": "DPB-048",
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "negative_control_alert_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0,
+        "candidate_equal_alerts_seed_count": 5,
+        "candidate_fewer_alerts_seed_count": 0,
+        "candidate_more_alerts_seed_count": 0
+      }
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": 0.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 1.0,
+        "false_positives": 1.0,
+        "true_positives": -1.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 0,
+        "worse_seed_count": 5
+      },
+      "case_id": "DPB-049",
+      "gold_findings": 1,
+      "kind": "positive"
+    },
+    {
+      "baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 1.0
+      },
+      "candidate_minus_baseline_mean": {
+        "false_negatives": 0.0,
+        "false_positives": 0.0,
+        "true_positives": 0.0
+      },
+      "candidate_tp_outcomes": {
+        "better_seed_count": 0,
+        "equal_seed_count": 5,
+        "worse_seed_count": 0
+      },
+      "case_id": "DPB-050",
+      "gold_findings": 1,
+      "kind": "positive"
+    }
+  ],
   "replicate_count": 5,
   "schema_version": 1,
   "seed": 42,

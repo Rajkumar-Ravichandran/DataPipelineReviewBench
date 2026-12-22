@@ -126,6 +126,84 @@ def _load_runs(directories: list[str | Path], label: str) -> list[dict[str, Any]
     return sorted(runs, key=lambda run: run["seed"])
 
 
+def _case_diagnostics(
+    baseline: list[dict[str, Any]], candidate: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Summarize paired outcomes for each fixed case without case-level inference."""
+    diagnostics = []
+    case_ids = sorted(baseline[0]["cases"])
+    for case_id in case_ids:
+        base_rows = [run["cases"][case_id] for run in baseline]
+        candidate_rows = [run["cases"][case_id] for run in candidate]
+        kind = base_rows[0]["kind"]
+        base_tp = [row["true_positives"] for row in base_rows]
+        candidate_tp = [row["true_positives"] for row in candidate_rows]
+        base_fp = [row["false_positives"] for row in base_rows]
+        candidate_fp = [row["false_positives"] for row in candidate_rows]
+        base_fn = [row["false_negatives"] for row in base_rows]
+        candidate_fn = [row["false_negatives"] for row in candidate_rows]
+        paired = list(zip(base_rows, candidate_rows, strict=True))
+        entry: dict[str, Any] = {
+            "case_id": case_id,
+            "kind": kind,
+            "gold_findings": base_rows[0]["gold_findings"],
+            "baseline_mean": {
+                "true_positives": round(sum(base_tp) / len(base_tp), 6),
+                "false_positives": round(sum(base_fp) / len(base_fp), 6),
+                "false_negatives": round(sum(base_fn) / len(base_fn), 6),
+            },
+            "candidate_mean": {
+                "true_positives": round(sum(candidate_tp) / len(candidate_tp), 6),
+                "false_positives": round(sum(candidate_fp) / len(candidate_fp), 6),
+                "false_negatives": round(sum(candidate_fn) / len(candidate_fn), 6),
+            },
+            "candidate_minus_baseline_mean": {
+                "true_positives": round(
+                    (sum(candidate_tp) - sum(base_tp)) / len(base_tp), 6
+                ),
+                "false_positives": round(
+                    (sum(candidate_fp) - sum(base_fp)) / len(base_fp), 6
+                ),
+                "false_negatives": round(
+                    (sum(candidate_fn) - sum(base_fn)) / len(base_fn), 6
+                ),
+            },
+        }
+        if kind == "positive":
+            entry["candidate_tp_outcomes"] = {
+                "better_seed_count": sum(
+                    cand["true_positives"] > base["true_positives"] for base, cand in paired
+                ),
+                "equal_seed_count": sum(
+                    cand["true_positives"] == base["true_positives"] for base, cand in paired
+                ),
+                "worse_seed_count": sum(
+                    cand["true_positives"] < base["true_positives"] for base, cand in paired
+                ),
+            }
+        else:
+            base_alerts = [row["predicted_findings"] > 0 for row in base_rows]
+            candidate_alerts = [row["predicted_findings"] > 0 for row in candidate_rows]
+            entry["negative_control_alert_rate"] = {
+                "baseline": round(sum(base_alerts) / len(base_alerts), 6),
+                "candidate": round(sum(candidate_alerts) / len(candidate_alerts), 6),
+                "candidate_fewer_alerts_seed_count": sum(
+                    base and not cand
+                    for base, cand in zip(base_alerts, candidate_alerts, strict=True)
+                ),
+                "candidate_equal_alerts_seed_count": sum(
+                    base == cand
+                    for base, cand in zip(base_alerts, candidate_alerts, strict=True)
+                ),
+                "candidate_more_alerts_seed_count": sum(
+                    not base and cand
+                    for base, cand in zip(base_alerts, candidate_alerts, strict=True)
+                ),
+            }
+        diagnostics.append(entry)
+    return diagnostics
+
+
 def compare_replicates(
     baseline_dirs: list[str | Path],
     candidate_dirs: list[str | Path],
@@ -328,6 +406,7 @@ def compare_replicates(
             metric: [round(value, 6) for value in values]
             for metric, values in seed_differences.items()
         },
+        "per_case_diagnostics": _case_diagnostics(baseline, candidate),
         "interval_status": "evaluated" if len(baseline) >= 5 else "insufficient_replicates",
         "paired_seed_bootstrap_95_percent_interval": intervals,
         "selection_adjustment": adjusted,
