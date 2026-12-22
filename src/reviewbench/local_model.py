@@ -41,9 +41,10 @@ Choose the most specific defect ID from these definitions:
 - preprocessing_leakage: a learned transform is fitted using held-out data.
 - join_fanout: a join duplicates rows and changes the stated unit of analysis.
 - label_leakage: a non-target feature indirectly encodes the outcome or is created after it.
-- metric_misuse: the reported metric does not measure the stated decision objective.
+- metric_misuse: the reported metric does not measure the stated decision objective, such as recall when missed positives are costly.
 - evaluation_contamination: test outcomes affect threshold selection, tuning, or model choice.
 - lineage_loss: a requested result cannot be traced to its contributing source records after a transformation.
+- semantic_contract_violation: a calculation contradicts an explicit business metric definition in its context. Use this when the context gives the required formula or meaning.
 Do not report a suspected defect when the code does not support it.
 """
 

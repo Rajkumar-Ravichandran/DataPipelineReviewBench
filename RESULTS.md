@@ -1,7 +1,8 @@
 # Local pilot results
 
-These saved model results use earlier benchmark versions. Version 0.5.0 adds one point-in-time
-feature case. No model has been evaluated on that case yet.
+These saved model results use earlier benchmark versions. Version 0.5.0 added a point-in-time
+feature case. Version 0.6.0 adds a semantic-contract defect and a matching clean control. No model
+has been evaluated on either addition.
 
 ## Version 0.4.1 review-skill prompt check
 

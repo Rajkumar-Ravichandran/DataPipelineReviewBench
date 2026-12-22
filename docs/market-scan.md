@@ -9,9 +9,10 @@ design. Star counts change. They are not evidence of product quality.
 | --- | --- | --- |
 | [Agentic Awesome Skills](https://github.com/sickn33/agentic-awesome-skills) | A cross-agent catalog with 3,899+ skills, local discovery, agent selection, stack validation, and plan preview | Catalog size and structural validity do not show task benefit. Compare a skill-assisted prompt with its baseline across paired seeds and report limits. The catalog also includes third-party skills with separate terms. |
 | [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) | Static skill checks, harness compatibility, security checks, and live agent evaluation | Keep skill-file quality separate from measured task lift. ReviewBench scores saved task outcomes and does not claim general skill safety or harness compatibility. |
+| [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) | Drafts and serves a semantic layer from data schemas and metadata, with reviewed business terms and metric definitions | Review code against an explicit metric contract. Keep the case executable and require a separate clean control so the scorer tests both contract use and false alarms. |
 | [Alibaba Open Code Review](https://github.com/alibaba/open-code-review) | Hybrid deterministic and agent review, with line-level findings and multi-language rules | Do not build another general code-review agent. Measure a narrow failure domain. |
 | [Cloudflare Security Audit Skill](https://github.com/cloudflare/security-audit-skill) | Multi-phase security audit with independently checked findings | Reproduction and independent checks matter more than a long list of model-written comments. |
-| [LLM-SRE-Bench](https://github.com/PhyByte/LLM-SRE-Bench) | Includes 52 seeded code-review cases in each of four languages | A ten-case, one-language project cannot claim broad code-review coverage. |
+| [LLM-SRE-Bench](https://github.com/PhyByte/LLM-SRE-Bench) | Includes 52 seeded code-review cases in each of four languages | ReviewBench remains a smaller, single-language benchmark for executable data-pipeline defects. It does not claim broad code-review coverage. |
 | [AACR-Bench](https://github.com/alibaba/aacr-bench) | Expert-reviewed repository-level review data across ten languages | Repository context and reviewed labels are an established direction. |
 | [leakage-detection-bench](https://github.com/initiative1972/leakage-detection-bench) | Thirty-six ML task specifications with leakage detection, type, and localization scoring | Leakage reasoning is already covered at the task-specification level. A code benchmark must use executable pipeline behavior to add value. |
 | [Context Mode](https://github.com/mksglu/context-mode) | Local tool-output reduction with a [66-scenario benchmark](https://github.com/mksglu/context-mode/blob/main/bench/README.md) and repeated-run summaries | Measure answer and evidence quality with context savings. Do not use byte reduction alone as a quality score. |
@@ -41,26 +42,31 @@ the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-s
 stars for SkillEvaluator on this check. The count is a moving visibility signal, not evidence of
 evaluation quality.
 
+On 2026-12-22, GitHub's API returned 20,799 stars for [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology),
+and its repository metadata showed a push on the same date. Its published design grounds business
+terms and measures in source data. This benchmark adapts the useful review question to a
+dependency-free case format. It does not call Auto Ontology or copy its implementation.
+
 ## Current distinction
 
 This project evaluates Python data-pipeline snippets. A positive case has an executable
 invariant that fails on the defect and passes on a separate repair. The benchmark also has
-clean controls, a blind export, source-span scoring, and deterministic local execution. Three
-cases now need a separate context file for a table contract, lineage requirement, or feature
-availability rule. This is a
+clean controls, a blind export, source-span scoring, and deterministic local execution. Five
+cases now need a separate context file for a table contract, lineage requirement, feature
+availability rule, or metric definition. This is a
 small protocol probe, not evidence of broad repository-level review ability. It does not call a
 model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.5.0 has 31
-positive cases and 20 negative controls. The new point-in-time case adds one defect family to the
-context-based tests. The cases are small and synthetic. They are a broader protocol suite, not a
+This distinction is plausible, but it is not yet proven to be useful. Version 0.6.0 has 32
+positive cases and 21 negative controls. The suite adds a contract-grounded metric calculation
+case and a matching clean control. The cases are small and synthetic. They are a broader protocol suite, not a
 representative benchmark. The project has no independent annotation study. The local Qwen pilot
-in `RESULTS.md` used an earlier suite and does not measure the three context cases.
+in `RESULTS.md` used an earlier suite and does not measure the five context cases.
 
 ## Evidence needed before a benchmark claim
 
-1. Expand multi-file cases across more defect families and add an independent review of the
-   context, gold spans, invariants, and repairs. The new case does not satisfy this review gate.
+1. Add an independent review of the context, gold spans, invariants, and repairs. The new cases do
+   not satisfy this review gate.
 2. Have another reviewer check labels and repairs. Resolve disagreements before scoring.
 3. Add simple deterministic baselines and adversarial output tests. Report each failure mode.
 4. Run several models on an expanded blind export, record model/runtime details, and publish
