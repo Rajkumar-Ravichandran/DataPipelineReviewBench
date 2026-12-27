@@ -6,6 +6,8 @@ The benchmark measures whether a reviewer finds concrete defects such as target 
 invalid temporal splits, join fanout, and preprocessing leakage. Every case has a small,
 synthetic fixture, an executable invariant, a known finding, and a corrected version. The
 benchmark records detection, localization, false positives, and regression-test outcomes.
+Its case-level span recall counts any overlapping report. A separate family-correct recall counts
+only positive cases with an overlapping finding that also has the correct defect label.
 
 It does not need a model API, external service, or GitHub Actions. It evaluates saved review
 results. A passing benchmark run does not certify a production system or prove that a reviewer
@@ -86,8 +88,8 @@ repository-level review quality.
 - Score finding type and evidence span separately. A correct defect with poor localization
   must not receive full credit.
 - Report precision, recall, F1, false positives per negative-control case, and localization
-  accuracy. The score report also breaks precision, recall, F1, and error counts down by defect
-  family and lifecycle stage.
+  accuracy. The score report separates positive-case span recall from family-correct detection,
+  and breaks core metrics down by defect family and lifecycle stage.
 - Score confidence on valid emitted findings with Brier score, fixed-width calibration error,
   and a tied-score-safe risk-coverage curve. These measures describe confidence in reported
   findings only; recall measures defects that the reviewer did not report.

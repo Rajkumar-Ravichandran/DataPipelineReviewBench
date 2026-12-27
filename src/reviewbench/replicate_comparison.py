@@ -30,6 +30,8 @@ _METRICS = (
     "precision",
     "recall",
     "f1",
+    "positive_case_span_recall",
+    "positive_case_correct_family_recall",
     "negative_control_alert_rate",
     "confidence_brier_score",
 )

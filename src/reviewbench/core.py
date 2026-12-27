@@ -586,6 +586,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     positives = [row for row in per_case if row["kind"] == "positive"]
     controls = [row for row in per_case if row["kind"] == "negative_control"]
     positive_detected = sum(row["source_span_hits"] > 0 for row in positives)
+    positive_detected_by_family = sum(row["true_positives"] > 0 for row in positives)
     controls_alerted = sum(row["predicted_findings"] > 0 for row in controls)
     def summarize_group(group_rows: list[dict[str, Any]]) -> dict[str, Any]:
         group_tp = sum(row["true_positives"] for row in group_rows)
@@ -610,6 +611,10 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             ),
             "positive_case_span_recall": (
                 sum(row["source_span_hits"] > 0 for row in group_positives) / len(group_positives)
+                if group_positives else None
+            ),
+            "positive_case_correct_family_recall": (
+                sum(row["true_positives"] > 0 for row in group_positives) / len(group_positives)
                 if group_positives else None
             ),
             "negative_control_alert_rate": (
@@ -672,6 +677,10 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "positive_cases_detected_by_overlapping_span": positive_detected,
         "positive_case_count": len(positives),
         "positive_case_span_recall": positive_detected / len(positives) if positives else None,
+        "positive_cases_detected_by_correct_family": positive_detected_by_family,
+        "positive_case_correct_family_recall": (
+            positive_detected_by_family / len(positives) if positives else None
+        ),
         "negative_controls_alerted": controls_alerted,
         "negative_control_count": len(controls),
         "negative_control_alert_rate": controls_alerted / len(controls) if controls else None,

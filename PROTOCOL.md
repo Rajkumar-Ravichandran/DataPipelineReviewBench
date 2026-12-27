@@ -59,9 +59,12 @@ findings first. It then pairs remaining findings whose spans overlap but whose d
 is wrong. A wrong-family pair counts as one false positive and one false negative. Report
 finding precision, recall, and F1; false positives per negative-control case; exact defect
 family accuracy among span-aligned pairs; and exact-span localization among span-aligned
-pairs. Also report positive-case span recall and the share of negative controls that receive at
-least one finding. This separates defect detection from defect classification. Invalid
-findings count as false positives. An empty prediction is valid and earns no false positive.
+pairs. Report positive-case span recall when any emitted span overlaps a gold span, even if the
+defect family is wrong. Report positive-case correct-family recall when at least one overlapping
+finding has the correct defect family. Also report the share of negative controls that receive at
+least one finding. These case-level measures separate finding coverage from correct classification.
+Finding precision, recall, and F1 remain item-level measures. Invalid findings count as false
+positives. An empty prediction is valid and earns no false positive.
 
 The score report also includes precision, recall, F1, true positives, false positives, false
 negatives, gold support, and prediction count for each defect family. An invalid finding with a

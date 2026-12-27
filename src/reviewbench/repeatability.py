@@ -132,6 +132,33 @@ def analyze_repeatability(run_dirs: list[str | Path]) -> dict[str, Any]:
             "run_values": [round(value, 6) for value in values],
         }
 
+    span_detection_values = []
+    family_detection_values = []
+    for directory, _, metrics in runs:
+        positive_rows = [row for row in metrics["per_case"] if row["kind"] == "positive"]
+        span_detection_values.append(
+            sum(row["source_span_hits"] > 0 for row in positive_rows) / len(positive_rows)
+        )
+        family_detection_values.append(
+            sum(row["true_positives"] > 0 for row in positive_rows) / len(positive_rows)
+        )
+    metric_summary["positive_case_span_recall"] = {
+        "mean": round(statistics.mean(span_detection_values), 6),
+        "sample_sd": round(statistics.stdev(span_detection_values), 6),
+        "minimum": round(min(span_detection_values), 6),
+        "maximum": round(max(span_detection_values), 6),
+        "range": round(max(span_detection_values) - min(span_detection_values), 6),
+        "run_values": [round(value, 6) for value in span_detection_values],
+    }
+    metric_summary["positive_case_correct_family_recall"] = {
+        "mean": round(statistics.mean(family_detection_values), 6),
+        "sample_sd": round(statistics.stdev(family_detection_values), 6),
+        "minimum": round(min(family_detection_values), 6),
+        "maximum": round(max(family_detection_values), 6),
+        "range": round(max(family_detection_values) - min(family_detection_values), 6),
+        "run_values": [round(value, 6) for value in family_detection_values],
+    }
+
     per_case = reference_metrics["per_case"]
     case_summaries = []
     for reference_case in per_case:
@@ -145,8 +172,10 @@ def analyze_repeatability(run_dirs: list[str | Path]) -> dict[str, Any]:
             detected_rate = sum(
                 row.get("source_span_hits", 0) > 0 for row in records
             ) / len(records)
+            family_detected_rate = sum(row["true_positives"] > 0 for row in records) / len(records)
         else:
             detected_rate = None
+            family_detected_rate = None
         finding_counts = [
             {
                 "seed": run["seed"],
@@ -164,6 +193,9 @@ def analyze_repeatability(run_dirs: list[str | Path]) -> dict[str, Any]:
             "alert_rate": round(alert_rate, 6),
             "positive_detection_rate": (
                 round(detected_rate, 6) if detected_rate is not None else None
+            ),
+            "positive_family_detection_rate": (
+                round(family_detected_rate, 6) if family_detected_rate is not None else None
             ),
             "finding_counts_by_seed": finding_counts,
         })
@@ -219,6 +251,11 @@ def _validate_cases(
                 raise ReviewBenchError(f"inconsistent predicted finding counts: {path}")
             if row["gold_findings"] != row["true_positives"] + row["false_negatives"]:
                 raise ReviewBenchError(f"inconsistent gold finding counts: {path}")
+            if (
+                row["source_span_hits"] > row["predicted_findings"]
+                or row["source_span_hits"] > row["gold_findings"]
+            ):
+                raise ReviewBenchError(f"invalid per_case source_span_hits: {path}")
         return result
     left = index(reference_cases, reference_path)
     right = index(candidate_cases, candidate_path)
