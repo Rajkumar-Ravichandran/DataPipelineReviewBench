@@ -54,14 +54,15 @@ class ReviewBenchTests(unittest.TestCase):
         stage_counts = {}
         for case in cases:
             stage = case["lifecycle_stage"]
-            stage_counts[stage] = stage_counts.get(stage, 0) + 1
+            counts = stage_counts.setdefault(stage, {"positive": 0, "negative_control": 0})
+            counts[case["kind"]] += 1
         self.assertEqual(stage_counts, {
-            "business_metrics": 10,
-            "data_pipeline": 11,
-            "feature_engineering": 9,
-            "lineage_governance": 7,
-            "model_evaluation": 8,
-            "model_training": 21,
+            "business_metrics": {"positive": 5, "negative_control": 5},
+            "data_pipeline": {"positive": 6, "negative_control": 5},
+            "feature_engineering": {"positive": 6, "negative_control": 3},
+            "lineage_governance": {"positive": 4, "negative_control": 3},
+            "model_evaluation": {"positive": 5, "negative_control": 3},
+            "model_training": {"positive": 12, "negative_control": 9},
         })
         result = verify_cases(ROOT)
         self.assertEqual(result["positive_cases"], 38)
@@ -255,6 +256,14 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["context_case_count"], 13)
             self.assertEqual(
                 sum(row["case_count"] for row in score["by_lifecycle_stage"].values()), 66
+            )
+            self.assertEqual(
+                sum(row["positive_case_count"] for row in score["by_lifecycle_stage"].values()),
+                38,
+            )
+            self.assertEqual(
+                sum(row["negative_control_count"] for row in score["by_lifecycle_stage"].values()),
+                28,
             )
             for count_name in ("true_positives", "false_positives", "false_negatives"):
                 self.assertEqual(

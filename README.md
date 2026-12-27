@@ -40,14 +40,14 @@ span numbering.
 Each case also has one lifecycle stage. The score report uses these stages to show where a review
 agent performs well or poorly. The labels describe only this synthetic suite.
 
-| Lifecycle stage | Cases | Example risks |
-| --- | ---: | --- |
-| `data_pipeline` | 11 | Join fanout, grain changes, and valid-time joins |
-| `feature_engineering` | 9 | Target and point-in-time leakage |
-| `model_training` | 21 | Group or temporal splits and preprocessing leakage |
-| `model_evaluation` | 8 | Test-set reuse and metric misuse |
-| `lineage_governance` | 7 | Missing source IDs and audit lineage |
-| `business_metrics` | 10 | Revenue, retention, and margin contract violations |
+| Lifecycle stage | Positive cases | Clean controls | Total | Example risks |
+| --- | ---: | ---: | ---: | --- |
+| `data_pipeline` | 6 | 5 | 11 | Join fanout, grain changes, and valid-time joins |
+| `feature_engineering` | 6 | 3 | 9 | Target and point-in-time leakage |
+| `model_training` | 12 | 9 | 21 | Group or temporal splits and preprocessing leakage |
+| `model_evaluation` | 5 | 3 | 8 | Test-set reuse and metric misuse |
+| `lineage_governance` | 4 | 3 | 7 | Missing source IDs and audit lineage |
+| `business_metrics` | 5 | 5 | 10 | Revenue, retention, and margin contract violations |
 
 This release has no model-serving or live-monitoring cases. Stage scores do not show broad MLOps
 coverage.
