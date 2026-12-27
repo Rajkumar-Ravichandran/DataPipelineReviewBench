@@ -168,6 +168,111 @@ class OpenCodeReviewTests(unittest.TestCase):
             )
             self.assertEqual(score["recall"], 0.0)
 
+    def test_preserves_reported_token_and_elapsed_metrics(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(
+                temporary,
+                {
+                    "status": "success",
+                    "summary": {
+                        "files_reviewed": 57,
+                        "comments": 2,
+                        "total_tokens": 12500,
+                        "input_tokens": 10000,
+                        "output_tokens": 2500,
+                        "cache_read_tokens": 4000,
+                        "cache_write_tokens": 500,
+                        "elapsed": "1m12s",
+                    },
+                    "comments": [
+                        {
+                            "path": "README.md",
+                            "content": "out of scope marker",
+                            "start_line": 1,
+                            "end_line": 1,
+                        }
+                    ],
+                },
+            )
+
+            score = score_open_code_review(
+                challenge,
+                result_path,
+                ROOT / "answers" / "gold.jsonl",
+            )
+
+            run = score["review_run"]
+            self.assertEqual(run["reported_summary_comment_count"], 2)
+            self.assertEqual(run["reported_comment_count"], 1)
+            self.assertEqual(
+                run["reported_resource_usage"],
+                {
+                    "total_tokens": 12500,
+                    "input_tokens": 10000,
+                    "output_tokens": 2500,
+                    "cache_read_tokens": 4000,
+                    "cache_write_tokens": 500,
+                    "elapsed": "1m12s",
+                },
+            )
+            self.assertEqual(score["true_positives"], 0)
+
+    def test_missing_resource_metrics_remain_unknown(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(
+                temporary,
+                {"status": "success", "comments": [], "summary": {}},
+            )
+
+            score = score_open_code_review(
+                challenge,
+                result_path,
+                ROOT / "answers" / "gold.jsonl",
+            )
+
+            self.assertEqual(
+                score["review_run"]["reported_resource_usage"],
+                {
+                    "total_tokens": None,
+                    "input_tokens": None,
+                    "output_tokens": None,
+                    "cache_read_tokens": None,
+                    "cache_write_tokens": None,
+                    "elapsed": None,
+                },
+            )
+
+    def test_rejects_invalid_resource_metrics(self):
+        for field, value, message in (
+            ("total_tokens", -1, "summary.total_tokens"),
+            ("input_tokens", 1.5, "summary.input_tokens"),
+            ("output_tokens", True, "summary.output_tokens"),
+            ("elapsed", " ", "summary.elapsed"),
+            ("elapsed", 72, "summary.elapsed"),
+        ):
+            with (
+                self.subTest(field=field, value=value),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
+                challenge, _cases = self._challenge(temporary)
+                result_path = self._write_result(
+                    temporary,
+                    {
+                        "status": "success",
+                        "comments": [],
+                        "summary": {field: value},
+                    },
+                )
+
+                with self.assertRaisesRegex(ReviewBenchError, message):
+                    score_open_code_review(
+                        challenge,
+                        result_path,
+                        ROOT / "answers" / "gold.jsonl",
+                    )
+
     def test_empty_results_preserve_skipped_vs_completed_status(self):
         with tempfile.TemporaryDirectory() as temporary:
             challenge, _cases = self._challenge(temporary)
@@ -221,6 +326,14 @@ class OpenCodeReviewTests(unittest.TestCase):
             source_case = cases["DPB-001"]
             result_path = self._write_result(temporary, {
                 "status": "complete",
+                "summary": {
+                    "files_reviewed": 1,
+                    "comments": 1,
+                    "total_tokens": 42,
+                    "input_tokens": 30,
+                    "output_tokens": 12,
+                    "elapsed": "2s",
+                },
                 "comments": [{
                     "path": source_case["source"],
                     "start_line": 5,
@@ -244,7 +357,11 @@ class OpenCodeReviewTests(unittest.TestCase):
             rendered = output_path.read_text(encoding="utf-8")
             self.assertNotIn("private-cli-marker", rendered)
             self.assertNotIn("private-cli-thinking-marker", rendered)
-            self.assertEqual(json.loads(rendered)["review_run"]["reported_comment_count"], 1)
+            parsed = json.loads(rendered)
+            self.assertEqual(parsed["review_run"]["reported_comment_count"], 1)
+            self.assertEqual(
+                parsed["review_run"]["reported_resource_usage"]["total_tokens"], 42
+            )
 
             original_challenge = (challenge / "cases.jsonl").read_bytes()
             stderr = io.StringIO()
