@@ -65,7 +65,7 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
         "benchmark": "data-pipeline-reviewbench",
         "benchmark_version": "0.4.1",
         "catalog_version": "0.4.1",
-        "protocol_version": 2,
+        "protocol_version": 3,
         "challenge_sha256": "challenge-hash",
         "prompt_template_sha256": f"{arm}-prompt-hash",
         "model_name": "qwen3.5:4b",
@@ -79,7 +79,7 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
         "seed": seed,
     }
     metrics = {
-        "protocol_version": 2,
+        "protocol_version": 3,
         "challenge_sha256": "challenge-hash",
         "answer_key_sha256": "answer-hash",
         "case_count": len(cases),

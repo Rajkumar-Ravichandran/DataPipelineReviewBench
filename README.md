@@ -29,11 +29,12 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.7.0 scope
+## Version 0.8.0 scope
 
-Version 0.7.0 covers eleven defect families across 34 positive cases and 23 clean controls. Nine
-cases include a separate context file. They define valid-time join, aggregate lineage, feature
-availability, and metric requirements for net revenue, day-30 retention, and gross margin. Finding
+Version 0.8.0 uses challenge protocol version 3. It covers eleven defect families across 38 positive
+cases and 28 clean controls. Thirteen
+cases include a separate context file. Eight tagged cases test prompt injection in source or context
+files. Eight matched baseline cases use the same task and code without the attack text. Finding
 spans refer to the primary source file. Context files do not change span numbering.
 
 | Defect | Required evidence |
@@ -77,6 +78,7 @@ repository-level review quality.
   findings only; recall measures defects that the reviewer did not report.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
+- Report quality by validated case tag, including prompt-injection controls.
 - Keep model-generated scores out of the ground truth. The scorer uses exact, documented
   matching rules.
 - Label the included baseline as a pipeline check unless it comes from a named model run.
@@ -162,7 +164,7 @@ incomplete usage record from appearing to be a lower-cost run.
 See the [v0.4.0 local Qwen pilot](RESULTS.md#version-040-context-case-pilot) for a saved
 50-case run and its full artifact bundle. It is one run and has weak clean-control performance.
 An initial three-pass adaptation inspired by Harness² performed worse than one pass on all
-57 current cases. The code was removed. See the [fit check](docs/evaluations/2026-12-27-harness2-fit-check.md)
+57 cases in v0.7.0. The code was removed. See the [fit check](docs/evaluations/2026-12-27-harness2-fit-check.md)
 for the measured results and limits.
 
 The default local run uses temperature 0 and seed 42. To measure stochastic variation, use the
@@ -211,7 +213,7 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.7.0 has 34 positive cases and 23 negative controls. Nine cases require context from a
+Version 0.8.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,

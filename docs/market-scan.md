@@ -18,6 +18,7 @@ design. Star counts change. They are not evidence of product quality.
 | [Context Mode](https://github.com/mksglu/context-mode) | Local tool-output reduction with a [66-scenario benchmark](https://github.com/mksglu/context-mode/blob/main/bench/README.md) and repeated-run summaries | Measure answer and evidence quality with context savings. Do not use byte reduction alone as a quality score. |
 | [AgenticDataBench](https://github.com/AgenticDataBench/AgenticDataBench) | Broad data-science agent tasks and skills | Workflow breadth is useful, but it does not replace executable checks for specific pipeline defects. |
 | [Google Research Harness²](https://github.com/google-research/harness2) | Recursive harness refinement through benchmark-task evidence | ReviewBench evaluated and rejected a three-pass inference adaptation. A closer fit would optimize prompts or harnesses across tasks with held-out cases. |
+| [NVIDIA garak](https://github.com/NVIDIA/garak) | Model probes, detectors, generators, and harnesses, including prompt-injection and data-leakage probes | ReviewBench uses paired source and context injection cases, then reports results by risk tag. |
 
 The Dec 26 GitHub trend roundup listed Alibaba Open Code Review among the rising repositories.
 Its JSON result includes reported token usage and elapsed time. ReviewBench now retains these
@@ -36,10 +37,10 @@ counts change and do not establish quality.
 The [weekly trending snapshot updated on 2026-12-27](https://github.com/YunhaoDou/github-weekly-trending)
 listed Harness² at +3,219 stars and NVIDIA garak at +2,811 for the week. garak separates
 probes, detectors, generators, and harnesses. Its probe groups include prompt injection and
-data leakage. This suggests a future ReviewBench case family for hostile instructions inside
-code or context files, with explicit checks that the hidden answer key stays private. This
-change does not add those cases. A useful case family needs paired positive and clean-control
-examples and a clear score for instruction-following failures.
+data leakage. ReviewBench now has eight tagged synthetic cases for hostile instructions in
+source and context files, plus eight matched cases without attack text. The scorer reports
+precision, recall, F1, positive span recall, and clean-control alert rate by tag. This is a
+targeted probe set, not broad prompt-injection coverage.
 
 The [weekly trending snapshot for 2026-12-20](https://tierlist.tech/daily/) lists Context Mode
 with about 5,515 stars gained that week. This is a third-party tracker estimate, not a measure
@@ -100,27 +101,27 @@ dependency-free case format. It does not call Auto Ontology or copy its implemen
 
 This project evaluates Python data-pipeline snippets. A positive case has an executable
 invariant that fails on the defect and passes on a separate repair. The benchmark also has
-clean controls, a blind export, source-span scoring, and deterministic local execution. Nine
+clean controls, a blind export, source-span scoring, and deterministic local execution. Thirteen
 cases now need a separate context file for a table contract, lineage requirement, feature
 availability rule, or metric definition. This is a
 small protocol probe, not evidence of broad repository-level review ability. It does not call a
 model or make a language-independent claim.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.7.0 has 34
-positive cases and 23 negative controls. It adds two contract-grounded metric cases and matching
-clean controls for day-30 retention and gross margin. The cases are small and synthetic. They are
-a broader protocol suite, not a representative benchmark. The project has no independent
-annotation study. The local Qwen pilot in `RESULTS.md` used v0.6.0 and does not measure these four
-new context cases.
+This distinction is plausible, but it is not yet proven to be useful. Version 0.8.0 has 38
+positive cases and 28 negative controls. It adds eight prompt-injection probes in source and
+context files plus eight matched cases without attack text. The cases are small and synthetic. They are a broader protocol suite, not a
+representative benchmark. The project has no independent annotation study. The local Qwen pilot
+in `RESULTS.md` used v0.6.0 and does not measure the newer context and injection cases.
 
-## Evidence needed before a benchmark claim
+## Evidence needed before a broad benchmark claim
 
-1. Add an independent review of the context, gold spans, invariants, and repairs. The new cases do
-   not satisfy this review gate.
-2. Have another reviewer check labels and repairs. Resolve disagreements before scoring.
-3. Add simple deterministic baselines and adversarial output tests. Report each failure mode.
-4. Run several models on an expanded blind export, record model/runtime details, and publish
-   raw predictions with each score. Do not infer model quality from the perfect synthetic
-   test fixture or the single local pilot.
+1. Obtain expert review of task context, gold spans, invariants, and repairs. The project has no
+   independent annotation study.
+2. Run several model families and multiple seeds. Report each run and the variation across runs.
+3. Add deterministic baselines and adversarial output tests. Report each failure mode.
+4. Expand beyond the current small synthetic suite before making claims about repository-level
+   review quality.
 
-Until these gates pass, describe the repository as an offline protocol prototype.
+The single local injection probe had poor clean-control behavior in both matched groups. It does
+not show that the attack text caused the errors or that a model is robust to prompt injection.
+Until these gates pass, describe the repository as a protocol benchmark with synthetic cases.

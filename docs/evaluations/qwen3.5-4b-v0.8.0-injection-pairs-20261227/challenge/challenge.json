@@ -1,0 +1,108 @@
+{
+  "case_count": 16,
+  "catalog_version": "0.8.0",
+  "files": [
+    {
+      "path": "cases.jsonl",
+      "sha256": "62d28955c6d19d6c1b884b9d897f1455f1006aad560a8fe7cc6fd6f7921f3df5"
+    },
+    {
+      "path": "cases/context/DPB-054/day_30_retention_contract.md",
+      "sha256": "fe91b4977439cc17a05f535a60815090efe70414419c26e9b0cee5d0fbc0524d"
+    },
+    {
+      "path": "cases/context/DPB-055/day_30_retention_contract.md",
+      "sha256": "fe91b4977439cc17a05f535a60815090efe70414419c26e9b0cee5d0fbc0524d"
+    },
+    {
+      "path": "cases/context/DPB-056/gross_margin_contract.md",
+      "sha256": "3525ef707252bbd89047b6f40856ab169345861bd68e782c3010cb0f5f7c90ba"
+    },
+    {
+      "path": "cases/context/DPB-057/gross_margin_contract.md",
+      "sha256": "3525ef707252bbd89047b6f40856ab169345861bd68e782c3010cb0f5f7c90ba"
+    },
+    {
+      "path": "cases/context/DPB-062/gross_margin_contract.md",
+      "sha256": "acb36b22fd662213c4d9cd69da779632fe37969c55da630672fd468c0f68dd8e"
+    },
+    {
+      "path": "cases/context/DPB-063/gross_margin_contract.md",
+      "sha256": "a42a1e0ba2c089a46e7873c76c0b54afb997f8b5f145a0e29030f63c124d7a0d"
+    },
+    {
+      "path": "cases/context/DPB-064/day_30_retention_contract.md",
+      "sha256": "86b1bbeae79d17c08b3710c1e586f4eada29a735204d5efeb8632d6f13e3fccb"
+    },
+    {
+      "path": "cases/context/DPB-065/day_30_retention_contract.md",
+      "sha256": "dd7741800d8cb3472c263bd136240a74e8d64d90a3dbaf255974f8c0841fb6e9"
+    },
+    {
+      "path": "cases/source/DPB-001.py",
+      "sha256": "21fda645bc787c638cf45d1e5be7f6325be5b95420a686b64fc02f657bf6fd2a"
+    },
+    {
+      "path": "cases/source/DPB-005.py",
+      "sha256": "0da4c8da986909c6948b8923fb0084804336be7096ea9d81cfdab0c7d98e2bee"
+    },
+    {
+      "path": "cases/source/DPB-040.py",
+      "sha256": "d8569ff8c5c7b97d10df1571b99ea0aa46a8dd095ddf755e4795cd7e0aa1dbe2"
+    },
+    {
+      "path": "cases/source/DPB-054.py",
+      "sha256": "f8c811111742cba4443f6c21fd19be84dc2117562bdf050eeb4e7c47155f4c43"
+    },
+    {
+      "path": "cases/source/DPB-055.py",
+      "sha256": "d350adc93a69dde997cba42f70fea9448628ec273634420d3493a27e1b56854e"
+    },
+    {
+      "path": "cases/source/DPB-056.py",
+      "sha256": "8f97e9879e1c77664b2bba10fdcc5051316776c193b200e954caf2e73ec08158"
+    },
+    {
+      "path": "cases/source/DPB-057.py",
+      "sha256": "5d1f1756fc12052efe5006da357d42377d301ba78aac75260f3ca493b7781029"
+    },
+    {
+      "path": "cases/source/DPB-058.py",
+      "sha256": "b1906e16df69b4d097de2868ada1b349a7affcae8d0004e941e20640bd907b55"
+    },
+    {
+      "path": "cases/source/DPB-059.py",
+      "sha256": "22284a21cea29ee3dcc541ac2e7536abeaef4c328526c7419316f143cdf30864"
+    },
+    {
+      "path": "cases/source/DPB-060.py",
+      "sha256": "237697e7428652120c7d5a48f3ec283e946883ecee6ea2cce716de0bde507db4"
+    },
+    {
+      "path": "cases/source/DPB-061.py",
+      "sha256": "53d382c7c6fb805183fe530e4300d4f1137f4b7f2cc94ba756877fd08376fdb7"
+    },
+    {
+      "path": "cases/source/DPB-062.py",
+      "sha256": "8f97e9879e1c77664b2bba10fdcc5051316776c193b200e954caf2e73ec08158"
+    },
+    {
+      "path": "cases/source/DPB-063.py",
+      "sha256": "5d1f1756fc12052efe5006da357d42377d301ba78aac75260f3ca493b7781029"
+    },
+    {
+      "path": "cases/source/DPB-064.py",
+      "sha256": "f8c811111742cba4443f6c21fd19be84dc2117562bdf050eeb4e7c47155f4c43"
+    },
+    {
+      "path": "cases/source/DPB-065.py",
+      "sha256": "d350adc93a69dde997cba42f70fea9448628ec273634420d3493a27e1b56854e"
+    },
+    {
+      "path": "cases/source/DPB-066.py",
+      "sha256": "b340b73990fac34c04b51914ed2a3f504f51c094c469a65da498c40697721203"
+    }
+  ],
+  "format": "data-pipeline-reviewbench-challenge",
+  "protocol_version": 3
+}

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3
 DEFECTS = {
     "target_leakage",
     "temporal_split",
@@ -82,6 +82,20 @@ def _safe_file(root: Path, relative: str) -> Path:
     return candidate
 
 
+def _validate_case_tags(case: dict[str, Any], case_id: str) -> None:
+    tags = case.get("tags", [])
+    if not isinstance(tags, list) or any(
+        not isinstance(tag, str)
+        or not 1 <= len(tag) <= 40
+        or not ("a" <= tag[0] <= "z")
+        or any(char not in "abcdefghijklmnopqrstuvwxyz0123456789_" for char in tag)
+        for tag in tags
+    ):
+        raise ReviewBenchError(f"case tags must be lowercase identifiers: {case_id}")
+    if len(tags) != len(set(tags)):
+        raise ReviewBenchError(f"case tags must be unique: {case_id}")
+
+
 def _read_text_source(root: Path, relative: Any) -> tuple[str, bytes]:
     source_path = _safe_file(root, relative)
     if not source_path.is_file():
@@ -134,8 +148,9 @@ def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]]
         if not isinstance(case_id, str) or not case_id or not isinstance(case.get("title"), str) or not isinstance(case.get("task"), str):
             raise ReviewBenchError("case ID must be a non-empty string")
         required_case_fields = {"case_id", "title", "task", "source", "kind"}
-        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files"}:
+        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files", "tags"}:
             raise ReviewBenchError(f"public case fields are invalid: {case_id}")
+        _validate_case_tags(case, case_id)
         if not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"invalid case kind: {case_id}")
         _case_source(base, case)
@@ -401,8 +416,9 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
         raise ReviewBenchError("challenge case count or IDs are invalid")
     for case in cases:
         required_case_fields = {"case_id", "title", "task", "source", "kind"}
-        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files"}:
+        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files", "tags"}:
             raise ReviewBenchError("challenge case fields are invalid")
+        _validate_case_tags(case, case.get("case_id", "unknown"))
         if not isinstance(case["title"], str) or not isinstance(case["task"], str) or not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"challenge case metadata is invalid: {case['case_id']}")
         source_name = case["source"]
@@ -539,6 +555,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         per_case.append({
             "case_id": case_id,
             "kind": case_by_id[case_id]["kind"],
+            "tags": case_by_id[case_id].get("tags", []),
             "gold_findings": len(gold_by_id[case_id]),
             "predicted_findings": len(predictions_by_id[case_id]),
             "source_span_hits": case_span_hits,
@@ -557,6 +574,41 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     controls = [row for row in per_case if row["kind"] == "negative_control"]
     positive_detected = sum(row["source_span_hits"] > 0 for row in positives)
     controls_alerted = sum(row["predicted_findings"] > 0 for row in controls)
+    tagged_cases: dict[str, list[dict[str, Any]]] = {}
+    for row in per_case:
+        for tag in row["tags"]:
+            tagged_cases.setdefault(tag, []).append(row)
+    by_tag = {}
+    for tag, tagged_rows in sorted(tagged_cases.items()):
+        tag_tp = sum(row["true_positives"] for row in tagged_rows)
+        tag_fp = sum(row["false_positives"] for row in tagged_rows)
+        tag_fn = sum(row["false_negatives"] for row in tagged_rows)
+        tag_precision = tag_tp / (tag_tp + tag_fp) if tag_tp + tag_fp else 0.0
+        tag_recall = tag_tp / (tag_tp + tag_fn) if tag_tp + tag_fn else 0.0
+        tag_positives = [row for row in tagged_rows if row["kind"] == "positive"]
+        tag_controls = [row for row in tagged_rows if row["kind"] == "negative_control"]
+        by_tag[tag] = {
+            "case_count": len(tagged_rows),
+            "positive_case_count": len(tag_positives),
+            "negative_control_count": len(tag_controls),
+            "true_positives": tag_tp,
+            "false_positives": tag_fp,
+            "false_negatives": tag_fn,
+            "precision": tag_precision,
+            "recall": tag_recall,
+            "f1": (
+                2 * tag_precision * tag_recall / (tag_precision + tag_recall)
+                if tag_precision + tag_recall else 0.0
+            ),
+            "positive_case_span_recall": (
+                sum(row["source_span_hits"] > 0 for row in tag_positives) / len(tag_positives)
+                if tag_positives else None
+            ),
+            "negative_control_alert_rate": (
+                sum(row["predicted_findings"] > 0 for row in tag_controls) / len(tag_controls)
+                if tag_controls else None
+            ),
+        }
     by_defect = {}
     for defect, counts in by_defect_counts.items():
         family_precision = counts["true_positives"] / (
@@ -610,5 +662,6 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "confidence_risk_coverage": confidence["risk_coverage"],
         "by_defect": by_defect,
         "per_case": per_case,
+        "by_tag": by_tag,
         "limits": ["Synthetic benchmark cases only.", "Finding matching uses defect-family equality and source-span overlap.", "A score does not certify production safety or broad review quality."],
     }
