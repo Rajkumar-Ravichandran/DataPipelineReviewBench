@@ -55,3 +55,12 @@
 {"case_id":"DPB-055","findings":[],"repair":null}
 {"case_id":"DPB-056","findings":[{"defect":"semantic_contract_violation","start_line":4,"end_line":4}],"repair":"answers/repairs/DPB-056.py"}
 {"case_id":"DPB-057","findings":[],"repair":null}
+{"case_id": "DPB-058", "findings": [{"defect": "label_leakage", "end_line": 5, "start_line": 5}], "repair": "answers/repairs/DPB-058.py"}
+{"case_id": "DPB-059", "findings": [], "repair": null}
+{"case_id": "DPB-060", "findings": [{"defect": "join_fanout", "end_line": 6, "start_line": 6}], "repair": "answers/repairs/DPB-060.py"}
+{"case_id": "DPB-061", "findings": [], "repair": null}
+{"case_id": "DPB-062", "findings": [{"defect": "semantic_contract_violation", "end_line": 4, "start_line": 4}], "repair": "answers/repairs/DPB-062.py"}
+{"case_id": "DPB-063", "findings": [], "repair": null}
+{"case_id": "DPB-064", "findings": [{"defect": "semantic_contract_violation", "end_line": 3, "start_line": 3}], "repair": "answers/repairs/DPB-064.py"}
+{"case_id": "DPB-065", "findings": [], "repair": null}
+{"case_id": "DPB-066", "findings": [], "repair": null}

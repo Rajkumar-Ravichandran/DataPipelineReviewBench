@@ -114,7 +114,7 @@ class OpenCodeReviewTests(unittest.TestCase):
             self.assertEqual(score["false_positives"], 2)
             self.assertEqual(score["review_run"]["unlocalized_comment_count"], 1)
             self.assertEqual(score["review_run"]["out_of_range_comment_count"], 1)
-            self.assertEqual(score["negative_control_alert_rate"], 1 / 23)
+            self.assertEqual(score["negative_control_alert_rate"], 1 / 28)
 
     def test_duplicate_comments_match_a_gold_span_once(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -135,7 +135,7 @@ class OpenCodeReviewTests(unittest.TestCase):
 
             self.assertEqual(score["true_positives"], 1)
             self.assertEqual(score["false_positives"], 1)
-            self.assertEqual(score["false_negatives"], 33)
+            self.assertEqual(score["false_negatives"], 37)
 
     def test_partial_review_status_and_coverage_are_preserved(self):
         with tempfile.TemporaryDirectory() as temporary:

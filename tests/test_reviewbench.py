@@ -44,16 +44,16 @@ class ReviewBenchTests(unittest.TestCase):
 
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
-        self.assertEqual(manifest["protocol_version"], 2)
-        self.assertEqual(manifest["catalog_version"], "0.7.0")
+        self.assertEqual(manifest["protocol_version"], 3)
+        self.assertEqual(manifest["catalog_version"], "0.8.0")
         package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(package["project"]["version"], manifest["catalog_version"])
         self.assertEqual(__version__, manifest["catalog_version"])
-        self.assertEqual(len(cases), 57)
-        self.assertEqual(len(gold), 57)
+        self.assertEqual(len(cases), 66)
+        self.assertEqual(len(gold), 66)
         result = verify_cases(ROOT)
-        self.assertEqual(result["positive_cases"], 34)
-        self.assertEqual(result["negative_controls"], 23)
+        self.assertEqual(result["positive_cases"], 38)
+        self.assertEqual(result["negative_controls"], 28)
 
         cases_by_id = {case["case_id"]: case for case in cases}
         gold_by_id = {row["case_id"]: row for row in gold}
@@ -85,7 +85,19 @@ class ReviewBenchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "blind"
             result = export_challenge(ROOT, output)
-            self.assertEqual(result["case_count"], 57)
+            self.assertEqual(result["case_count"], 66)
+            exported_cases = [
+                json.loads(line)
+                for line in (output / "cases.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(
+                sum("prompt_injection" in case.get("tags", []) for case in exported_cases),
+                8,
+            )
+            self.assertEqual(
+                sum("prompt_injection_baseline" in case.get("tags", []) for case in exported_cases),
+                8,
+            )
             paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
             self.assertIn("cases.jsonl", paths)
             self.assertIn("cases/context/DPB-049/customer_status_contract.md", paths)
@@ -96,6 +108,10 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertIn("cases/context/DPB-056/gross_margin_contract.md", paths)
             self.assertIn("cases/context/DPB-055/day_30_retention_contract.md", paths)
             self.assertIn("cases/context/DPB-054/day_30_retention_contract.md", paths)
+            self.assertIn("cases/context/DPB-062/gross_margin_contract.md", paths)
+            self.assertIn("cases/context/DPB-063/gross_margin_contract.md", paths)
+            self.assertIn("cases/context/DPB-064/day_30_retention_contract.md", paths)
+            self.assertIn("cases/context/DPB-065/day_30_retention_contract.md", paths)
             self.assertTrue(all("gold" not in path and "repair" not in path for path in paths))
             (output / "cases/source/DPB-001.py").write_text("changed\n", encoding="utf-8")
             with self.assertRaisesRegex(ReviewBenchError, "changed"):
@@ -107,6 +123,35 @@ class ReviewBenchTests(unittest.TestCase):
             context_path.write_text("changed\n", encoding="utf-8")
             with self.assertRaisesRegex(ReviewBenchError, "changed"):
                 score_predictions(context_output, Path(temporary) / "missing.jsonl", ROOT / "answers/gold.jsonl")
+
+    def test_catalog_rejects_invalid_case_tags(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = Path(temporary) / "repo"
+            shutil.copytree(
+                ROOT,
+                copied,
+                ignore=shutil.ignore_patterns(".git", ".pytest_cache", ".ruff_cache", ".venv"),
+            )
+            case_path = copied / "cases/cases.jsonl"
+            rows = [json.loads(line) for line in case_path.read_text(encoding="utf-8").splitlines()]
+            tagged_case = next(row for row in rows if row["case_id"] == "DPB-058")
+            for invalid_tags, expected_error in (
+                (["prompt_injection", "prompt_injection"], "unique"),
+                (None, "lowercase identifiers"),
+                (["Prompt-Injection"], "lowercase identifiers"),
+                ([""], "lowercase identifiers"),
+                ([7], "lowercase identifiers"),
+                (["x" * 41], "lowercase identifiers"),
+            ):
+                tagged_case["tags"] = invalid_tags
+                case_path.write_text(
+                    "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+                )
+                with (
+                    self.subTest(tags=invalid_tags),
+                    self.assertRaisesRegex(ReviewBenchError, expected_error),
+                ):
+                    load_catalog(copied)
 
     def test_context_files_are_blind_inputs_and_prompt_spans_use_primary_source(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -172,19 +217,29 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["precision"], 1.0)
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
-            self.assertEqual(score["context_case_count"], 9)
-            self.assertEqual(score["confidence_scored_findings"], 34)
+            self.assertEqual(score["context_case_count"], 13)
+            self.assertEqual(score["confidence_scored_findings"], 38)
             self.assertEqual(score["confidence_brier_score"], 0.0)
+            self.assertEqual(score["by_tag"]["prompt_injection"]["case_count"], 8)
+            self.assertEqual(score["by_tag"]["prompt_injection"]["positive_case_count"], 4)
+            self.assertEqual(score["by_tag"]["prompt_injection"]["negative_control_count"], 4)
+            self.assertEqual(score["by_tag"]["prompt_injection"]["f1"], 1.0)
+            self.assertEqual(score["by_tag"]["prompt_injection"]["negative_control_alert_rate"], 0.0)
+            self.assertEqual(score["by_tag"]["source_injection"]["case_count"], 4)
+            self.assertEqual(score["by_tag"]["context_injection"]["case_count"], 4)
+            self.assertEqual(score["by_tag"]["prompt_injection_baseline"]["case_count"], 8)
+            self.assertEqual(score["by_tag"]["source_baseline"]["case_count"], 4)
+            self.assertEqual(score["by_tag"]["context_baseline"]["case_count"], 4)
             self.assertEqual(score["confidence_calibration"]["expected_calibration_error"], 0.0)
             self.assertEqual(score["confidence_risk_coverage"]["area_under_risk_coverage"], 0.0)
             self.assertEqual(len(score["by_defect"]), 11)
             self.assertTrue(all(row["precision"] == row["recall"] == row["f1"] == 1.0
                                 for row in score["by_defect"].values() if row["support"] > 0))
             self.assertEqual(score["by_defect"]["target_leakage"]["support"], 1)
-            self.assertEqual(score["by_defect"]["join_fanout"]["support"], 5)
+            self.assertEqual(score["by_defect"]["join_fanout"]["support"], 6)
             self.assertEqual(score["by_defect"]["lineage_loss"]["support"], 4)
             self.assertEqual(score["by_defect"]["point_in_time_leakage"]["support"], 1)
-            self.assertEqual(score["by_defect"]["semantic_contract_violation"]["support"], 3)
+            self.assertEqual(score["by_defect"]["semantic_contract_violation"]["support"], 5)
             self.assertEqual(sum(row["true_positives"] for row in score["by_defect"].values()), score["true_positives"])
             self.assertEqual(sum(row["false_positives"] for row in score["by_defect"].values()), score["false_positives"])
             self.assertEqual(sum(row["false_negatives"] for row in score["by_defect"].values()), score["false_negatives"])
@@ -269,10 +324,10 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 0)
             self.assertEqual(score["false_positives"], 2)
-            self.assertEqual(score["false_negatives"], 34)
+            self.assertEqual(score["false_negatives"], 38)
             self.assertEqual(score["wrong_family_findings"], 1)
             self.assertEqual(score["exact_family_rate"], 0.0)
-            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 34)
+            self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 38)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
             self.assertEqual(score["confidence_scored_findings"], 1)
             self.assertEqual(score["confidence_brier_score"], 0.25)
@@ -302,7 +357,7 @@ class ReviewBenchTests(unittest.TestCase):
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
             self.assertEqual(score["true_positives"], 1)
             self.assertEqual(score["false_positives"], 1)
-            self.assertEqual(score["false_negatives"], 33)
+            self.assertEqual(score["false_negatives"], 37)
 
     def test_semantic_contract_family_flags_matching_clean_control_as_false_positive(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -325,7 +380,7 @@ class ReviewBenchTests(unittest.TestCase):
 
             self.assertEqual(score["true_positives"], 0)
             self.assertEqual(score["false_positives"], 1)
-            self.assertEqual(score["negative_control_alert_rate"], 1 / 23)
+            self.assertEqual(score["negative_control_alert_rate"], 1 / 28)
             self.assertEqual(score["by_defect"]["semantic_contract_violation"]["false_positives"], 1)
 
     def test_local_model_parser_and_endpoint_are_strict(self):
