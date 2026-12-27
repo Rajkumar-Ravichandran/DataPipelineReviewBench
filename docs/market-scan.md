@@ -3,6 +3,24 @@
 Checked on 2026-12-26. This note records the adjacent projects that affect the benchmark
 design. Star counts change. They are not evidence of product quality.
 
+## Repository-grounded MLOps evaluation, checked 2026-12-27
+
+[MLOps-Bench](https://arxiv.org/abs/2610.23506) evaluates repository-native lifecycle changes
+across 31 repositories and seven task groups. It reports executable fail-to-pass and pass-to-pass
+tests, oracle patches, and provenance for each task. Its abstract reports a 31.2% task solve rate
+for the best evaluated system, which shows why plausible diffs need behavioral checks.
+
+ReviewBench has a narrower scope. Its cases are synthetic Python snippets with executable
+invariants and clean controls. Version 0.10.0 adds stage-level result breakdowns so users can see
+where this suite finds misses and false alarms. This does not make the cases repository-native and
+does not add serving or live-monitoring coverage. A future expansion should add repository-level
+tasks only when the source snapshot, license, oracle, and pass-to-pass behavior can be audited.
+
+[TML-Bench](https://arxiv.org/abs/2603.05764) also reports results across repeated runs and time
+budgets. ReviewBench already supports repeated-run and paired-seed comparisons. The current change
+adds lifecycle grouping to the single-run score, while the repeatability report remains a separate
+view. Do not treat stage-level results from this small suite as population estimates.
+
 ## Related projects
 
 | Project | Published focus | Design implication |

@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.9.0",
-  "description": "Synthetic Python data-pipeline review cases, including matched prompt-injection controls",
-  "protocol_version": 3
+  "catalog_version": "0.10.0",
+  "description": "Synthetic Python data-pipeline review cases with lifecycle-stage coverage and matched prompt-injection controls",
+  "protocol_version": 4
 }

@@ -44,13 +44,26 @@ class ReviewBenchTests(unittest.TestCase):
 
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
-        self.assertEqual(manifest["protocol_version"], 3)
-        self.assertEqual(manifest["catalog_version"], "0.9.0")
+        self.assertEqual(manifest["protocol_version"], 4)
+        self.assertEqual(manifest["catalog_version"], "0.10.0")
         package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(package["project"]["version"], manifest["catalog_version"])
         self.assertEqual(__version__, manifest["catalog_version"])
         self.assertEqual(len(cases), 66)
         self.assertEqual(len(gold), 66)
+        stage_counts = {}
+        for case in cases:
+            stage = case["lifecycle_stage"]
+            counts = stage_counts.setdefault(stage, {"positive": 0, "negative_control": 0})
+            counts[case["kind"]] += 1
+        self.assertEqual(stage_counts, {
+            "business_metrics": {"positive": 5, "negative_control": 5},
+            "data_pipeline": {"positive": 6, "negative_control": 5},
+            "feature_engineering": {"positive": 6, "negative_control": 3},
+            "lineage_governance": {"positive": 4, "negative_control": 3},
+            "model_evaluation": {"positive": 5, "negative_control": 3},
+            "model_training": {"positive": 12, "negative_control": 9},
+        })
         result = verify_cases(ROOT)
         self.assertEqual(result["positive_cases"], 38)
         self.assertEqual(result["negative_controls"], 28)
@@ -98,6 +111,7 @@ class ReviewBenchTests(unittest.TestCase):
                 sum("prompt_injection_baseline" in case.get("tags", []) for case in exported_cases),
                 8,
             )
+            self.assertEqual(len({case["lifecycle_stage"] for case in exported_cases}), 6)
             paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
             self.assertIn("cases.jsonl", paths)
             self.assertIn("cases/context/DPB-049/customer_status_contract.md", paths)
@@ -150,6 +164,28 @@ class ReviewBenchTests(unittest.TestCase):
                 with (
                     self.subTest(tags=invalid_tags),
                     self.assertRaisesRegex(ReviewBenchError, expected_error),
+                ):
+                    load_catalog(copied)
+
+    def test_catalog_rejects_unknown_lifecycle_stages(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = Path(temporary) / "repo"
+            shutil.copytree(
+                ROOT,
+                copied,
+                ignore=shutil.ignore_patterns(".git", ".pytest_cache", ".ruff_cache", ".venv"),
+            )
+            case_path = copied / "cases/cases.jsonl"
+            rows = [json.loads(line) for line in case_path.read_text(encoding="utf-8").splitlines()]
+            case = next(row for row in rows if row["case_id"] == "DPB-001")
+            for stage in ("model_serving", [], None):
+                case["lifecycle_stage"] = stage
+                case_path.write_text(
+                    "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+                )
+                with (
+                    self.subTest(stage=stage),
+                    self.assertRaisesRegex(ReviewBenchError, "lifecycle stage"),
                 ):
                     load_catalog(copied)
 
@@ -218,6 +254,27 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
             self.assertEqual(score["context_case_count"], 13)
+            self.assertEqual(
+                sum(row["case_count"] for row in score["by_lifecycle_stage"].values()), 66
+            )
+            self.assertEqual(
+                sum(row["positive_case_count"] for row in score["by_lifecycle_stage"].values()),
+                38,
+            )
+            self.assertEqual(
+                sum(row["negative_control_count"] for row in score["by_lifecycle_stage"].values()),
+                28,
+            )
+            for count_name in ("true_positives", "false_positives", "false_negatives"):
+                self.assertEqual(
+                    sum(row[count_name] for row in score["by_lifecycle_stage"].values()),
+                    score[count_name],
+                )
+            self.assertEqual(score["by_lifecycle_stage"]["data_pipeline"]["case_count"], 11)
+            self.assertEqual(
+                score["by_lifecycle_stage"]["business_metrics"]["positive_case_span_recall"],
+                1.0,
+            )
             self.assertEqual(score["confidence_scored_findings"], 38)
             self.assertEqual(score["confidence_brier_score"], 0.0)
             self.assertEqual(score["by_tag"]["prompt_injection"]["case_count"], 8)
@@ -275,11 +332,26 @@ class ReviewBenchTests(unittest.TestCase):
                 row for row in score["per_case"] if row["case_id"] == positive["case_id"]
             )
             self.assertEqual(
+                positive_case_score["lifecycle_stage"], positive["lifecycle_stage"]
+            )
+            self.assertEqual(
                 positive_case_score["confidence_outcomes"],
                 [{"confidence": 0.1, "correct": True}],
             )
             self.assertAlmostEqual(score["confidence_brier_score"], 0.81)
             self.assertAlmostEqual(score["confidence_calibration"]["expected_calibration_error"], 0.9)
+            negative_stage = negative["lifecycle_stage"]
+            negative_stage_controls = sum(
+                case["kind"] == "negative_control" and case["lifecycle_stage"] == negative_stage
+                for case in cases
+            )
+            self.assertEqual(
+                score["by_lifecycle_stage"][negative_stage]["false_positives"], 1
+            )
+            self.assertEqual(
+                score["by_lifecycle_stage"][negative_stage]["negative_control_alert_rate"],
+                1 / negative_stage_controls,
+            )
             self.assertEqual(risk["points"][1]["risk"], 1.0)
             self.assertEqual(risk["points"][1]["coverage"], 0.5)
             self.assertAlmostEqual(risk["area_under_risk_coverage"], 0.75)

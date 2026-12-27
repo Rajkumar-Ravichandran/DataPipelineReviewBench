@@ -1,4 +1,4 @@
-# Benchmark protocol, version 2
+# Benchmark protocol, version 4
 
 ## Objective
 
@@ -7,13 +7,13 @@ locates them in source code, and distinguishes them from clean code.
 
 ## Unit of evaluation
 
-One case has one executable primary Python module and its synthetic input data. It can also
-include zero or more read-only context files. A context file can define a data contract, grain,
-prediction time, audit requirement, or business metric definition that the primary module must
-follow. A case can contain one primary defect or serve as a negative control. Each positive case
-has one or more gold findings with a defect-family label and a source span in the primary module,
-a failing executable invariant, and a separate repair file that passes the invariant. Each
-negative control has no gold finding and must pass its invariant.
+One case has one lifecycle-stage label, one executable primary Python module, and its synthetic
+input data. It can also include zero or more read-only context files. A context file can define a
+data contract, grain, prediction time, audit requirement, or business metric definition that the
+primary module must follow. A case can contain one primary defect or serve as a negative control.
+Each positive case has one or more gold findings with a defect-family label and a source span in
+the primary module, a failing executable invariant, and a separate repair file that passes the
+invariant. Each negative control has no gold finding and must pass its invariant.
 
 ## Input and output separation
 
@@ -28,6 +28,14 @@ In `cases.jsonl`, `source` names the executable primary module. The optional `co
 field is a list of root-relative paths. Each path must name a regular UTF-8 file without a
 symbolic link. The export copies and hashes each file. Context file paths do not appear in the
 prediction span schema because findings must use primary-source line numbers.
+
+## Lifecycle stages
+
+Every case has one `lifecycle_stage` value. Valid values are `data_pipeline`,
+`feature_engineering`, `model_training`, `model_evaluation`, `lineage_governance`, and
+`business_metrics`. These labels group the current synthetic cases for score breakdowns. They do
+not imply that this release tests every part of an ML lifecycle. In particular, it has no
+model-serving or live-monitoring cases.
 
 ## Finding schema
 
@@ -59,6 +67,8 @@ The score report also includes precision, recall, F1, true positives, false posi
 negatives, gold support, and prediction count for each defect family. An invalid finding with a
 known defect-family ID counts as a false positive for that family. An invalid finding with an
 unknown family counts only in the overall invalid and false-positive totals.
+The report includes the same core counts and detection rates by lifecycle stage. Stage counts
+must sum to the overall case and finding counts because each case has exactly one stage.
 
 Confidence values are validated and retained in input records. They do not change the primary
 score. Calibration claims require a separate, sufficiently large evaluation.
