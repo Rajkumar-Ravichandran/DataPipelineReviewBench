@@ -67,6 +67,7 @@ class PatchVerificationTests(unittest.TestCase):
         self.assertEqual(result["positive_patch_count"], 1)
         self.assertEqual(result["positive_repair_pass_count"], 1)
         self.assertEqual(result["positive_repair_pass_rate"], 1.0)
+        self.assertEqual(result["negative_control_pass_count"], result["negative_control_count"])
         self.assertEqual(result["negative_control_regression_count"], 0)
         self.assertTrue(result["network_disabled"])
         self.assertEqual(result["docker_image_id"], "sha256:test")

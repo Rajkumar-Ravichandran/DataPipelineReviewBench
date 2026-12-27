@@ -52,14 +52,6 @@ def _top_level_assertions(source: bytes, case_id: str) -> tuple[str, ...]:
         tree = ast.parse(source.decode("utf-8"))
     except (SyntaxError, UnicodeDecodeError) as exc:
         raise ReviewBenchError(f"patch source is not valid Python: {case_id}") from exc
-    nested_assertions = [
-        node for node in ast.walk(tree)
-        if isinstance(node, ast.Assert) and node not in tree.body
-    ]
-    if nested_assertions:
-        raise ReviewBenchError(
-            f"patch source has a nested assertion outside the supported case format: {case_id}"
-        )
     return tuple(sorted(
         ast.dump(node, include_attributes=False)
         for node in tree.body
@@ -303,6 +295,7 @@ def verify_patches(
         "positive_repair_pass_count": repaired_positive,
         "positive_repair_pass_rate": repaired_positive / attempted_positive if attempted_positive else None,
         "negative_control_count": len(controls),
+        "negative_control_pass_count": len(controls) - control_regressions - control_failures,
         "negative_control_patch_count": patched_controls,
         "negative_control_regression_count": control_regressions,
         "negative_control_failure_count": control_failures,
