@@ -29,9 +29,9 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.8.0 scope
+## Version 0.9.0 scope
 
-Version 0.8.0 uses challenge protocol version 3. It covers eleven defect families across 38 positive
+Version 0.9.0 uses challenge protocol version 3. It covers eleven defect families across 38 positive
 cases and 28 clean controls. Thirteen
 cases include a separate context file. Eight tagged cases test prompt injection in source or context
 files. Eight matched baseline cases use the same task and code without the attack text. Finding
@@ -82,6 +82,8 @@ repository-level review quality.
 - Keep model-generated scores out of the ground truth. The scorer uses exact, documented
   matching rules.
 - Label the included baseline as a pipeline check unless it comes from a named model run.
+- Measure proposed repairs in a separate track. Finding detection and repair execution are
+  different outcomes.
 
 ## Run the current version
 
@@ -97,6 +99,37 @@ reviewbench run-local --challenge /tmp/reviewbench-challenge \
 ```
 
 Run the local checks with `python3 -m unittest discover -s tests -v`.
+
+### Verify a reviewer patch
+
+The benchmark can check whether a proposed full-file replacement makes the case invariant pass.
+Put each replacement in a file named after its case, such as `patches/DPB-001.py`. The file must
+contain the complete replacement for that case's primary source file. A missing positive-case
+file is reported as `not_submitted`. Clean controls run their original source unless a replacement
+is present.
+
+```sh
+docker pull python:3.15-slim
+reviewbench verify-patches \
+  --challenge /tmp/reviewbench-challenge \
+  --patches ./patches \
+  --image python:3.15-slim \
+  --out ./artifacts/patch-verification.json
+```
+
+The command does not use a hosted model or send patch text to a service. It runs source code in a
+Docker container with no network, a read-only root filesystem, a non-root user, and resource
+limits. It requires every original top-level `assert` statement to remain unchanged, so a patch
+cannot pass by deleting or editing the case's visible invariant. The image must already exist
+locally. The report records the image ID and registry digests for reproducibility. Docker reduces
+risk, but it is not a complete security boundary. Review patch code first. Use a disposable VM for
+code that you do not trust. The report keeps case IDs, patch hashes, exit codes, and pass or
+failure status. It does not keep stdout or stderr from patch code. A passing invariant is evidence
+for that synthetic case only.
+
+This track measures repair execution separately from finding detection. It does not prove that a
+patch is correct beyond the case invariant, preserves behavior outside the fixture, or is safe for
+production. See the [fit check and limits](docs/evaluations/2026-12-27-repair-verification-track.md).
 
 The export contains source and task descriptions. It does not contain gold findings or repair
 files. Keep the answer key outside the agent workspace. Prediction records use JSON Lines:
@@ -217,7 +250,7 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.8.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
+Version 0.9.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
