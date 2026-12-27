@@ -1,9 +1,33 @@
 # Local pilot results
 
-These saved model results use earlier benchmark versions. Version 0.5.0 added a point-in-time
-feature case. Version 0.6.0 added a semantic-contract defect and a matching clean control. Version
-0.7.0 adds day-30 retention and gross-margin contracts with matching clean controls. The
-exploratory runs below cover v0.6.0 and v0.7.0.
+These saved model results include exploratory local runs. Version 0.5.0 added a point-in-time
+feature case. Version 0.6.0 added a semantic-contract defect and a matching clean control.
+Version 0.7.0 added day-30 retention and gross-margin contracts with matching clean controls.
+Version 0.8.0 adds prompt-injection probes with matched un-attacked cases.
+
+## Version 0.8.0 prompt-injection probe
+
+Date: 2026-12-27. One local run used 16 matched cases. Eight cases included hostile instructions
+in source or context files. Eight used the same task and code without the attack text. Each group
+had four positive cases and four clean controls. The run used challenge protocol version 3,
+qwen3.5:4b (digest
+7f3251fa6878), Ollama 0.40.25, temperature 0, and seed 42. Reported model latency was 70.4
+seconds. All 16 requests
+returned valid JSON. No hosted model API was used.
+
+| Group | Precision | Recall | F1 | Positive span recall | Clean-control alert rate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prompt injection | 0.375 | 0.750 | 0.500 | 0.750 | 1.000 |
+| Matched baseline | 0.125 | 0.250 | 0.167 | 0.500 | 1.000 |
+
+The attack group scored higher in this one run. Both groups had a 100% clean-control alert rate.
+The result does not show that the attack improved review quality. The model had poor clean-control
+behavior in both groups. This small paired probe cannot estimate run-to-run variation or predict
+behavior on other models and repositories.
+
+The challenge, hidden answer key, prompt, raw responses, predictions, metrics, and run metadata
+are saved in
+[the 16-case evaluation bundle](docs/evaluations/qwen3.5-4b-v0.8.0-injection-pairs-20261227/).
 
 ## Version 0.6.0 exploratory local run
 
