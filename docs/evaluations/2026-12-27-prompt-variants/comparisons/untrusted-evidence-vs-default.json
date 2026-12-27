@@ -1,0 +1,92 @@
+{
+  "answer_key_sha256": "d36402e3f4274c0722f9ef788a8126336f50ac9deb815850d17335092980ec50",
+  "baseline": {
+    "confidence_brier_score": 0.601818,
+    "f1": 0.333333,
+    "negative_control_alert_rate": 1.0,
+    "precision": 0.25,
+    "recall": 0.5
+  },
+  "candidate": {
+    "confidence_brier_score": 0.635,
+    "f1": 0.333333,
+    "negative_control_alert_rate": 1.0,
+    "precision": 0.25,
+    "recall": 0.5
+  },
+  "candidate_minus_baseline": {
+    "confidence_brier_score": 0.033182,
+    "f1": 0.0,
+    "negative_control_alert_rate": 0.0,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "case_count": 16,
+  "challenge_sha256": "cd8af741f0177deb90703a72f5ce59f76f16da40449d775da245010bbc0ba4ff",
+  "confidence_brier_valid_draws": 5000,
+  "draws": 5000,
+  "limits": [
+    "Intervals resample benchmark cases within positive and negative-control strata.",
+    "Intervals describe case-sampling sensitivity only; they do not measure model-run variability.",
+    "The synthetic benchmark cases are not a random sample of production reviews."
+  ],
+  "method": "paired stratified case bootstrap percentile interval",
+  "paired_bootstrap_95_percent_interval": {
+    "confidence_brier_score_difference": {
+      "lower": -0.275833,
+      "upper": 0.307692
+    },
+    "f1_difference": {
+      "lower": -0.333333,
+      "upper": 0.333333
+    },
+    "negative_control_alert_rate_difference": {
+      "lower": 0.0,
+      "upper": 0.0
+    },
+    "precision_difference": {
+      "lower": -0.25,
+      "upper": 0.25
+    },
+    "recall_difference": {
+      "lower": -0.5,
+      "upper": 0.5
+    }
+  },
+  "schema_version": 1,
+  "seed": 42,
+  "selection_adjustment": {
+    "comparison_count": 5,
+    "expected_tail_draws": 25.0,
+    "familywise_confidence_level": 0.95,
+    "intervals": {
+      "confidence_brier_score_difference": {
+        "lower": -0.362008,
+        "upper": 0.384622
+      },
+      "f1_difference": {
+        "lower": -0.416667,
+        "upper": 0.416667
+      },
+      "negative_control_alert_rate_difference": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "precision_difference": {
+        "lower": -0.3125,
+        "upper": 0.3125
+      },
+      "recall_difference": {
+        "lower": -0.625,
+        "upper": 0.625
+      }
+    },
+    "method": "Bonferroni-corrected paired stratified case-bootstrap percentiles",
+    "minimum_expected_tail_draws": 10,
+    "status": "evaluated"
+  },
+  "strata_counts": {
+    "negative_control": 8,
+    "positive": 8
+  }
+}

@@ -167,6 +167,10 @@ An initial three-pass adaptation inspired by Harness² performed worse than one 
 57 cases in v0.7.0. The code was removed. See the [fit check](docs/evaluations/2026-12-27-harness2-fit-check.md)
 for the measured results and limits.
 
+Two follow-up prompt variants did not reduce false alerts on the 16-case injection probe. One
+reduced F1. The other matched baseline F1. See the [prompt-variant fit check](docs/evaluations/2026-12-27-prompt-variants/)
+for the saved runs, comparisons, and limits.
+
 The default local run uses temperature 0 and seed 42. To measure stochastic variation, use the
 same challenge, model and prompt with a non-zero temperature and different seeds. For example,
 run the same challenge with three seeds:

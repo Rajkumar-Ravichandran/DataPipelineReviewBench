@@ -29,6 +29,14 @@ The challenge, hidden answer key, prompt, raw responses, predictions, metrics, a
 are saved in
 [the 16-case evaluation bundle](docs/evaluations/qwen3.5-4b-v0.8.0-injection-pairs-20261227/).
 
+## Version 0.8.0 prompt-variant fit check
+
+Date: 2026-12-27. Two prompt variants were compared with the built-in prompt on the same
+16-case injection-pair challenge. The first variant lowered F1 from 0.333 to 0.167. The second
+matched F1 at 0.333. Both variants kept the clean-control alert rate at 8/8. The sample was used
+to inspect the baseline errors, so this is an exploratory fit check and not a held-out result.
+The built-in prompt remains unchanged. See the [full comparison and limits](docs/evaluations/2026-12-27-prompt-variants/).
+
 ## Version 0.6.0 exploratory local run
 
 Date: 2026-12-22. One local run used the 53-case v0.6.0 challenge, `qwen3.5:4b` (digest
