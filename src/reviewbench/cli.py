@@ -17,6 +17,7 @@ from reviewbench.core import (
 )
 from reviewbench.local_model import run_local_model
 from reviewbench.open_code_review import score_open_code_review
+from reviewbench.patch_verification import verify_patches
 from reviewbench.repeatability import analyze_repeatability
 from reviewbench.replicate_comparison import compare_replicates
 
@@ -32,6 +33,15 @@ def main(argv: list[str] | None = None) -> int:
     validate.add_argument("--root", type=Path, default=_default_root())
     verify = commands.add_parser("verify-cases", help="reproduce each defect and check its repair")
     verify.add_argument("--root", type=Path, default=_default_root())
+    verify_patches_parser = commands.add_parser(
+        "verify-patches",
+        help="run submitted source replacements in restricted Docker containers",
+    )
+    verify_patches_parser.add_argument("--challenge", type=Path, required=True)
+    verify_patches_parser.add_argument("--patches", type=Path, required=True)
+    verify_patches_parser.add_argument("--image", default="python:3.15-slim")
+    verify_patches_parser.add_argument("--timeout", type=float, default=5.0)
+    verify_patches_parser.add_argument("--out", type=Path, help="optional JSON output path")
     export = commands.add_parser("export", help="write a blind challenge without answer labels")
     export.add_argument("--root", type=Path, default=_default_root())
     export.add_argument("--out", type=Path, required=True)
@@ -94,6 +104,19 @@ def main(argv: list[str] | None = None) -> int:
             result = {"status": "valid", "catalog_version": manifest["catalog_version"], "cases": len(cases)}
         elif args.command == "verify-cases":
             result = verify_cases(args.root)
+        elif args.command == "verify-patches":
+            if args.out:
+                output_path = args.out.resolve()
+                challenge_path = args.challenge.resolve()
+                patches_path = args.patches.resolve()
+                if output_path.is_relative_to(challenge_path) or output_path.is_relative_to(patches_path):
+                    raise ReviewBenchError("patch report cannot overwrite challenge or patch inputs")
+            result = verify_patches(
+                args.challenge,
+                args.patches,
+                image=args.image,
+                timeout=args.timeout,
+            )
         elif args.command == "export":
             result = export_challenge(args.root, args.out)
         elif args.command == "run-local":
@@ -123,7 +146,8 @@ def main(argv: list[str] | None = None) -> int:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if getattr(args, "out", None) and args.command in {
-            "score", "score-open-code-review", "compare-runs", "compare-replicates", "analyze-repeatability"
+            "score", "score-open-code-review", "verify-patches", "compare-runs",
+            "compare-replicates", "analyze-repeatability"
         }:
             if args.command in {"compare-runs", "compare-replicates", "analyze-repeatability"}:
                 if args.command == "compare-runs":
