@@ -96,6 +96,14 @@ def _optional_count(value: Any, field: str) -> int | None:
     return value
 
 
+def _optional_text(value: Any, field: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ReviewBenchError(f"Open Code Review {field} must be non-empty text")
+    return value
+
+
 def _coverage_count(coverage: dict[str, Any], field: str) -> int | None:
     value = coverage.get(field)
     if value is None:
@@ -245,6 +253,20 @@ def score_open_code_review(
     if not isinstance(summary, dict):
         raise ReviewBenchError("Open Code Review result summary must be an object")
     files_reviewed = _optional_count(summary.get("files_reviewed"), "summary.files_reviewed")
+    summary_comments = _optional_count(summary.get("comments"), "summary.comments")
+    resource_usage: dict[str, int | str | None] = {
+        field: _optional_count(summary.get(field), f"summary.{field}")
+        for field in (
+            "total_tokens",
+            "input_tokens",
+            "output_tokens",
+            "cache_read_tokens",
+            "cache_write_tokens",
+        )
+    }
+    resource_usage["elapsed"] = _optional_text(
+        summary.get("elapsed"), "summary.elapsed"
+    )
     llm = result.get("llm", {})
     if llm is not None and not isinstance(llm, dict):
         raise ReviewBenchError("Open Code Review result llm must be an object")
@@ -280,7 +302,9 @@ def score_open_code_review(
             "provider": llm.get("provider"),
             "model": llm.get("model"),
             "reported_files_reviewed": files_reviewed,
+            "reported_summary_comment_count": summary_comments,
             "reported_comment_count": len(result["comments"]),
+            "reported_resource_usage": resource_usage,
             "warning_count": len(warnings),
             "manifest_coverage_counts": coverage_counts,
             "scored_source_comment_count": sum(len(items) for items in predictions.values()),

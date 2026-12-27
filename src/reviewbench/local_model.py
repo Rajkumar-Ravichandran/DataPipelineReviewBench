@@ -201,7 +201,7 @@ def run_local_model(challenge_dir: str | Path, output_dir: str | Path, model: st
                     body = json.loads(response.read().decode("utf-8"))
                 content = body["message"]["content"]
                 if not isinstance(content, str):
-                    raise ValueError("Ollama response content is not text")
+                    raise TypeError("Ollama response content must be text")
                 input_tokens = body.get("prompt_eval_count")
                 output_tokens = body.get("eval_count")
                 input_tokens = input_tokens if type(input_tokens) is int and input_tokens >= 0 else None

@@ -54,6 +54,14 @@ visible as counts and do not affect the source-span score. This makes the tool t
 OCR credentials or a hosted service. The feature does not reproduce Open Code Review's
 implementation.
 
+The current CLI output contract also reports aggregate total, input, output, and cached token
+counts, plus elapsed time. ReviewBench preserves those run-level values beside its span scores.
+This makes a basic quality-and-resource comparison possible from saved output. Missing values
+remain null, and ReviewBench does not estimate provider cost. Token totals can use different
+accounting rules across providers. The adapter still does not score finding categories or
+severity, and it does not measure model-call variance. See the
+[current CLI output contract](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/cli-reference.md#output).
+
 Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html),
 the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-skills#readme), and
 [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator). GitHub's API returned 5,101
