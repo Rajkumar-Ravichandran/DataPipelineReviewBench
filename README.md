@@ -111,6 +111,20 @@ reviewbench score --challenge /tmp/reviewbench-challenge \
   --out ./artifacts/report.json
 ```
 
+### Score Open Code Review JSON
+
+Save a result from Open Code Review with `ocr review --format json --output /tmp/ocr-result.json`. Then score its comments against a blind ReviewBench export:
+
+```sh
+reviewbench score-open-code-review \
+  --challenge /tmp/reviewbench-challenge \
+  --result /tmp/ocr-result.json \
+  --answer-key answers/gold.jsonl \
+  --out ./artifacts/open-code-review-span-score.json
+```
+
+ReviewBench reads the saved JSON file. It does not run Open Code Review or call a model. This score measures source-span overlap, precision, recall, exact span, and alerts on clean controls. It does not score defect type, severity, confidence, or suggestion quality. Comments on context files or files outside the challenge source set are counted, but they are not scored. Unlocalized and out-of-range source comments count as false positives. The output keeps review status and coverage counts. It drops comment text, model reasoning, source excerpts, and suggestions.
+
 Compare two runs on the same challenge and answer key. This command resamples paired cases
 within the positive and clean-control groups. It reports percentile intervals for precision,
 recall, F1, clean-control alert-rate, and confidence Brier-score differences:

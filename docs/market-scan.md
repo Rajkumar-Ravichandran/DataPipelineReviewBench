@@ -36,6 +36,24 @@ and reports seed-level intervals, while `compare-runs` retains case-sampling int
 paired runs are required before the comparison emits intervals. This evaluation does not prove
 that one skill catalog or prompt generalizes to other models or repositories.
 
+## Open Code Review result support, checked 2026-12-26
+
+A third-party daily tracker ranked [Alibaba Open Code Review](https://github.com/alibaba/open-code-review)
+second in its 2026-12-26 GitHub trending list and reported 469 stars gained that day. Star counts
+are a visibility signal, not proof of review quality. Open Code Review documents deterministic
+file selection, agent review, and JSON output with comment paths and source-line ranges. Its
+documented output does not include finding confidence. See the
+[CLI output contract](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/cli-reference.md#output)
+and the [daily trend snapshot](https://tcdock.com/en/trending).
+
+ReviewBench now accepts saved Open Code Review JSON. It scores line-span overlap on synthetic
+data-pipeline cases. The adapter also records status and coverage counts. It does not run the
+review tool, score defect categories or suggestions, or call a model. It drops comment text,
+source excerpts, and model reasoning. Comments on context files and out-of-scope paths remain
+visible as counts and do not affect the source-span score. This makes the tool testable without
+OCR credentials or a hosted service. The feature does not reproduce Open Code Review's
+implementation.
+
 Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html),
 the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-skills#readme), and
 [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator). GitHub's API returned 5,101
