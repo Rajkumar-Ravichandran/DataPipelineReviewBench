@@ -60,7 +60,13 @@ def _top_level_assertions(source: bytes, case_id: str) -> tuple[str, ...]:
 
 
 def _run_in_container(content: bytes, *, image: str, timeout: float) -> tuple[int, bool]:
-    with tempfile.TemporaryDirectory(prefix="reviewbench-patch-") as temporary:
+    # VM-backed Docker runtimes commonly share the user's home but not the
+    # host's system temporary directory. Keep the bind-mounted file in home so
+    # both native and VM-backed runtimes can resolve its path.
+    with tempfile.TemporaryDirectory(
+        prefix="reviewbench-patch-",
+        dir=Path.home(),
+    ) as temporary:
         source = Path(temporary) / "candidate.py"
         container_id_file = Path(temporary) / "container-id"
         source.write_bytes(content)

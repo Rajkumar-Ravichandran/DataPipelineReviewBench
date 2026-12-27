@@ -125,7 +125,8 @@ locally. The report records the image ID and registry digests for reproducibilit
 risk, but it is not a complete security boundary. Review patch code first. Use a disposable VM for
 code that you do not trust. The report keeps case IDs, patch hashes, exit codes, and pass or
 failure status. It does not keep stdout or stderr from patch code. A passing invariant is evidence
-for that synthetic case only.
+for that synthetic case only. Candidate files use a temporary directory under the current user's
+home so VM-backed Docker runtimes can mount them. The directory is removed after each case.
 
 This track measures repair execution separately from finding detection. It does not prove that a
 patch is correct beyond the case invariant, preserves behavior outside the fixture, or is safe for

@@ -73,6 +73,11 @@ class PatchVerificationTests(unittest.TestCase):
         self.assertEqual(result["docker_image_id"], "sha256:test")
         run_commands = [command for command in commands if command[1] == "run"]
         self.assertEqual(len(run_commands), result["negative_control_count"] + 1)
+        mount = run_commands[0][run_commands[0].index("--mount") + 1]
+        source_path = Path(
+            mount.removeprefix("type=bind,src=").split(",dst=", 1)[0]
+        )
+        self.assertTrue(source_path.is_relative_to(Path.home()))
         for option in (
             "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges", "--pids-limit=32", "--memory=128m",
