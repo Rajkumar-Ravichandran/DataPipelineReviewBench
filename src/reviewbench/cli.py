@@ -8,10 +8,17 @@ import sys
 from pathlib import Path
 
 from reviewbench.comparison import compare_run_metrics
-from reviewbench.core import ReviewBenchError, export_challenge, load_catalog, score_predictions, verify_cases
+from reviewbench.core import (
+    ReviewBenchError,
+    export_challenge,
+    load_catalog,
+    score_predictions,
+    verify_cases,
+)
 from reviewbench.local_model import run_local_model
-from reviewbench.replicate_comparison import compare_replicates
+from reviewbench.open_code_review import score_open_code_review
 from reviewbench.repeatability import analyze_repeatability
+from reviewbench.replicate_comparison import compare_replicates
 
 
 def _default_root() -> Path:
@@ -33,6 +40,14 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--predictions", type=Path, required=True)
     score.add_argument("--answer-key", type=Path, required=True)
     score.add_argument("--out", type=Path)
+    score_ocr = commands.add_parser(
+        "score-open-code-review",
+        help="score saved Open Code Review JSON comments by source-span localization",
+    )
+    score_ocr.add_argument("--challenge", type=Path, required=True)
+    score_ocr.add_argument("--result", type=Path, required=True, help="Open Code Review JSON result")
+    score_ocr.add_argument("--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl")
+    score_ocr.add_argument("--out", type=Path, help="optional JSON output path")
     compare = commands.add_parser(
         "compare-runs", help="compare two saved runs with paired bootstrap intervals"
     )
@@ -86,6 +101,14 @@ def main(argv: list[str] | None = None) -> int:
                 args.challenge, args.out, args.model, args.answer_key,
                 prompt_file=args.prompt_file, seed=args.seed, temperature=args.temperature,
             )
+        elif args.command == "score-open-code-review":
+            if args.out:
+                output_path = args.out.resolve()
+                challenge_path = args.challenge.resolve()
+                input_paths = (args.result.resolve(), args.answer_key.resolve(), challenge_path / "challenge.json")
+                if output_path in input_paths or output_path.is_relative_to(challenge_path):
+                    raise ReviewBenchError("score output cannot overwrite an input or a challenge file")
+            result = score_open_code_review(args.challenge, args.result, args.answer_key)
         elif args.command == "analyze-repeatability":
             result = analyze_repeatability(args.run_dirs)
         elif args.command == "compare-runs":
@@ -100,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if getattr(args, "out", None) and args.command in {
-            "score", "compare-runs", "compare-replicates", "analyze-repeatability"
+            "score", "score-open-code-review", "compare-runs", "compare-replicates", "analyze-repeatability"
         }:
             if args.command in {"compare-runs", "compare-replicates", "analyze-repeatability"}:
                 if args.command == "compare-runs":
