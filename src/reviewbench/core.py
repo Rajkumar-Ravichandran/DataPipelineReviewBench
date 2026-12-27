@@ -10,7 +10,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PROTOCOL_VERSION = 3
+PROTOCOL_VERSION = 4
+LIFECYCLE_STAGES = {
+    "business_metrics",
+    "data_pipeline",
+    "feature_engineering",
+    "lineage_governance",
+    "model_evaluation",
+    "model_training",
+}
 DEFECTS = {
     "target_leakage",
     "temporal_split",
@@ -147,9 +155,11 @@ def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]]
         case_id = case.get("case_id")
         if not isinstance(case_id, str) or not case_id or not isinstance(case.get("title"), str) or not isinstance(case.get("task"), str):
             raise ReviewBenchError("case ID must be a non-empty string")
-        required_case_fields = {"case_id", "title", "task", "source", "kind"}
+        required_case_fields = {"case_id", "title", "task", "source", "kind", "lifecycle_stage"}
         if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files", "tags"}:
             raise ReviewBenchError(f"public case fields are invalid: {case_id}")
+        if not isinstance(case["lifecycle_stage"], str) or case["lifecycle_stage"] not in LIFECYCLE_STAGES:
+            raise ReviewBenchError(f"invalid lifecycle stage: {case_id}")
         _validate_case_tags(case, case_id)
         if not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"invalid case kind: {case_id}")
@@ -415,9 +425,11 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
     ):
         raise ReviewBenchError("challenge case count or IDs are invalid")
     for case in cases:
-        required_case_fields = {"case_id", "title", "task", "source", "kind"}
+        required_case_fields = {"case_id", "title", "task", "source", "kind", "lifecycle_stage"}
         if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files", "tags"}:
             raise ReviewBenchError("challenge case fields are invalid")
+        if not isinstance(case["lifecycle_stage"], str) or case["lifecycle_stage"] not in LIFECYCLE_STAGES:
+            raise ReviewBenchError(f"challenge lifecycle stage is invalid: {case['case_id']}")
         _validate_case_tags(case, case.get("case_id", "unknown"))
         if not isinstance(case["title"], str) or not isinstance(case["task"], str) or not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
             raise ReviewBenchError(f"challenge case metadata is invalid: {case['case_id']}")
@@ -555,6 +567,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         per_case.append({
             "case_id": case_id,
             "kind": case_by_id[case_id]["kind"],
+            "lifecycle_stage": case_by_id[case_id]["lifecycle_stage"],
             "tags": case_by_id[case_id].get("tags", []),
             "gold_findings": len(gold_by_id[case_id]),
             "predicted_findings": len(predictions_by_id[case_id]),
@@ -574,41 +587,51 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     controls = [row for row in per_case if row["kind"] == "negative_control"]
     positive_detected = sum(row["source_span_hits"] > 0 for row in positives)
     controls_alerted = sum(row["predicted_findings"] > 0 for row in controls)
-    tagged_cases: dict[str, list[dict[str, Any]]] = {}
-    for row in per_case:
-        for tag in row["tags"]:
-            tagged_cases.setdefault(tag, []).append(row)
-    by_tag = {}
-    for tag, tagged_rows in sorted(tagged_cases.items()):
-        tag_tp = sum(row["true_positives"] for row in tagged_rows)
-        tag_fp = sum(row["false_positives"] for row in tagged_rows)
-        tag_fn = sum(row["false_negatives"] for row in tagged_rows)
-        tag_precision = tag_tp / (tag_tp + tag_fp) if tag_tp + tag_fp else 0.0
-        tag_recall = tag_tp / (tag_tp + tag_fn) if tag_tp + tag_fn else 0.0
-        tag_positives = [row for row in tagged_rows if row["kind"] == "positive"]
-        tag_controls = [row for row in tagged_rows if row["kind"] == "negative_control"]
-        by_tag[tag] = {
-            "case_count": len(tagged_rows),
-            "positive_case_count": len(tag_positives),
-            "negative_control_count": len(tag_controls),
-            "true_positives": tag_tp,
-            "false_positives": tag_fp,
-            "false_negatives": tag_fn,
-            "precision": tag_precision,
-            "recall": tag_recall,
+    def summarize_group(group_rows: list[dict[str, Any]]) -> dict[str, Any]:
+        group_tp = sum(row["true_positives"] for row in group_rows)
+        group_fp = sum(row["false_positives"] for row in group_rows)
+        group_fn = sum(row["false_negatives"] for row in group_rows)
+        group_precision = group_tp / (group_tp + group_fp) if group_tp + group_fp else 0.0
+        group_recall = group_tp / (group_tp + group_fn) if group_tp + group_fn else 0.0
+        group_positives = [row for row in group_rows if row["kind"] == "positive"]
+        group_controls = [row for row in group_rows if row["kind"] == "negative_control"]
+        return {
+            "case_count": len(group_rows),
+            "positive_case_count": len(group_positives),
+            "negative_control_count": len(group_controls),
+            "true_positives": group_tp,
+            "false_positives": group_fp,
+            "false_negatives": group_fn,
+            "precision": group_precision,
+            "recall": group_recall,
             "f1": (
-                2 * tag_precision * tag_recall / (tag_precision + tag_recall)
-                if tag_precision + tag_recall else 0.0
+                2 * group_precision * group_recall / (group_precision + group_recall)
+                if group_precision + group_recall else 0.0
             ),
             "positive_case_span_recall": (
-                sum(row["source_span_hits"] > 0 for row in tag_positives) / len(tag_positives)
-                if tag_positives else None
+                sum(row["source_span_hits"] > 0 for row in group_positives) / len(group_positives)
+                if group_positives else None
             ),
             "negative_control_alert_rate": (
-                sum(row["predicted_findings"] > 0 for row in tag_controls) / len(tag_controls)
-                if tag_controls else None
+                sum(row["predicted_findings"] > 0 for row in group_controls) / len(group_controls)
+                if group_controls else None
             ),
         }
+
+    tagged_cases: dict[str, list[dict[str, Any]]] = {}
+    staged_cases: dict[str, list[dict[str, Any]]] = {stage: [] for stage in LIFECYCLE_STAGES}
+    for row in per_case:
+        staged_cases[row["lifecycle_stage"]].append(row)
+        for tag in row["tags"]:
+            tagged_cases.setdefault(tag, []).append(row)
+    by_tag = {
+        tag: summarize_group(tagged_rows)
+        for tag, tagged_rows in sorted(tagged_cases.items())
+    }
+    by_lifecycle_stage = {
+        stage: summarize_group(staged_cases[stage])
+        for stage in sorted(staged_cases)
+    }
     by_defect = {}
     for defect, counts in by_defect_counts.items():
         family_precision = counts["true_positives"] / (
@@ -661,7 +684,14 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "confidence_calibration": confidence["calibration"],
         "confidence_risk_coverage": confidence["risk_coverage"],
         "by_defect": by_defect,
+        "by_lifecycle_stage": by_lifecycle_stage,
         "per_case": per_case,
         "by_tag": by_tag,
-        "limits": ["Synthetic benchmark cases only.", "Finding matching uses defect-family equality and source-span overlap.", "A score does not certify production safety or broad review quality."],
+        "limits": [
+            "Synthetic benchmark cases only.",
+            "Lifecycle metrics describe only the assigned cases in this release.",
+            "This release has no model-serving or live-monitoring cases.",
+            "Finding matching uses defect-family equality and source-span overlap.",
+            "A score does not certify production safety or broad review quality.",
+        ],
     }

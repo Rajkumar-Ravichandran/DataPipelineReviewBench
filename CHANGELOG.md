@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.10.0
+
+- Add one validated lifecycle-stage label to each case.
+- Report precision, recall, F1, positive-case span recall, and clean-control alert rate by stage.
+- Add explicit coverage limits for model serving and live monitoring.
+- Move the blind challenge protocol to version 4.
+
+## 0.9.0
+
+- Add semantic metric-contract cases and prompt-injection controls.
+- Add saved-run scoring, confidence diagnostics, and local patch verification.

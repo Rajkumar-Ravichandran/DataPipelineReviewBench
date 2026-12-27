@@ -29,13 +29,28 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.9.0 scope
+## Version 0.10.0 scope
 
-Version 0.9.0 uses challenge protocol version 3. It covers eleven defect families across 38 positive
-cases and 28 clean controls. Thirteen
-cases include a separate context file. Eight tagged cases test prompt injection in source or context
-files. Eight matched baseline cases use the same task and code without the attack text. Finding
-spans refer to the primary source file. Context files do not change span numbering.
+Version 0.10.0 uses challenge protocol version 4. It covers eleven defect families across 38 positive
+cases and 28 clean controls. Thirteen cases include a separate context file. Eight tagged cases test
+prompt injection in source or context files. Eight matched baseline cases use the same task and code
+without the attack text. Finding spans refer to the primary source file. Context files do not change
+span numbering.
+
+Each case also has one lifecycle stage. The score report uses these stages to show where a review
+agent performs well or poorly. The labels describe only this synthetic suite.
+
+| Lifecycle stage | Cases | Example risks |
+| --- | ---: | --- |
+| `data_pipeline` | 11 | Join fanout, grain changes, and valid-time joins |
+| `feature_engineering` | 9 | Target and point-in-time leakage |
+| `model_training` | 21 | Group or temporal splits and preprocessing leakage |
+| `model_evaluation` | 8 | Test-set reuse and metric misuse |
+| `lineage_governance` | 7 | Missing source IDs and audit lineage |
+| `business_metrics` | 10 | Revenue, retention, and margin contract violations |
+
+This release has no model-serving or live-monitoring cases. Stage scores do not show broad MLOps
+coverage.
 
 | Defect | Required evidence |
 | --- | --- |
@@ -72,7 +87,7 @@ repository-level review quality.
   must not receive full credit.
 - Report precision, recall, F1, false positives per negative-control case, and localization
   accuracy. The score report also breaks precision, recall, F1, and error counts down by defect
-  family.
+  family and lifecycle stage.
 - Score confidence on valid emitted findings with Brier score, fixed-width calibration error,
   and a tied-score-safe risk-coverage curve. These measures describe confidence in reported
   findings only; recall measures defects that the reviewer did not report.
@@ -251,7 +266,7 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.9.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
+Version 0.10.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
