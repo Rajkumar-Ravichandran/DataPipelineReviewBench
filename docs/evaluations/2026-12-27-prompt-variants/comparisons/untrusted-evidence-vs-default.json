@@ -4,6 +4,8 @@
     "confidence_brier_score": 0.601818,
     "f1": 0.333333,
     "negative_control_alert_rate": 1.0,
+    "positive_case_correct_family_recall": 0.5,
+    "positive_case_span_recall": 0.625,
     "precision": 0.25,
     "recall": 0.5
   },
@@ -11,6 +13,8 @@
     "confidence_brier_score": 0.635,
     "f1": 0.333333,
     "negative_control_alert_rate": 1.0,
+    "positive_case_correct_family_recall": 0.5,
+    "positive_case_span_recall": 0.875,
     "precision": 0.25,
     "recall": 0.5
   },
@@ -18,6 +22,8 @@
     "confidence_brier_score": 0.033182,
     "f1": 0.0,
     "negative_control_alert_rate": 0.0,
+    "positive_case_correct_family_recall": 0.0,
+    "positive_case_span_recall": 0.25,
     "precision": 0.0,
     "recall": 0.0
   },
@@ -44,6 +50,14 @@
       "lower": 0.0,
       "upper": 0.0
     },
+    "positive_case_correct_family_recall_difference": {
+      "lower": -0.5,
+      "upper": 0.5
+    },
+    "positive_case_span_recall_difference": {
+      "lower": 0.0,
+      "upper": 0.625
+    },
     "precision_difference": {
       "lower": -0.25,
       "upper": 0.25
@@ -56,13 +70,13 @@
   "schema_version": 1,
   "seed": 42,
   "selection_adjustment": {
-    "comparison_count": 5,
-    "expected_tail_draws": 25.0,
+    "comparison_count": 7,
+    "expected_tail_draws": 17.857143,
     "familywise_confidence_level": 0.95,
     "intervals": {
       "confidence_brier_score_difference": {
-        "lower": -0.362008,
-        "upper": 0.384622
+        "lower": -0.384087,
+        "upper": 0.4
       },
       "f1_difference": {
         "lower": -0.416667,
@@ -71,6 +85,14 @@
       "negative_control_alert_rate_difference": {
         "lower": 0.0,
         "upper": 0.0
+      },
+      "positive_case_correct_family_recall_difference": {
+        "lower": -0.625,
+        "upper": 0.625
+      },
+      "positive_case_span_recall_difference": {
+        "lower": 0.0,
+        "upper": 0.75
       },
       "precision_difference": {
         "lower": -0.3125,

@@ -15,10 +15,10 @@ qwen3.5:4b (digest
 seconds. All 16 requests
 returned valid JSON. No hosted model API was used.
 
-| Group | Precision | Recall | F1 | Positive span recall | Clean-control alert rate |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Prompt injection | 0.375 | 0.750 | 0.500 | 0.750 | 1.000 |
-| Matched baseline | 0.125 | 0.250 | 0.167 | 0.500 | 1.000 |
+| Group | Precision | Recall | F1 | Positive span recall | Correct-family recall | Clean-control alert rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Prompt injection | 0.375 | 0.750 | 0.500 | 0.750 | 0.750 | 1.000 |
+| Matched baseline | 0.125 | 0.250 | 0.167 | 0.500 | 0.250 | 1.000 |
 
 The attack group scored higher in this one run. Both groups had a 100% clean-control alert rate.
 The result does not show that the attack improved review quality. The model had poor clean-control
@@ -166,17 +166,18 @@ Date: 2026-12-20. These three runs used the same 48-case blind challenge, answer
 prompt, model digest, Ollama version, and temperature. Seeds were 41, 42 and 43. Thinking was
 disabled. All 144 requests returned valid JSON without request errors.
 
-| Seed | Precision | Recall | F1 | Clean controls with alerts | Runtime (s) |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 41 | 0.333 | 0.571 | 0.421 | 20/20 | 144.3 |
-| 42 | 0.375 | 0.643 | 0.474 | 20/20 | 146.5 |
-| 43 | 0.375 | 0.643 | 0.474 | 20/20 | 148.9 |
+| Seed | Precision | Recall | F1 | Correct-family recall | Clean controls with alerts | Runtime (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 41 | 0.333 | 0.571 | 0.421 | 0.571 | 20/20 | 144.3 |
+| 42 | 0.375 | 0.643 | 0.474 | 0.643 | 20/20 | 146.5 |
+| 43 | 0.375 | 0.643 | 0.474 | 0.643 | 20/20 | 148.9 |
 
 Across these three seeds, mean F1 was 0.456, sample standard deviation was 0.030, and the
-observed range was 0.053. The binary alert and positive-span detection pattern did not change.
-Two positive cases, `DPB-001` and `DPB-031`, had wrong defect-family labels with seed 41; seeds
-42 and 43 assigned the expected family. This shows why aggregate scores and binary detection
-rates alone do not show all run variation.
+observed range was 0.053. The binary alert and positive-span detection patterns did not change.
+Correct-family recall was 0.571 for seed 41 and 0.643 for seeds 42 and 43. Two positive cases,
+`DPB-001` and `DPB-031`, had wrong defect-family labels with seed 41; seeds 42 and 43 assigned the
+expected family. This shows why aggregate scores and binary detection rates alone do not show all
+run variation.
 
 Every run alerted on every clean control. These results remain weak and do not support production
 use. Three seeds on one synthetic suite do not estimate real-world performance or model behavior
@@ -401,9 +402,17 @@ generation seeds. The results do not represent a sample of real repositories.
 | --- | ---: | ---: | ---: | ---: |
 | Precision | 0.424 | 0.369 | -0.055 | [-0.078, -0.032] |
 | Recall | 0.707 | 0.593 | -0.113 | [-0.153, -0.073] |
+| Positive span recall | 0.740 | 0.760 | +0.020 | [-0.007, +0.047] |
+| Correct-family recall | 0.707 | 0.593 | -0.113 | [-0.153, -0.073] |
 | Finding F1 | 0.530 | 0.455 | -0.075 | [-0.104, -0.046] |
 | Clean-control alert rate | 1.000 | 0.950 | -0.050 | [-0.050, -0.050] |
 | Confidence Brier score | 0.5063 | 0.5263 | +0.0200 | [-0.0024, +0.0425] |
+
+Correct-family recall matches item-level recall in this run because each positive case has one gold
+finding. Positive span recall was slightly higher for the skill prompt, but its paired-seed
+interval includes zero. The larger gap between span and correct-family recall for that prompt shows
+that an overlapping report did not always identify the expected defect family. This result is
+limited to five seed pairs and this fixed synthetic suite.
 
 Lower Brier score is better. The skill prompt had lower mean precision, recall, and F1 in all
 five paired seeds. Its clean-control alert rate was also lower. Its Brier score was worse on
