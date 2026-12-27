@@ -1,6 +1,6 @@
 # Market scan and scope check
 
-Checked on 2026-12-22. This note records the adjacent projects that affect the benchmark
+Checked on 2026-12-26. This note records the adjacent projects that affect the benchmark
 design. Star counts change. They are not evidence of product quality.
 
 ## Related projects
@@ -17,6 +17,29 @@ design. Star counts change. They are not evidence of product quality.
 | [leakage-detection-bench](https://github.com/initiative1972/leakage-detection-bench) | Thirty-six ML task specifications with leakage detection, type, and localization scoring | Leakage reasoning is already covered at the task-specification level. A code benchmark must use executable pipeline behavior to add value. |
 | [Context Mode](https://github.com/mksglu/context-mode) | Local tool-output reduction with a [66-scenario benchmark](https://github.com/mksglu/context-mode/blob/main/bench/README.md) and repeated-run summaries | Measure answer and evidence quality with context savings. Do not use byte reduction alone as a quality score. |
 | [AgenticDataBench](https://github.com/AgenticDataBench/AgenticDataBench) | Broad data-science agent tasks and skills | Workflow breadth is useful, but it does not replace executable checks for specific pipeline defects. |
+| [Google Research Harness²](https://github.com/google-research/harness2) | Recursive harness refinement through benchmark-task evidence | ReviewBench evaluated and rejected a three-pass inference adaptation. A closer fit would optimize prompts or harnesses across tasks with held-out cases. |
+
+The Dec 26 GitHub trend roundup listed Alibaba Open Code Review among the rising repositories.
+Its JSON result includes reported token usage and elapsed time. ReviewBench now retains these
+values as reported metadata and does not infer API prices. The same scan found Harness² as a
+fast-growing research project. An initial three-pass inference adaptation was evaluated and
+rejected because it lowered F1 and recall on the local model. The upstream Harness² method
+refines agent harnesses across tasks. It is not a three-pass inference recipe. See the
+[fit check](evaluations/2026-12-27-harness2-fit-check.md) for measured results and limits.
+
+Sources checked on 2026-12-26 include the [GitHub trend roundup](https://tcdock.com/en/trending),
+[Alibaba Open Code Review](https://github.com/alibaba/open-code-review), its
+[CLI output reference](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/cli-reference.md#output),
+and the [Harness² repository](https://github.com/google-research/harness2). Star and trend
+counts change and do not establish quality.
+
+The [weekly trending snapshot updated on 2026-12-27](https://github.com/YunhaoDou/github-weekly-trending)
+listed Harness² at +3,219 stars and NVIDIA garak at +2,811 for the week. garak separates
+probes, detectors, generators, and harnesses. Its probe groups include prompt injection and
+data leakage. This suggests a future ReviewBench case family for hostile instructions inside
+code or context files, with explicit checks that the hidden answer key stays private. This
+change does not add those cases. A useful case family needs paired positive and clean-control
+examples and a clear score for instruction-following failures.
 
 The [weekly trending snapshot for 2026-12-20](https://tierlist.tech/daily/) lists Context Mode
 with about 5,515 stars gained that week. This is a third-party tracker estimate, not a measure

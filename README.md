@@ -161,6 +161,9 @@ incomplete usage record from appearing to be a lower-cost run.
 
 See the [v0.4.0 local Qwen pilot](RESULTS.md#version-040-context-case-pilot) for a saved
 50-case run and its full artifact bundle. It is one run and has weak clean-control performance.
+An initial three-pass adaptation inspired by Harness² performed worse than one pass on all
+57 current cases. The code was removed. See the [fit check](docs/evaluations/2026-12-27-harness2-fit-check.md)
+for the measured results and limits.
 
 The default local run uses temperature 0 and seed 42. To measure stochastic variation, use the
 same challenge, model and prompt with a non-zero temperature and different seeds. For example,
