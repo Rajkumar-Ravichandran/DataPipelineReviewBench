@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Report positive-case span recall and correct-family recall in score, paired comparison, and repeatability output.
+
 ## 0.10.0
 
 - Add one validated lifecycle-stage label to each case.

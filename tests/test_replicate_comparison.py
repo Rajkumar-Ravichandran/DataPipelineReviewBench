@@ -24,6 +24,7 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
             "true_positives": 1,
             "false_positives": 0,
             "false_negatives": 0,
+            "source_span_hits": 1,
             "confidence_outcomes": [{"confidence": 0.9, "correct": True}],
         },
         {
@@ -34,6 +35,7 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
             "true_positives": int(positive_hit),
             "false_positives": 0,
             "false_negatives": int(not positive_hit),
+            "source_span_hits": int(positive_hit),
             "confidence_outcomes": (
                 [{"confidence": 0.8, "correct": True}] if positive_hit else []
             ),
@@ -46,6 +48,7 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
             "true_positives": 0,
             "false_positives": int(negative_alert),
             "false_negatives": 0,
+            "source_span_hits": 0,
             "confidence_outcomes": (
                 [{"confidence": 0.7, "correct": False}] if negative_alert else []
             ),
@@ -58,6 +61,7 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
             "true_positives": 0,
             "false_positives": 0,
             "false_negatives": 0,
+            "source_span_hits": 0,
             "confidence_outcomes": [],
         },
     ]
@@ -117,8 +121,16 @@ class ReplicateComparisonTests(unittest.TestCase):
         self.assertEqual(first["seeds"], [1, 2, 3, 4, 5])
         self.assertEqual(first["replicate_count"], 5)
         self.assertEqual(first["baseline_mean"]["f1"], 0.666667)
+        self.assertEqual(first["baseline_mean"]["positive_case_span_recall"], 0.5)
+        self.assertEqual(first["candidate_mean"]["positive_case_span_recall"], 0.8)
         self.assertEqual(first["candidate_mean"]["negative_control_alert_rate"], 0.1)
         self.assertEqual(first["candidate_minus_baseline_mean"]["f1"], 0.16)
+        self.assertEqual(first["baseline_mean"]["positive_case_correct_family_recall"], 0.5)
+        self.assertEqual(first["candidate_mean"]["positive_case_correct_family_recall"], 0.8)
+        self.assertEqual(
+            first["candidate_minus_baseline_mean"]["positive_case_correct_family_recall"],
+            0.3,
+        )
         self.assertEqual(first["selection_adjustment"]["status"], "evaluated")
         self.assertEqual(len(first["paired_seed_differences"]["f1"]), 5)
         self.assertIn("confidence_brier_score", first["baseline_mean"])
@@ -196,6 +208,7 @@ class ReplicateComparisonTests(unittest.TestCase):
             true_positives=0,
             false_positives=1,
             false_negatives=0,
+            source_span_hits=0,
             confidence_outcomes=[{"confidence": 0.9, "correct": False}],
         )
         metrics["true_positives"] -= 1

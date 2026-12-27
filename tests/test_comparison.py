@@ -14,16 +14,17 @@ def _metrics(candidate: bool = False) -> dict:
     cases = [
         {"case_id": "p1", "kind": "positive", "gold_findings": 1,
          "predicted_findings": 1, "true_positives": 1, "false_positives": 0,
-         "false_negatives": 0},
+         "false_negatives": 0, "source_span_hits": 1},
         {"case_id": "p2", "kind": "positive", "gold_findings": 1,
          "predicted_findings": 1 if candidate else 0, "true_positives": int(candidate),
-         "false_positives": 0, "false_negatives": int(not candidate)},
+         "false_positives": 0, "false_negatives": int(not candidate),
+         "source_span_hits": int(candidate)},
         {"case_id": "n1", "kind": "negative_control", "gold_findings": 0,
          "predicted_findings": 0, "true_positives": 0, "false_positives": 0,
-         "false_negatives": 0},
+         "false_negatives": 0, "source_span_hits": 0},
         {"case_id": "n2", "kind": "negative_control", "gold_findings": 0,
          "predicted_findings": 0, "true_positives": 0, "false_positives": 0,
-         "false_negatives": 0},
+         "false_negatives": 0, "source_span_hits": 0},
     ]
     return {
         "protocol_version": 1,
@@ -60,6 +61,17 @@ class RunComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(first["candidate_minus_baseline"]["f1"], 1 / 3, places=6)
         self.assertEqual(first["baseline"]["precision"], 1.0)
         self.assertEqual(first["candidate"]["recall"], 1.0)
+        self.assertEqual(first["baseline"]["positive_case_span_recall"], 0.5)
+        self.assertEqual(first["candidate"]["positive_case_span_recall"], 1.0)
+        self.assertEqual(first["baseline"]["positive_case_correct_family_recall"], 0.5)
+        self.assertEqual(first["candidate"]["positive_case_correct_family_recall"], 1.0)
+        self.assertEqual(
+            first["candidate_minus_baseline"]["positive_case_correct_family_recall"], 0.5
+        )
+        self.assertIn(
+            "positive_case_correct_family_recall_difference",
+            first["paired_bootstrap_95_percent_interval"],
+        )
         recall_interval = first["paired_bootstrap_95_percent_interval"]["recall_difference"]
         self.assertLessEqual(recall_interval["lower"], 0.5)
         self.assertGreaterEqual(recall_interval["upper"], 0.5)
@@ -78,12 +90,36 @@ class RunComparisonTests(unittest.TestCase):
         self.assertTrue(any("model-run variability" in item for item in first["limits"]))
         self.assertEqual(first["selection_adjustment"]["status"], "insufficient_resamples")
 
+    def test_paired_comparison_separates_overlapping_span_from_correct_family(self) -> None:
+        baseline = _metrics()
+        wrong_family_case = baseline["per_case"][1]
+        wrong_family_case.update(
+            predicted_findings=1,
+            false_positives=1,
+            source_span_hits=1,
+        )
+        baseline["false_positives"] += 1
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=500, seed=11)
+
+        self.assertEqual(report["baseline"]["positive_case_span_recall"], 1.0)
+        self.assertEqual(report["baseline"]["positive_case_correct_family_recall"], 0.5)
+        self.assertEqual(report["candidate"]["positive_case_span_recall"], 1.0)
+        self.assertEqual(report["candidate"]["positive_case_correct_family_recall"], 1.0)
+        self.assertEqual(
+            report["candidate_minus_baseline"]["positive_case_span_recall"], 0.0
+        )
+        self.assertEqual(
+            report["candidate_minus_baseline"]["positive_case_correct_family_recall"], 0.5
+        )
+
     def test_reports_familywise_adjusted_intervals_when_draws_are_sufficient(self) -> None:
         report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=10_000, seed=11)
 
         adjustment = report["selection_adjustment"]
         self.assertEqual(adjustment["status"], "evaluated")
-        self.assertEqual(adjustment["comparison_count"], 4)
+        self.assertEqual(adjustment["comparison_count"], 6)
         self.assertGreaterEqual(adjustment["expected_tail_draws"], 10)
         for metric, pointwise in report["paired_bootstrap_95_percent_interval"].items():
             adjusted = adjustment["intervals"][metric]
@@ -139,6 +175,15 @@ class RunComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ReviewBenchError, "case_count"):
             compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
 
+    def test_rejects_impossible_span_hit_counts(self) -> None:
+        for case_index, hit_count in ((0, 2), (2, 1)):
+            with self.subTest(case_index=case_index):
+                candidate = _metrics(candidate=True)
+                candidate["per_case"][case_index]["source_span_hits"] = hit_count
+                self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+                with self.assertRaisesRegex(ReviewBenchError, "source_span_hits"):
+                    compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
+
     def test_rejects_aggregate_counts_that_disagree_with_case_records(self) -> None:
         candidate = _metrics(candidate=True)
         candidate["false_positives"] = 1
@@ -184,7 +229,7 @@ class RunComparisonTests(unittest.TestCase):
         self.assertEqual(report["candidate_minus_baseline"]["confidence_brier_score"], -0.03)
         self.assertEqual(report["confidence_brier_valid_draws"], 10_000)
         self.assertEqual(report["selection_adjustment"]["status"], "evaluated")
-        self.assertEqual(report["selection_adjustment"]["comparison_count"], 5)
+        self.assertEqual(report["selection_adjustment"]["comparison_count"], 7)
         interval = report["paired_bootstrap_95_percent_interval"][
             "confidence_brier_score_difference"
         ]

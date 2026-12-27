@@ -78,7 +78,7 @@ and reports seed-level intervals, while `compare-runs` retains case-sampling int
 paired runs are required before the comparison emits intervals. This evaluation does not prove
 that one skill catalog or prompt generalizes to other models or repositories.
 
-## Open Code Review result support, checked 2026-12-26
+## Open Code Review result support, checked 2026-12-27
 
 A third-party daily tracker ranked [Alibaba Open Code Review](https://github.com/alibaba/open-code-review)
 second in its 2026-12-26 GitHub trending list and reported 469 stars gained that day. Star counts
@@ -95,6 +95,12 @@ source excerpts, and model reasoning. Comments on context files and out-of-scope
 visible as counts and do not affect the source-span score. This makes the tool testable without
 OCR credentials or a hosted service. The feature does not reproduce Open Code Review's
 implementation.
+
+The new family-correct case recall closes a scoring gap for line-level review outputs. Span recall
+answers whether a report overlaps a defect. Family-correct recall answers whether at least one
+overlapping report also names the correct defect family. The distinction is available in
+single-run, paired-run, and repeated-seed reports. It does not change item-level precision, recall,
+or F1.
 
 The current CLI output contract also reports aggregate total, input, output, and cached token
 counts, plus elapsed time. ReviewBench preserves those run-level values beside its span scores.

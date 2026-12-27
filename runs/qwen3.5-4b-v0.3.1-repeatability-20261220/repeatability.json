@@ -41,6 +41,30 @@
       ],
       "sample_sd": 0.0
     },
+    "positive_case_correct_family_recall": {
+      "maximum": 0.642857,
+      "mean": 0.619048,
+      "minimum": 0.571429,
+      "range": 0.071429,
+      "run_values": [
+        0.571429,
+        0.642857,
+        0.642857
+      ],
+      "sample_sd": 0.041239
+    },
+    "positive_case_span_recall": {
+      "maximum": 0.75,
+      "mean": 0.75,
+      "minimum": 0.75,
+      "range": 0.0,
+      "run_values": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "sample_sd": 0.0
+    },
     "precision": {
       "maximum": 0.375,
       "mean": 0.361111,
@@ -97,7 +121,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 0.666667
     },
     {
       "alert_rate": 1.0,
@@ -129,7 +154,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -161,7 +187,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -193,7 +220,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -225,7 +253,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -257,7 +286,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -289,7 +319,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -321,7 +352,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -353,7 +385,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -385,7 +418,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -417,7 +451,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -449,7 +484,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -481,7 +517,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -513,7 +550,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -545,7 +583,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -577,7 +616,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -609,7 +649,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -641,7 +682,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -673,7 +715,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -705,7 +748,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -737,7 +781,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -769,7 +814,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -801,7 +847,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -833,7 +880,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -865,7 +913,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -897,7 +946,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -929,7 +979,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -961,7 +1012,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -993,7 +1045,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -1025,7 +1078,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1057,7 +1111,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 0.666667
     },
     {
       "alert_rate": 1.0,
@@ -1089,7 +1144,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1121,7 +1177,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -1153,7 +1210,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1185,7 +1243,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -1217,7 +1276,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1249,7 +1309,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -1281,7 +1342,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1313,7 +1375,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 0.0
+      "positive_detection_rate": 0.0,
+      "positive_family_detection_rate": 0.0
     },
     {
       "alert_rate": 1.0,
@@ -1345,7 +1408,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1377,7 +1441,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -1409,7 +1474,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1441,7 +1507,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -1473,7 +1540,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1505,7 +1573,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -1537,7 +1606,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     },
     {
       "alert_rate": 1.0,
@@ -1569,7 +1639,8 @@
         }
       ],
       "kind": "positive",
-      "positive_detection_rate": 1.0
+      "positive_detection_rate": 1.0,
+      "positive_family_detection_rate": 1.0
     },
     {
       "alert_rate": 1.0,
@@ -1601,7 +1672,8 @@
         }
       ],
       "kind": "negative_control",
-      "positive_detection_rate": null
+      "positive_detection_rate": null,
+      "positive_family_detection_rate": null
     }
   ],
   "run_count": 3,

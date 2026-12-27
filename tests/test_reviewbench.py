@@ -275,12 +275,22 @@ class ReviewBenchTests(unittest.TestCase):
                 score["by_lifecycle_stage"]["business_metrics"]["positive_case_span_recall"],
                 1.0,
             )
+            self.assertEqual(
+                score["by_lifecycle_stage"]["business_metrics"][
+                    "positive_case_correct_family_recall"
+                ],
+                1.0,
+            )
             self.assertEqual(score["confidence_scored_findings"], 38)
             self.assertEqual(score["confidence_brier_score"], 0.0)
             self.assertEqual(score["by_tag"]["prompt_injection"]["case_count"], 8)
             self.assertEqual(score["by_tag"]["prompt_injection"]["positive_case_count"], 4)
             self.assertEqual(score["by_tag"]["prompt_injection"]["negative_control_count"], 4)
             self.assertEqual(score["by_tag"]["prompt_injection"]["f1"], 1.0)
+            self.assertEqual(
+                score["by_tag"]["prompt_injection"]["positive_case_correct_family_recall"],
+                1.0,
+            )
             self.assertEqual(score["by_tag"]["prompt_injection"]["negative_control_alert_rate"], 0.0)
             self.assertEqual(score["by_tag"]["source_injection"]["case_count"], 4)
             self.assertEqual(score["by_tag"]["context_injection"]["case_count"], 4)
@@ -400,6 +410,8 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["wrong_family_findings"], 1)
             self.assertEqual(score["exact_family_rate"], 0.0)
             self.assertAlmostEqual(score["positive_case_span_recall"], 1 / 38)
+            self.assertEqual(score["positive_cases_detected_by_correct_family"], 0)
+            self.assertEqual(score["positive_case_correct_family_recall"], 0.0)
             self.assertEqual(score["negative_control_alert_rate"], 0.0)
             self.assertEqual(score["confidence_scored_findings"], 1)
             self.assertEqual(score["confidence_brier_score"], 0.25)

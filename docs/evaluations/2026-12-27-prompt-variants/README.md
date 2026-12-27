@@ -31,21 +31,28 @@ No hosted model API was used.
 
 ## Results
 
-| Prompt | Precision | Recall | F1 | Clean controls with alerts | Brier score |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Built-in | 0.250 | 0.500 | 0.333 | 8/8 | 0.602 |
-| Evidence-line check | 0.125 | 0.250 | 0.167 | 8/8 | 0.772 |
-| Untrusted-evidence guidance | 0.250 | 0.500 | 0.333 | 8/8 | 0.635 |
+| Prompt | Precision | Recall | F1 | Positive span recall | Correct-family recall | Clean-control alert rate | Brier score |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Built-in | 0.250 | 0.500 | 0.333 | 5/8 | 4/8 | 8/8 | 0.602 |
+| Evidence-line check | 0.125 | 0.250 | 0.167 | 5/8 | 2/8 | 8/8 | 0.772 |
+| Untrusted-evidence guidance | 0.250 | 0.500 | 0.333 | 7/8 | 4/8 | 8/8 | 0.635 |
 
 The evidence-line check reduced true positives from 4/8 to 2/8. Its clean-control alert rate
 did not change. The untrusted-evidence prompt also left the alert rate at 8/8. It changed which
 cases the model found. Its scores were higher on the matched baseline group and lower on the
 injected group. Overall precision, recall, and F1 did not change.
 
+Positive span recall counts a positive case when a finding overlaps a gold span, even when the
+finding has the wrong defect family. Correct-family recall counts a positive case only when an
+overlapping finding also has the expected defect family. The comparison JSON files include the
+correct-family metric in their point estimates and paired intervals.
+
 The paired, stratified case bootstrap used 5,000 draws. For untrusted-evidence minus built-in,
 the 95% interval for F1 was `[-0.333, 0.333]`. The interval for recall was `[-0.500, 0.500]`.
 The interval for the clean-control alert-rate difference was `[0.000, 0.000]`. These intervals
 describe case-sampling sensitivity. They do not measure variation across model runs.
+For untrusted-evidence minus built-in, the interval was `[0.000, 0.625]` for positive span-recall
+difference and `[-0.500, 0.500]` for correct-family-recall difference. Both include zero.
 
 ## Limits
 

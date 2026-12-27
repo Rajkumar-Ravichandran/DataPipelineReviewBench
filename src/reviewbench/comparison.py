@@ -27,7 +27,7 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
     result: dict[str, dict[str, Any]] = {}
     required = {
         "case_id", "kind", "gold_findings", "predicted_findings",
-        "true_positives", "false_positives", "false_negatives",
+        "true_positives", "false_positives", "false_negatives", "source_span_hits",
     }
     for row in rows:
         if not isinstance(row, dict) or not required.issubset(row):
@@ -45,8 +45,13 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
             raise ReviewBenchError("positive per_case records need gold findings")
         if row["kind"] == "negative_control" and row["gold_findings"] != 0:
             raise ReviewBenchError("negative-control per_case records cannot have gold findings")
+        if row["source_span_hits"] > row["predicted_findings"] or row["source_span_hits"] > row["gold_findings"]:
+            raise ReviewBenchError(
+                "per_case source_span_hits cannot exceed prediction or gold finding counts"
+            )
         if row["kind"] == "negative_control" and (
-            row["true_positives"] != 0 or row["false_negatives"] != 0
+            row["true_positives"] != 0
+            or row["false_negatives"] != 0
         ):
             raise ReviewBenchError(
                 "negative-control per_case records cannot have true positives or false negatives"
@@ -115,10 +120,15 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, float | None]:
     )
     controls = [row for row in rows if row["kind"] == "negative_control"]
     alert_rate = sum(row["predicted_findings"] > 0 for row in controls) / len(controls)
+    positives = [row for row in rows if row["kind"] == "positive"]
+    span_recall = sum(row["source_span_hits"] > 0 for row in positives) / len(positives)
+    family_correct_rate = sum(row["true_positives"] > 0 for row in positives) / len(positives)
     scores: dict[str, float | None] = {
         "precision": precision,
         "recall": recall,
         "f1": f1,
+        "positive_case_span_recall": span_recall,
+        "positive_case_correct_family_recall": family_correct_rate,
         "negative_control_alert_rate": alert_rate,
     }
     if rows and all("confidence_outcomes" in row for row in rows):
