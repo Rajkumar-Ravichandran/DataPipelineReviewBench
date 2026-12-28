@@ -16,6 +16,17 @@ from .core import (
 )
 
 MAX_RESULT_BYTES = 10 * 1024 * 1024
+OCR_CATEGORIES = (
+    "bug",
+    "security",
+    "performance",
+    "maintainability",
+    "test",
+    "style",
+    "documentation",
+    "other",
+)
+OCR_SEVERITIES = ("critical", "high", "medium", "low")
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -135,6 +146,38 @@ def _code_comment_failure_count(result: dict[str, Any]) -> int | None:
         failures["code_comment"],
         "tool_calls.failure_by_tool.code_comment",
     )
+
+
+def _reported_label_counts(
+    comments: list[Any], field: str, allowed_values: tuple[str, ...]
+) -> dict[str, Any]:
+    """Count documented review labels without retaining untrusted raw values."""
+    counts = {value: 0 for value in allowed_values}
+    missing = unrecognized = invalid_type = empty = 0
+    for comment in comments:
+        if not isinstance(comment, dict) or field not in comment or comment[field] is None:
+            missing += 1
+            continue
+        value = comment[field]
+        if not isinstance(value, str):
+            invalid_type += 1
+            continue
+        if not value.strip():
+            empty += 1
+            continue
+        if value not in counts:
+            unrecognized += 1
+            continue
+        counts[value] += 1
+    recognized = sum(counts.values())
+    return {
+        "recognized_counts": counts,
+        "recognized_count": recognized,
+        "missing_count": missing,
+        "empty_count": empty,
+        "unrecognized_count": unrecognized,
+        "invalid_type_count": invalid_type,
+    }
 
 
 def score_open_code_review(
@@ -305,10 +348,19 @@ def score_open_code_review(
     }
     warnings = result.get("warnings", [])
     code_comment_failure_count = _code_comment_failure_count(result)
+    finding_metadata = {
+        "comment_count": len(result["comments"]),
+        "category": _reported_label_counts(
+            result["comments"], "category", OCR_CATEGORIES
+        ),
+        "severity": _reported_label_counts(
+            result["comments"], "severity", OCR_SEVERITIES
+        ),
+    }
 
     return {
         "schema_version": 1,
-        "evaluation": "source-span localization only; defect family, severity, confidence, and suggestion quality are not scored",
+        "evaluation": "source-span localization only; label counts describe reported metadata and do not score its correctness",
         "review_run": {
             "status": result["status"],
             "review_status": result.get("review_status"),
@@ -319,6 +371,7 @@ def score_open_code_review(
             "reported_summary_comment_count": summary_comments,
             "reported_comment_count": len(result["comments"]),
             "code_comment_tool_failure_count": code_comment_failure_count,
+            "finding_metadata": finding_metadata,
             "reported_resource_usage": resource_usage,
             "warning_count": len(warnings),
             "manifest_coverage_counts": coverage_counts,
@@ -344,6 +397,8 @@ def score_open_code_review(
         "per_case": per_case,
         "limits": [
             "The score checks whether comments overlap a labelled source span. It does not score the comment's meaning or defect-family label.",
+            "Category and severity counts describe labels supplied by Open Code Review. They do not establish whether those labels are correct.",
+            "Missing, empty, invalid-type, and unrecognized category or severity values are counted without retaining their raw text.",
             "Comments on context files and files outside the challenge source set are counted but are not scored.",
             "Open Code Review does not provide finding confidence in its documented JSON output, so confidence calibration is not measured.",
             "The benchmark uses synthetic data-pipeline cases and does not prove review quality on production repositories.",

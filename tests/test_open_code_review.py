@@ -137,6 +137,95 @@ class OpenCodeReviewTests(unittest.TestCase):
             self.assertEqual(score["false_positives"], 1)
             self.assertEqual(score["false_negatives"], 37)
 
+    def test_reported_category_and_severity_counts_are_separate_and_private(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            comments = [
+                {"path": "README.md", "category": "bug", "severity": "critical"},
+                {
+                    "path": "README.md",
+                    "category": "security",
+                    "severity": "info-private-marker",
+                },
+                {
+                    "path": "README.md",
+                    "category": {"private": "category-marker"},
+                    "severity": 7,
+                },
+                {"path": "README.md", "category": "", "severity": None},
+                {"path": "README.md"},
+            ]
+            result_path = self._write_result(
+                temporary,
+                {"status": "complete", "comments": comments},
+            )
+
+            score = score_open_code_review(
+                challenge,
+                result_path,
+                ROOT / "answers" / "gold.jsonl",
+            )
+
+            metadata = score["review_run"]["finding_metadata"]
+            self.assertEqual(metadata["comment_count"], 5)
+            self.assertEqual(
+                metadata["category"],
+                {
+                    "recognized_counts": {
+                        "bug": 1,
+                        "security": 1,
+                        "performance": 0,
+                        "maintainability": 0,
+                        "test": 0,
+                        "style": 0,
+                        "documentation": 0,
+                        "other": 0,
+                    },
+                    "recognized_count": 2,
+                    "missing_count": 1,
+                    "empty_count": 1,
+                    "unrecognized_count": 0,
+                    "invalid_type_count": 1,
+                },
+            )
+            self.assertEqual(
+                metadata["severity"],
+                {
+                    "recognized_counts": {
+                        "critical": 1,
+                        "high": 0,
+                        "medium": 0,
+                        "low": 0,
+                    },
+                    "recognized_count": 1,
+                    "missing_count": 2,
+                    "empty_count": 0,
+                    "unrecognized_count": 1,
+                    "invalid_type_count": 1,
+                },
+            )
+            rendered = json.dumps(score)
+            self.assertNotIn("info-private-marker", rendered)
+            self.assertNotIn("category-marker", rendered)
+
+    def test_reported_metadata_is_missing_when_omitted(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(
+                temporary,
+                {"status": "complete", "comments": [{"path": "README.md"}]},
+            )
+
+            score = score_open_code_review(
+                challenge,
+                result_path,
+                ROOT / "answers" / "gold.jsonl",
+            )
+
+            metadata = score["review_run"]["finding_metadata"]
+            self.assertEqual(metadata["category"]["missing_count"], 1)
+            self.assertEqual(metadata["severity"]["missing_count"], 1)
+
     def test_partial_review_status_and_coverage_are_preserved(self):
         with tempfile.TemporaryDirectory() as temporary:
             challenge, _cases = self._challenge(temporary)
