@@ -158,6 +158,14 @@ This track measures repair execution separately from finding detection. It does 
 patch is correct beyond the case invariant, preserves behavior outside the fixture, or is safe for
 production. See the [fit check and limits](docs/evaluations/2026-12-27-repair-verification-track.md).
 
+For each submitted patch, the report also gives before-and-after source-shape measures: bytes,
+lines, function count, branch points, maximum function length, and exact duplicate function bodies.
+These deterministic measures can show structural changes when tests pass. They are descriptive
+signals, not a maintainability score or a pass/fail gate. They cover only the primary Python source
+file. Recent research also shows that passing tests alone does not establish maintainability
+([ReviewBench-M](https://arxiv.org/abs/2612.07307)).
+See [metric definitions and limits](docs/static-quality-metrics.md).
+
 ### Verify Open Code Review suggestions
 
 The saved Open Code Review JSON can also be checked as a repair proposal. ReviewBench accepts a

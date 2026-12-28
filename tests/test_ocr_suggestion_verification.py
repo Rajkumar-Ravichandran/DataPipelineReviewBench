@@ -199,6 +199,10 @@ class OpenCodeReviewSuggestionVerificationTests(unittest.TestCase):
         self.assertEqual(report["verification"]["positive_repair_pass_count"], 1)
         self.assertEqual(report["verification"]["positive_patch_count"], 1)
         self.assertEqual(report["verification"]["negative_control_regression_count"], 0)
+        self.assertEqual(
+            report["case_results"][0]["static_quality"]["scope"],
+            "primary Python source file",
+        )
         self.assertGreater(len(commands), 1)
 
     def test_cli_writes_report_and_blocks_overwriting_result(self):

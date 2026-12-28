@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Include descriptive before-and-after Python source-shape metrics in patch verification reports.
 - Score primary finding locations from SARIF 2.1.0 exports without retaining finding text or fix contents.
 - Compare confidence Brier scores by predicted defect family with case-clustered bootstrap intervals.
 - Record per-case confidence outcomes by predicted defect so score reports can support this analysis.

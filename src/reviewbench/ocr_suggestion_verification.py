@@ -169,6 +169,7 @@ def verify_open_code_review_suggestions(
         row["patch_sha256"] = verified["patch_sha256"]
         row["invariant_preserved"] = verified.get("invariant_preserved")
         row["container_exit_code"] = verified.get("container_exit_code")
+        row["static_quality"] = verified.get("static_quality")
 
     return {
         "format": "data-pipeline-reviewbench-open-code-review-suggestion-verification",
