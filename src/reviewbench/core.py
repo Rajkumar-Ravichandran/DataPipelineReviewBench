@@ -542,6 +542,9 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     tp = fp = fn = exact_span = span_aligned = wrong_family = 0
     invalid = 0
     confidence_outcomes: list[tuple[float, bool]] = []
+    confidence_by_defect: dict[str, list[tuple[float, bool]]] = {
+        defect: [] for defect in sorted(DEFECTS)
+    }
     by_defect_counts = {defect: {"true_positives": 0, "false_positives": 0, "false_negatives": 0}
                         for defect in sorted(DEFECTS)}
     per_case = []
@@ -585,6 +588,10 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             for prediction_index, prediction in enumerate(valid_predictions)
         ]
         confidence_outcomes.extend(case_confidence_outcomes)
+        for prediction_index, prediction in enumerate(valid_predictions):
+            confidence_by_defect[prediction["defect"]].append(
+                case_confidence_outcomes[prediction_index]
+            )
         unmatched_prediction_indexes = [
             index for index in range(len(valid_predictions)) if index not in matched_predictions
         ]
@@ -711,6 +718,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             **counts,
             "support": counts["true_positives"] + counts["false_negatives"],
             "predicted": counts["true_positives"] + counts["false_positives"],
+            "confidence": _confidence_metrics(confidence_by_defect[defect]),
             "precision": family_precision,
             "recall": family_recall,
             "f1": (

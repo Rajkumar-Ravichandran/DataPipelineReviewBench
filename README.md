@@ -93,8 +93,9 @@ repository-level review quality.
   accuracy. The score report separates positive-case span recall from family-correct detection,
   and breaks core metrics down by defect family and lifecycle stage.
 - Score confidence on valid emitted findings with Brier score, fixed-width calibration error,
-  and a tied-score-safe risk-coverage curve. These measures describe confidence in reported
-  findings only; recall measures defects that the reviewer did not report.
+  and a tied-score-safe risk-coverage curve. Report these measures overall and by predicted
+  defect family. These measures describe confidence in reported findings only; recall measures
+  defects that the reviewer did not report.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
 - Report quality by validated case tag, including prompt-injection controls.

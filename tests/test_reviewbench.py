@@ -402,6 +402,10 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["by_defect"]["lineage_loss"]["support"], 4)
             self.assertEqual(score["by_defect"]["point_in_time_leakage"]["support"], 1)
             self.assertEqual(score["by_defect"]["semantic_contract_violation"]["support"], 5)
+            self.assertEqual(
+                sum(row["confidence"]["n"] for row in score["by_defect"].values()),
+                score["confidence_scored_findings"],
+            )
             self.assertEqual(sum(row["true_positives"] for row in score["by_defect"].values()), score["true_positives"])
             self.assertEqual(sum(row["false_positives"] for row in score["by_defect"].values()), score["false_positives"])
             self.assertEqual(sum(row["false_negatives"] for row in score["by_defect"].values()), score["false_negatives"])
@@ -421,7 +425,7 @@ class ReviewBenchTests(unittest.TestCase):
                     "summary": "Correct finding with low confidence.", "confidence": 0.1,
                 }]},
                 {"case_id": negative["case_id"], "findings": [{
-                    "case_id": negative["case_id"], "defect": "target_leakage",
+                    "case_id": negative["case_id"], "defect": gold_finding["defect"],
                     "start_line": 1, "end_line": len(negative_source.splitlines()),
                     "summary": "False finding with high confidence.", "confidence": 0.9,
                 }]},
@@ -445,6 +449,19 @@ class ReviewBenchTests(unittest.TestCase):
             )
             self.assertAlmostEqual(score["confidence_brier_score"], 0.81)
             self.assertAlmostEqual(score["confidence_calibration"]["expected_calibration_error"], 0.9)
+            family_confidence = score["by_defect"][gold_finding["defect"]]["confidence"]
+            self.assertEqual(family_confidence["n"], 2)
+            self.assertAlmostEqual(family_confidence["brier_score"], 0.81)
+            self.assertAlmostEqual(
+                family_confidence["calibration"]["expected_calibration_error"], 0.9
+            )
+            self.assertAlmostEqual(
+                family_confidence["risk_coverage"]["area_under_risk_coverage"], 0.75
+            )
+            self.assertEqual(score["by_defect"]["join_fanout"]["confidence"]["n"], 0)
+            self.assertIsNone(
+                score["by_defect"]["join_fanout"]["confidence"]["brier_score"]
+            )
             negative_stage = negative["lifecycle_stage"]
             negative_stage_controls = sum(
                 case["kind"] == "negative_control" and case["lifecycle_stage"] == negative_stage
@@ -511,8 +528,11 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(score["confidence_scored_findings"], 1)
             self.assertEqual(score["confidence_brier_score"], 0.25)
             self.assertEqual(score["by_defect"]["group_split"]["false_positives"], 1)
+            self.assertEqual(score["by_defect"]["group_split"]["confidence"]["n"], 1)
+            self.assertEqual(score["by_defect"]["group_split"]["confidence"]["brier_score"], 0.25)
             self.assertGreater(score["by_defect"]["label_leakage"]["false_negatives"], 0)
             self.assertEqual(score["by_defect"]["target_leakage"]["false_positives"], 1)
+            self.assertEqual(score["by_defect"]["target_leakage"]["confidence"]["n"], 0)
             self.assertEqual(sum(row["true_positives"] for row in score["by_defect"].values()), score["true_positives"])
             self.assertEqual(sum(row["false_positives"] for row in score["by_defect"].values()), score["false_positives"])
             self.assertEqual(sum(row["false_negatives"] for row in score["by_defect"].values()), score["false_negatives"])
