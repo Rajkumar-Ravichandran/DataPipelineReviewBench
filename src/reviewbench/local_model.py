@@ -45,6 +45,7 @@ Choose the most specific defect ID from these definitions:
 - evaluation_contamination: test outcomes affect threshold selection, tuning, or model choice.
 - lineage_loss: a requested result cannot be traced to its contributing source records after a transformation.
 - semantic_contract_violation: a calculation contradicts an explicit business formula or definition in a separate context file. Use this only when that file provides the required meaning. Use metric_misuse for a task-level decision objective. Use lineage_loss for missing source identifiers.
+- training_serving_skew: prediction-time feature order, preprocessing, or missing-value handling differs from the representation used to train the model.
 Do not report a suspected defect when the code does not support it.
 """
 

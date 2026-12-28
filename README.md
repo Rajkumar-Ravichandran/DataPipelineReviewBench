@@ -31,10 +31,10 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.11.0 scope
+## Version 0.12.0 scope
 
-Version 0.11.0 uses challenge protocol version 5. It covers eleven defect families across 38 positive
-cases and 28 clean controls. Thirteen cases include a separate context file. Eight cases test prompt
+Version 0.12.0 uses challenge protocol version 6. It covers twelve defect families across 41 positive
+cases and 31 clean controls. Thirteen cases include a separate context file. Eight cases test prompt
 injection in source or context files. Eight matched baseline cases use the same task and code without
 the attack text. Exported challenges omit case titles, lifecycle stages, case kinds, and evaluation
 tags. The separate answer key contains these labels for scoring. Finding spans refer to the primary
@@ -49,12 +49,13 @@ not part of the exported challenge and must not be bundled with a blind review a
 | `data_pipeline` | 6 | 5 | 11 | Join fanout, grain changes, and valid-time joins |
 | `feature_engineering` | 6 | 3 | 9 | Target and point-in-time leakage |
 | `model_training` | 12 | 9 | 21 | Group or temporal splits and preprocessing leakage |
+| `model_serving` | 3 | 3 | 6 | Feature order, fitted transforms, and missing-value handling |
 | `model_evaluation` | 5 | 3 | 8 | Test-set reuse and metric misuse |
 | `lineage_governance` | 4 | 3 | 7 | Missing source IDs and audit lineage |
 | `business_metrics` | 5 | 5 | 10 | Revenue, retention, and margin contract violations |
 
-This release has no model-serving or live-monitoring cases. Stage scores do not show broad MLOps
-coverage.
+This release adds focused model-serving consistency cases. It does not cover live monitoring,
+deployment infrastructure, or broad MLOps workflows. Stage scores do not show broad MLOps coverage.
 
 | Defect | Required evidence |
 | --- | --- |
@@ -63,6 +64,7 @@ coverage.
 | Point-in-time leakage | A feature uses an event that occurred after the row's prediction time |
 | Group leakage | Rows from one entity or exact duplicate group occur in both train and test |
 | Preprocessing leakage | Imputation or scaling is fitted before the split |
+| Training-serving skew | Prediction-time feature order or preprocessing differs from training |
 | Join fanout | A many-to-many join changes the unit-of-analysis count |
 | Label leakage | A non-target proxy or post-outcome field reveals the label |
 | Metric misuse | A metric or aggregation hides class imbalance or duplicates |
@@ -340,7 +342,7 @@ metrics. Treat them as exploratory variation on this fixed suite. Older runs wit
 report the stage breakdown as unavailable. Runs with labels but no answer key report it as
 unverified. The command rejects partial, inconsistent, or answer-key-mismatched stage labels.
 
-Version 0.11.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
+Version 0.12.0 has 41 positive cases and 31 negative controls. Thirteen cases require context from a
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
