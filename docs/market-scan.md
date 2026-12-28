@@ -18,6 +18,17 @@ labels against the answer key saved with each run. It reports pointwise seed int
 unadjusted exploratory results. This adds diagnostic depth to the fixed synthetic suite; it does
 not reproduce a full tracing or evaluation platform.
 
+## Hybrid code-review growth, checked 2026-12-28
+
+The [Dec. 28 GitHub trend archive](https://ageshio.dev/archive/2026-12-28/) lists
+[alibaba/open-code-review](https://github.com/alibaba/open-code-review) with 2,532 new stars that
+day. Its repository describes a hybrid design with deterministic checks, an LLM agent, and
+line-level comments. ReviewBench already imports its JSON result and scores source-span overlap.
+That format does not provide per-finding confidence. This change therefore adds Brier score,
+calibration error, and risk-coverage results by predicted defect family for compatible review
+outputs that do include confidence. It does not infer confidence for Open Code Review or score a
+finding's semantic explanation.
+
 ## Repository-grounded MLOps evaluation, checked 2026-12-27
 
 [MLOps-Bench](https://arxiv.org/abs/2610.23506) evaluates repository-native lifecycle changes

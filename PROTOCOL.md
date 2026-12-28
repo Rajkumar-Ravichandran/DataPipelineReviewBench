@@ -82,7 +82,12 @@ rejects partial labels, labels that differ between paired runs, and labels that 
 answer key.
 
 Confidence values are validated and retained in input records. They do not change the primary
-score. Calibration claims require a separate, sufficiently large evaluation.
+score. The report gives Brier score, equal-width-bin calibration error, and tied-score-safe
+risk-coverage results for all valid predicted findings and separately for each predicted defect
+family. A wrong-family prediction is an incorrect confidence outcome for the family it names.
+Missed gold findings have no confidence value and do not enter these metrics. A family with no
+valid predictions has no confidence estimate. These descriptive results can be unstable for small
+groups; they do not establish calibration on production code.
 
 ## Reproducibility and limits
 
