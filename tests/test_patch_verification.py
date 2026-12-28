@@ -12,6 +12,7 @@ from unittest.mock import patch
 from reviewbench.cli import main
 from reviewbench.core import ReviewBenchError, export_challenge
 from reviewbench.patch_verification import _RUNNER, verify_patches
+from reviewbench.static_quality import compare_python_sources, measure_python_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,6 +76,14 @@ class PatchVerificationTests(unittest.TestCase):
         self.assertEqual(result["positive_repair_pass_rate"], 1.0)
         self.assertEqual(result["negative_control_pass_count"], result["negative_control_count"])
         self.assertEqual(result["negative_control_regression_count"], 0)
+        row = next(row for row in result["results"] if row["case_id"] == "DPB-001")
+        self.assertEqual(row["static_quality"]["scope"], "primary Python source file")
+        self.assertEqual(
+            row["static_quality"]["after"]["source_lines"],
+            row["static_quality"]["before"]["source_lines"] - 1,
+        )
+        self.assertEqual(row["static_quality"]["delta"]["source_lines"], -1)
+        self.assertIn("not a quality score", row["static_quality"]["interpretation"])
         self.assertTrue(result["network_disabled"])
         self.assertEqual(result["docker_image_id"], "sha256:test")
         run_commands = [command for command in commands if command[1] == "run"]
@@ -164,6 +173,29 @@ class PatchVerificationTests(unittest.TestCase):
         self.assertEqual(result["positive_patch_count"], 0)
         self.assertIsNone(result["positive_repair_pass_rate"])
         self.assertEqual(result["results"][0]["status"], "not_submitted")
+
+    def test_static_metrics_count_branches_and_exact_duplicate_bodies(self):
+        source = (
+            b"def first(value):\n"
+            b"    if value and value > 0:\n"
+            b"        return value\n"
+            b"    return 0\n"
+            b"\n"
+            b"def second(value):\n"
+            b"    if value and value > 0:\n"
+            b"        return value\n"
+            b"    return 0\n"
+        )
+        metrics = measure_python_source(source)
+        self.assertEqual(metrics["function_count"], 2)
+        self.assertEqual(metrics["branch_points"], 4)
+        self.assertEqual(metrics["max_function_lines"], 4)
+        self.assertEqual(metrics["exact_duplicate_function_bodies"], 1)
+
+    def test_static_metrics_return_no_candidate_metrics_for_invalid_python(self):
+        comparison = compare_python_sources(b"value = 1\n", b"def broken(:\n")
+        self.assertIsNone(comparison["after"])
+        self.assertIsNone(comparison["delta"])
 
     def test_rejects_symlink_and_oversized_patch(self):
         source = ROOT / "answers/repairs/DPB-001.py"

@@ -18,6 +18,7 @@ from reviewbench.core import (
     _sha256,
     _validate_challenge,
 )
+from reviewbench.static_quality import compare_python_sources
 
 _MAX_PATCH_BYTES = 256 * 1024
 _RUNNER = """import subprocess, sys
@@ -246,6 +247,7 @@ def verify_patches(
             continue
 
         original_assertions = _top_level_assertions(original, case_id)
+        static_quality = compare_python_sources(original, candidate)
         try:
             candidate_assertions = _top_level_assertions(candidate, case_id)
         except ReviewBenchError:
@@ -266,6 +268,7 @@ def verify_patches(
                 "invariant_preserved": False,
                 "container_exit_code": None,
                 "timed_out": False,
+                "static_quality": static_quality,
             })
             continue
 
@@ -297,6 +300,7 @@ def verify_patches(
             "invariant_preserved": True,
             "container_exit_code": return_code,
             "timed_out": timed_out,
+            "static_quality": static_quality,
         })
 
     return {
