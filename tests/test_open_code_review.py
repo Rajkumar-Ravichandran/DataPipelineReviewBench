@@ -67,6 +67,14 @@ class OpenCodeReviewTests(unittest.TestCase):
             self.assertEqual(score["exact_span_rate"], 1.0)
             self.assertEqual(score["review_run"]["status"], "complete")
             self.assertEqual(score["review_run"]["reported_files_reviewed"], 57)
+            self.assertEqual(
+                score["review_run"]["finding_metadata"]["existing_code"]["present_count"],
+                len(comments),
+            )
+            self.assertEqual(
+                score["review_run"]["finding_metadata"]["suggestion_code"]["present_count"],
+                len(comments),
+            )
             rendered = json.dumps(score)
             for marker in (
                 "private-comment-marker",
@@ -225,6 +233,36 @@ class OpenCodeReviewTests(unittest.TestCase):
             metadata = score["review_run"]["finding_metadata"]
             self.assertEqual(metadata["category"]["missing_count"], 1)
             self.assertEqual(metadata["severity"]["missing_count"], 1)
+
+    def test_code_field_coverage_counts_shape_without_retaining_code(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(temporary, {
+                "status": "complete",
+                "comments": [
+                    {"path": "README.md", "existing_code": "secret-source-marker", "suggestion_code": "secret-fix-marker"},
+                    {"path": "README.md", "existing_code": "  ", "suggestion_code": ""},
+                    {"path": "README.md", "existing_code": 7},
+                    {"path": "README.md"},
+                ],
+            })
+
+            score = score_open_code_review(
+                challenge, result_path, ROOT / "answers" / "gold.jsonl"
+            )
+
+            metadata = score["review_run"]["finding_metadata"]
+            self.assertEqual(
+                metadata["existing_code"],
+                {"present_count": 1, "missing_count": 1, "empty_count": 1, "invalid_type_count": 1},
+            )
+            self.assertEqual(
+                metadata["suggestion_code"],
+                {"present_count": 1, "missing_count": 2, "empty_count": 1, "invalid_type_count": 0},
+            )
+            rendered = json.dumps(score)
+            self.assertNotIn("secret-source-marker", rendered)
+            self.assertNotIn("secret-fix-marker", rendered)
 
     def test_partial_review_status_and_coverage_are_preserved(self):
         with tempfile.TemporaryDirectory() as temporary:

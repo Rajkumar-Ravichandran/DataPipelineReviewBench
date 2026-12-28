@@ -180,6 +180,28 @@ def _reported_label_counts(
     }
 
 
+def _reported_text_field_counts(comments: list[Any], field: str) -> dict[str, int]:
+    """Report presence of code fields without retaining their contents."""
+    present = missing = empty = invalid_type = 0
+    for comment in comments:
+        if not isinstance(comment, dict) or field not in comment or comment[field] is None:
+            missing += 1
+            continue
+        value = comment[field]
+        if not isinstance(value, str):
+            invalid_type += 1
+        elif not value.strip():
+            empty += 1
+        else:
+            present += 1
+    return {
+        "present_count": present,
+        "missing_count": missing,
+        "empty_count": empty,
+        "invalid_type_count": invalid_type,
+    }
+
+
 def score_open_code_review(
     challenge_dir: str | Path,
     result_path: str | Path,
@@ -356,6 +378,12 @@ def score_open_code_review(
         "severity": _reported_label_counts(
             result["comments"], "severity", OCR_SEVERITIES
         ),
+        "existing_code": _reported_text_field_counts(
+            result["comments"], "existing_code"
+        ),
+        "suggestion_code": _reported_text_field_counts(
+            result["comments"], "suggestion_code"
+        ),
     }
 
     return {
@@ -398,6 +426,7 @@ def score_open_code_review(
         "limits": [
             "The score checks whether comments overlap a labelled source span. It does not score the comment's meaning or defect-family label.",
             "Category and severity counts describe labels supplied by Open Code Review. They do not establish whether those labels are correct.",
+            "Existing-code and suggested-code counts measure field availability only. They do not measure patch correctness, safety, or usefulness.",
             "Missing, empty, invalid-type, and unrecognized category or severity values are counted without retaining their raw text.",
             "Comments on context files and files outside the challenge source set are counted but are not scored.",
             "Open Code Review does not provide finding confidence in its documented JSON output, so confidence calibration is not measured.",
