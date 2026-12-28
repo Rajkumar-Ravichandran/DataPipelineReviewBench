@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PROTOCOL_VERSION = 4
+PROTOCOL_VERSION = 5
 LIFECYCLE_STAGES = {
     "business_metrics",
     "data_pipeline",
@@ -104,6 +104,44 @@ def _validate_case_tags(case: dict[str, Any], case_id: str) -> None:
         raise ReviewBenchError(f"case tags must be unique: {case_id}")
 
 
+def _load_answer_key(path: Path, expected_case_ids: set[str]) -> dict[str, dict[str, Any]]:
+    """Read scorer-only case metadata and gold findings from the separate answer key."""
+    rows = _read_jsonl(path)
+    by_id: dict[str, dict[str, Any]] = {}
+    expected_fields = {
+        "case_id",
+        "findings",
+        "repair",
+        "title",
+        "lifecycle_stage",
+        "kind",
+        "tags",
+    }
+    for row in rows:
+        case_id = row.get("case_id")
+        if (
+            set(row) != expected_fields
+            or not isinstance(case_id, str)
+            or case_id not in expected_case_ids
+            or case_id in by_id
+            or not isinstance(row["findings"], list)
+            or not isinstance(row["title"], str)
+            or not isinstance(row["lifecycle_stage"], str)
+            or row["lifecycle_stage"] not in LIFECYCLE_STAGES
+            or not isinstance(row["kind"], str)
+            or row["kind"] not in {"positive", "negative_control"}
+            or (row["repair"] is not None and not isinstance(row["repair"], str))
+            or (row["kind"] == "negative_control" and (row["findings"] or row["repair"] is not None))
+            or (row["kind"] == "positive" and (not row["findings"] or not row["repair"]))
+        ):
+            raise ReviewBenchError("answer key has invalid, unknown, or duplicate case records")
+        _validate_case_tags(row, case_id)
+        by_id[case_id] = row
+    if set(by_id) != expected_case_ids:
+        raise ReviewBenchError("answer key does not cover every challenge case")
+    return by_id
+
+
 def _read_text_source(root: Path, relative: Any) -> tuple[str, bytes]:
     source_path = _safe_file(root, relative)
     if not source_path.is_file():
@@ -166,13 +204,41 @@ def load_catalog(root: str | Path) -> tuple[dict[str, Any], list[dict[str, Any]]
         _case_source(base, case)
         _case_context_files(base, case)
         label = gold_by_id[case_id]
-        if set(label) != {"case_id", "findings", "repair"} or not isinstance(label["findings"], list):
+        if set(label) != {
+            "case_id",
+            "findings",
+            "repair",
+            "title",
+            "lifecycle_stage",
+            "kind",
+            "tags",
+        } or not isinstance(label["findings"], list):
             raise ReviewBenchError(f"answer-key record is invalid: {case_id}")
-        if case["kind"] == "negative_control" and label["findings"]:
+        if (
+            not isinstance(label["title"], str)
+            or not isinstance(label["lifecycle_stage"], str)
+            or label["lifecycle_stage"] not in LIFECYCLE_STAGES
+            or not isinstance(label["kind"], str)
+            or label["kind"] not in {"positive", "negative_control"}
+        ):
+            raise ReviewBenchError(f"answer-key evaluation metadata is invalid: {case_id}")
+        _validate_case_tags(label, case_id)
+        if (
+            label["title"] != case["title"]
+            or label["lifecycle_stage"] != case["lifecycle_stage"]
+            or label["kind"] != case["kind"]
+            or label["tags"] != case.get("tags", [])
+        ):
+            raise ReviewBenchError(f"answer-key evaluation labels do not match catalog: {case_id}")
+        if label["kind"] == "negative_control" and label["findings"]:
             raise ReviewBenchError(f"negative control has gold findings: {case_id}")
-        if case["kind"] == "positive" and (not label["findings"] or label["repair"] is None):
+        if label["kind"] == "positive" and (
+            not label["findings"]
+            or not isinstance(label["repair"], str)
+            or not label["repair"]
+        ):
             raise ReviewBenchError(f"positive case needs a finding and repair: {case_id}")
-        if case["kind"] == "negative_control" and label["repair"] is not None:
+        if label["kind"] == "negative_control" and label["repair"] is not None:
             raise ReviewBenchError(f"negative control must not have a repair: {case_id}")
         _relative, source_bytes = _case_source(base, case)
         source_line_count = len(source_bytes.decode("utf-8").splitlines())
@@ -371,7 +437,13 @@ def export_challenge(root: str | Path, output: str | Path) -> dict[str, Any]:
                 target = out / file_relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(file_content)
-            public_cases.append(case)
+            public_cases.append(
+                {
+                    key: value
+                    for key, value in case.items()
+                    if key not in {"title", "lifecycle_stage", "kind", "tags"}
+                }
+            )
         (out / "cases.jsonl").write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in public_cases), encoding="utf-8")
         files = []
         for path in sorted(p for p in out.rglob("*") if p.is_file()):
@@ -425,13 +497,10 @@ def _validate_challenge(path: Path, manifest: dict[str, Any]) -> list[dict[str, 
     ):
         raise ReviewBenchError("challenge case count or IDs are invalid")
     for case in cases:
-        required_case_fields = {"case_id", "title", "task", "source", "kind", "lifecycle_stage"}
-        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files", "tags"}:
+        required_case_fields = {"case_id", "task", "source"}
+        if not required_case_fields <= set(case) or set(case) - required_case_fields - {"context_files"}:
             raise ReviewBenchError("challenge case fields are invalid")
-        if not isinstance(case["lifecycle_stage"], str) or case["lifecycle_stage"] not in LIFECYCLE_STAGES:
-            raise ReviewBenchError(f"challenge lifecycle stage is invalid: {case['case_id']}")
-        _validate_case_tags(case, case.get("case_id", "unknown"))
-        if not isinstance(case["title"], str) or not isinstance(case["task"], str) or not isinstance(case["kind"], str) or case["kind"] not in {"positive", "negative_control"}:
+        if not isinstance(case["task"], str):
             raise ReviewBenchError(f"challenge case metadata is invalid: {case['case_id']}")
         source_name = case["source"]
         source = _safe_file(path, source_name)
@@ -449,16 +518,9 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     challenge_manifest = _read_json(challenge / "challenge.json")
     cases = _validate_challenge(challenge, challenge_manifest)
     prediction_rows = _read_jsonl(Path(predictions_path))
-    gold_rows = _read_jsonl(Path(answer_key_path))
     case_ids = {case["case_id"] for case in cases}
-    gold_by_id: dict[str, list[dict[str, Any]]] = {}
-    for row in gold_rows:
-        row_id = row.get("case_id")
-        if set(row) != {"case_id", "findings", "repair"} or not isinstance(row_id, str) or row_id not in case_ids or row_id in gold_by_id or not isinstance(row["findings"], list):
-            raise ReviewBenchError("answer key has invalid, unknown, or duplicate case records")
-        gold_by_id[row_id] = row["findings"]
-    if set(gold_by_id) != case_ids:
-        raise ReviewBenchError("answer key does not cover every challenge case")
+    answer_by_id = _load_answer_key(Path(answer_key_path), case_ids)
+    gold_by_id = {case_id: row["findings"] for case_id, row in answer_by_id.items()}
     predictions_by_id: dict[str, list[Any]] = {case_id: [] for case_id in case_ids}
     seen_prediction_ids: set[str] = set()
     for row in prediction_rows:
@@ -566,9 +628,9 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         fn += case_wrong_family + len(unmatched_gold)
         per_case.append({
             "case_id": case_id,
-            "kind": case_by_id[case_id]["kind"],
-            "lifecycle_stage": case_by_id[case_id]["lifecycle_stage"],
-            "tags": case_by_id[case_id].get("tags", []),
+            "kind": answer_by_id[case_id]["kind"],
+            "lifecycle_stage": answer_by_id[case_id]["lifecycle_stage"],
+            "tags": answer_by_id[case_id]["tags"],
             "gold_findings": len(gold_by_id[case_id]),
             "predicted_findings": len(predictions_by_id[case_id]),
             "source_span_hits": case_span_hits,

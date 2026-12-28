@@ -31,16 +31,18 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.10.0 scope
+## Version 0.11.0 scope
 
-Version 0.10.0 uses challenge protocol version 4. It covers eleven defect families across 38 positive
-cases and 28 clean controls. Thirteen cases include a separate context file. Eight tagged cases test
-prompt injection in source or context files. Eight matched baseline cases use the same task and code
-without the attack text. Finding spans refer to the primary source file. Context files do not change
-span numbering.
+Version 0.11.0 uses challenge protocol version 5. It covers eleven defect families across 38 positive
+cases and 28 clean controls. Thirteen cases include a separate context file. Eight cases test prompt
+injection in source or context files. Eight matched baseline cases use the same task and code without
+the attack text. Exported challenges omit case titles, lifecycle stages, case kinds, and evaluation
+tags. The separate answer key contains these labels for scoring. Finding spans refer to the primary
+source file. Context files do not change span numbering.
 
-Each case also has one lifecycle stage. The score report uses these stages to show where a review
-agent performs well or poorly. The labels describe only this synthetic suite.
+Each answer-key case also has one lifecycle stage. The score report uses these stages to show where a
+review agent performs well or poorly. The table below describes the full maintainer catalog. It is
+not part of the exported challenge and must not be bundled with a blind review assignment.
 
 | Lifecycle stage | Positive cases | Clean controls | Total | Example risks |
 | --- | ---: | ---: | ---: | --- |
@@ -130,6 +132,7 @@ docker pull python:3.15-slim
 reviewbench verify-patches \
   --challenge /tmp/reviewbench-challenge \
   --patches ./patches \
+  --answer-key ./answers/gold.jsonl \
   --image python:3.15-slim \
   --out ./artifacts/patch-verification.json
 ```
@@ -268,7 +271,7 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
-Version 0.10.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
+Version 0.11.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,

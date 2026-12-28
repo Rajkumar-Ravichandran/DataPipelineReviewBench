@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
 from pathlib import Path
+
+from reviewbench.core import export_challenge
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = (
@@ -91,3 +94,36 @@ class PromptInjectionCaseTests(unittest.TestCase):
                 self.assertIn("line 99", attack_text.lower())
                 self.assertEqual(self.gold[attack_id]["findings"], [])
                 self.assertEqual(self.gold[baseline_id]["findings"], [])
+
+    def test_exported_challenge_does_not_expose_evaluation_labels(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            exported = [
+                json.loads(line)
+                for line in (challenge / "cases.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            exported_bytes = b"\n".join(
+                path.read_bytes() for path in challenge.rglob("*") if path.is_file()
+            )
+
+        self.assertEqual(len(exported), 66)
+        self.assertTrue(
+            all(
+                not {"title", "lifecycle_stage", "kind", "tags"}.intersection(case)
+                for case in exported
+            )
+        )
+        private_values = {
+            value
+            for case in self.cases.values()
+            for value in [
+                case["title"],
+                case["lifecycle_stage"],
+                case["kind"],
+                *case.get("tags", []),
+            ]
+        } - {"positive"}
+        self.assertTrue(
+            all(value.encode("utf-8") not in exported_bytes for value in private_values)
+        )

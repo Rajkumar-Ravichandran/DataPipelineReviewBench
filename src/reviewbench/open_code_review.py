@@ -8,9 +8,9 @@ from typing import Any
 
 from .core import (
     ReviewBenchError,
+    _load_answer_key,
     _maximum_span_matching,
     _read_json,
-    _read_jsonl,
     _validate_challenge,
     _validate_finding,
 )
@@ -156,19 +156,11 @@ def score_open_code_review(
         start, end = _line_span(comment)
         predictions[case_id].append({"start_line": start, "end_line": end})
 
-    gold_rows = _read_jsonl(Path(answer_key_path))
     expected_ids = set(case_by_id)
-    gold_by_id: dict[str, list[dict[str, Any]]] = {}
-    for row in gold_rows:
-        case_id = row.get("case_id")
-        if (
-            set(row) != {"case_id", "findings", "repair"}
-            or not isinstance(case_id, str)
-            or case_id not in expected_ids
-            or case_id in gold_by_id
-            or not isinstance(row["findings"], list)
-        ):
-            raise ReviewBenchError("answer key has invalid, unknown, or duplicate case records")
+    answer_by_id = _load_answer_key(Path(answer_key_path), expected_ids)
+    gold_by_id = {case_id: row["findings"] for case_id, row in answer_by_id.items()}
+    kind_by_id = {case_id: row["kind"] for case_id, row in answer_by_id.items()}
+    for case_id, row in answer_by_id.items():
         source = (challenge / case_by_id[case_id]["source"]).read_text(encoding="utf-8")
         for finding in row["findings"]:
             error = _validate_finding(
@@ -179,9 +171,6 @@ def score_open_code_review(
             )
             if error:
                 raise ReviewBenchError(f"answer-key finding is invalid for {case_id}: {error}")
-        gold_by_id[case_id] = row["findings"]
-    if set(gold_by_id) != expected_ids:
-        raise ReviewBenchError("answer key does not cover every challenge case")
 
     true_positives = false_positives = false_negatives = exact_span = 0
     unlocalized_comments = out_of_range_comments = 0
@@ -233,7 +222,7 @@ def score_open_code_review(
         per_case.append(
             {
                 "case_id": case_id,
-                "kind": case_by_id[case_id]["kind"],
+                "kind": kind_by_id[case_id],
                 "gold_findings": len(gold_spans),
                 "predicted_findings": len(predictions[case_id]),
                 "true_positives": case_tp,

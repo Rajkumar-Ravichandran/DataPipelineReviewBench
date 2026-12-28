@@ -15,11 +15,12 @@ evaluation patterns. They do not validate this benchmark's cases or this feature
 
 ## Implemented scope
 
-`reviewbench verify-patches` accepts complete replacement source files named by case ID. It runs
-each supplied replacement and every clean control in a Docker container. Positive cases without a
-replacement are reported as unsubmitted. The output keeps patch hashes and invariant outcomes.
-It does not save output text from candidate code. The verifier rejects source changes that alter
-or remove an original top-level `assert` statement.
+`reviewbench verify-patches` accepts complete replacement source files named by case ID and a
+separate answer key. It runs each supplied replacement and every clean control in a Docker
+container. Positive cases without a replacement are reported as unsubmitted. The output keeps the
+challenge and answer-key hashes, patch hashes, and invariant outcomes. It does not save output text
+from candidate code. The verifier rejects source changes that alter or remove an original top-level
+`assert` statement.
 
 The container has no network, a read-only root filesystem, a non-root user, dropped capabilities,
 no-new-privileges, and process, memory, and CPU limits. The image must exist locally, so the check

@@ -13,6 +13,7 @@ from typing import Any
 from reviewbench.core import (
     ReviewBenchError,
     _json_bytes,
+    _load_answer_key,
     _read_json,
     _sha256,
     _validate_challenge,
@@ -142,6 +143,7 @@ def verify_patches(
     challenge_dir: str | Path,
     patches_dir: str | Path,
     *,
+    answer_key_path: str | Path | None = None,
     image: str = "python:3.15-slim",
     timeout: float = 5.0,
 ) -> dict[str, Any]:
@@ -154,6 +156,12 @@ def verify_patches(
     challenge = Path(challenge_dir).resolve(strict=True)
     challenge_manifest = _read_json(challenge / "challenge.json")
     cases = _validate_challenge(challenge, challenge_manifest)
+    answer_key = (
+        Path(answer_key_path).expanduser()
+        if answer_key_path is not None
+        else Path(__file__).resolve().parents[2] / "answers" / "gold.jsonl"
+    )
+    answer_by_id = _load_answer_key(answer_key, {case["case_id"] for case in cases})
     patch_root = Path(patches_dir).resolve(strict=True)
     if not patch_root.is_dir():
         raise ReviewBenchError("patch input must be a directory")
@@ -198,6 +206,9 @@ def verify_patches(
         raise ReviewBenchError("Docker image inspection returned invalid repository digests")
 
     rows: list[dict[str, Any]] = []
+    cases = [
+        {**case, "kind": answer_by_id[case["case_id"]]["kind"]} for case in cases
+    ]
     positives = [case for case in cases if case["kind"] == "positive"]
     controls = [case for case in cases if case["kind"] == "negative_control"]
     attempted_positive = 0
@@ -291,6 +302,7 @@ def verify_patches(
     return {
         "format": "data-pipeline-reviewbench-patch-verification",
         "challenge_sha256": _sha256(_json_bytes(challenge_manifest)),
+        "answer_key_sha256": _sha256(answer_key.read_bytes()),
         "docker_image": image,
         "docker_image_id": image_id,
         "docker_image_repo_digests": image_digests,

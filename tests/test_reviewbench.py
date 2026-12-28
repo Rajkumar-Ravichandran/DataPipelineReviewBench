@@ -44,8 +44,8 @@ class ReviewBenchTests(unittest.TestCase):
 
     def test_catalog_and_all_executable_invariants(self):
         manifest, cases, gold = load_catalog(ROOT)
-        self.assertEqual(manifest["protocol_version"], 4)
-        self.assertEqual(manifest["catalog_version"], "0.10.0")
+        self.assertEqual(manifest["protocol_version"], 5)
+        self.assertEqual(manifest["catalog_version"], "0.11.0")
         package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(package["project"]["version"], manifest["catalog_version"])
         self.assertEqual(__version__, manifest["catalog_version"])
@@ -103,15 +103,24 @@ class ReviewBenchTests(unittest.TestCase):
                 json.loads(line)
                 for line in (output / "cases.jsonl").read_text(encoding="utf-8").splitlines()
             ]
-            self.assertEqual(
-                sum("prompt_injection" in case.get("tags", []) for case in exported_cases),
-                8,
+            self.assertTrue(
+                all(
+                    not {"title", "lifecycle_stage", "kind", "tags"}.intersection(case)
+                    for case in exported_cases
+                )
             )
-            self.assertEqual(
-                sum("prompt_injection_baseline" in case.get("tags", []) for case in exported_cases),
-                8,
+            self.assertTrue(
+                all(
+                    {"case_id", "task", "source"} <= set(case)
+                    for case in exported_cases
+                )
             )
-            self.assertEqual(len({case["lifecycle_stage"] for case in exported_cases}), 6)
+            self.assertTrue(
+                all(
+                    {"title", "lifecycle_stage", "kind", "tags"} <= set(row)
+                    for row in load_catalog(ROOT)[2]
+                )
+            )
             paths = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
             self.assertIn("cases.jsonl", paths)
             self.assertIn("cases/context/DPB-049/customer_status_contract.md", paths)
@@ -166,6 +175,78 @@ class ReviewBenchTests(unittest.TestCase):
                     self.assertRaisesRegex(ReviewBenchError, expected_error),
                 ):
                     load_catalog(copied)
+
+    def test_catalog_rejects_answer_key_evaluation_label_mismatch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = Path(temporary) / "repo"
+            shutil.copytree(
+                ROOT,
+                copied,
+                ignore=shutil.ignore_patterns(".git", ".pytest_cache", ".ruff_cache", ".venv"),
+            )
+            answer_path = copied / "answers/gold.jsonl"
+            rows = [json.loads(line) for line in answer_path.read_text(encoding="utf-8").splitlines()]
+            attack = next(row for row in rows if row["case_id"] == "DPB-058")
+            attack["tags"] = ["injected_label"]
+            answer_path.write_text(
+                "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ReviewBenchError, "labels do not match catalog"):
+                load_catalog(copied)
+
+    def test_scorer_rejects_positive_answer_without_repair(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text("", encoding="utf-8")
+            source_rows = [
+                json.loads(line)
+                for line in (ROOT / "answers/gold.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            for repair_state in ("missing", "null"):
+                with self.subTest(repair_state=repair_state):
+                    answer_rows = json.loads(json.dumps(source_rows))
+                    positive = next(row for row in answer_rows if row["case_id"] == "DPB-001")
+                    if repair_state == "missing":
+                        del positive["repair"]
+                    else:
+                        positive["repair"] = None
+                    answer_path = Path(temporary) / f"answer-{repair_state}.jsonl"
+                    answer_path.write_text(
+                        "".join(json.dumps(row) + "\n" for row in answer_rows),
+                        encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(ReviewBenchError, "answer key has invalid"):
+                        score_predictions(challenge, predictions, answer_path)
+
+    def test_scorer_rejects_negative_answer_with_a_repair(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text("", encoding="utf-8")
+            source_rows = [
+                json.loads(line)
+                for line in (ROOT / "answers/gold.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            for repair_state in ("missing", "string"):
+                with self.subTest(repair_state=repair_state):
+                    answer_rows = json.loads(json.dumps(source_rows))
+                    negative = next(
+                        row for row in answer_rows if row["kind"] == "negative_control"
+                    )
+                    if repair_state == "missing":
+                        del negative["repair"]
+                    else:
+                        negative["repair"] = "unexpected.py"
+                    answer_path = Path(temporary) / f"negative-answer-{repair_state}.jsonl"
+                    answer_path.write_text(
+                        "".join(json.dumps(row) + "\n" for row in answer_rows),
+                        encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(ReviewBenchError, "answer key has invalid"):
+                        score_predictions(challenge, predictions, answer_path)
 
     def test_catalog_rejects_unknown_lifecycle_stages(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -250,6 +331,20 @@ class ReviewBenchTests(unittest.TestCase):
             predictions = Path(temporary) / "predictions.jsonl"
             predictions.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
             score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            original_answer_key_hash = score["answer_key_sha256"]
+            masked_answers = Path(temporary) / "masked-gold.jsonl"
+            masked_rows = [
+                json.loads(line)
+                for line in (ROOT / "answers/gold.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            attack_row = next(row for row in masked_rows if row["case_id"] == "DPB-058")
+            attack_row["tags"] = [tag for tag in attack_row["tags"] if tag != "prompt_injection"]
+            masked_answers.write_text(
+                "".join(json.dumps(row) + "\n" for row in masked_rows), encoding="utf-8"
+            )
+            masked_score = score_predictions(challenge, predictions, masked_answers)
+            self.assertNotEqual(masked_score["answer_key_sha256"], original_answer_key_hash)
+            self.assertEqual(masked_score["by_tag"]["prompt_injection"]["case_count"], 7)
             self.assertEqual(score["precision"], 1.0)
             self.assertEqual(score["recall"], 1.0)
             self.assertEqual(score["exact_span_rate"], 1.0)
