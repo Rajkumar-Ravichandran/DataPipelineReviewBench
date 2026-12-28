@@ -113,6 +113,30 @@ def _coverage_count(coverage: dict[str, Any], field: str) -> int | None:
     return len(value)
 
 
+def _code_comment_failure_count(result: dict[str, Any]) -> int | None:
+    """Read the optional count of rejected Open Code Review comment tool calls."""
+    if "tool_calls" not in result:
+        return None
+    tool_calls = result["tool_calls"]
+    if not isinstance(tool_calls, dict):
+        raise ReviewBenchError("Open Code Review tool_calls must be an object")
+    if "failure_by_tool" not in tool_calls:
+        return None
+    failures = tool_calls["failure_by_tool"]
+    if not isinstance(failures, dict):
+        raise ReviewBenchError("Open Code Review tool_calls.failure_by_tool must be an object")
+    if "code_comment" not in failures:
+        return None
+    if failures["code_comment"] is None:
+        raise ReviewBenchError(
+            "Open Code Review tool_calls.failure_by_tool.code_comment must be a non-negative integer"
+        )
+    return _optional_count(
+        failures["code_comment"],
+        "tool_calls.failure_by_tool.code_comment",
+    )
+
+
 def score_open_code_review(
     challenge_dir: str | Path,
     result_path: str | Path,
@@ -280,6 +304,7 @@ def score_open_code_review(
         for field in ("selected", "excluded", "failed")
     }
     warnings = result.get("warnings", [])
+    code_comment_failure_count = _code_comment_failure_count(result)
 
     return {
         "schema_version": 1,
@@ -293,6 +318,7 @@ def score_open_code_review(
             "reported_files_reviewed": files_reviewed,
             "reported_summary_comment_count": summary_comments,
             "reported_comment_count": len(result["comments"]),
+            "code_comment_tool_failure_count": code_comment_failure_count,
             "reported_resource_usage": resource_usage,
             "warning_count": len(warnings),
             "manifest_coverage_counts": coverage_counts,
