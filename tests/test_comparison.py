@@ -264,6 +264,136 @@ class RunComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ReviewBenchError, "confidence outcome is invalid"):
             compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
 
+    def test_compares_confidence_brier_by_defect_with_clustered_bootstrap(self) -> None:
+        baseline = _metrics()
+        candidate = _metrics(candidate=True)
+        for metrics in (baseline, candidate):
+            for row in metrics["per_case"]:
+                row["confidence_outcomes"] = []
+                row["confidence_outcomes_by_defect"] = {}
+        baseline["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.8, "correct": True}
+        ]
+        baseline["per_case"][0]["confidence_outcomes_by_defect"] = {
+            "target_leakage": [{"confidence": 0.8, "correct": True}]
+        }
+        candidate["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.9, "correct": True}
+        ]
+        candidate["per_case"][0]["confidence_outcomes_by_defect"] = {
+            "target_leakage": [{"confidence": 0.9, "correct": True}]
+        }
+        candidate["per_case"][1]["confidence_outcomes"] = [
+            {"confidence": 0.9, "correct": True}
+        ]
+        candidate["per_case"][1]["confidence_outcomes_by_defect"] = {
+            "target_leakage": [{"confidence": 0.9, "correct": True}]
+        }
+        baseline["per_case"][2]["confidence_outcomes"] = [
+            {"confidence": 0.7, "correct": False}
+        ]
+        baseline["per_case"][2]["confidence_outcomes_by_defect"] = {
+            "lineage_loss": [{"confidence": 0.7, "correct": False}]
+        }
+        candidate["per_case"][2]["confidence_outcomes"] = [
+            {"confidence": 0.6, "correct": False}
+        ]
+        candidate["per_case"][2]["confidence_outcomes_by_defect"] = {
+            "lineage_loss": [{"confidence": 0.6, "correct": False}]
+        }
+        baseline["per_case"][2].update(predicted_findings=1, false_positives=1)
+        candidate["per_case"][2].update(predicted_findings=1, false_positives=1)
+        baseline["false_positives"] = 1
+        candidate["false_positives"] = 1
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=10_000, seed=19)
+
+        family = report["by_defect_confidence"]["families"]["target_leakage"]
+        self.assertEqual(report["by_defect_confidence"]["status"], "available")
+        self.assertEqual(family["baseline_prediction_count"], 1)
+        self.assertEqual(family["candidate_prediction_count"], 2)
+        self.assertEqual(family["baseline_brier_score"], 0.04)
+        self.assertEqual(family["candidate_brier_score"], 0.01)
+        self.assertEqual(family["candidate_minus_baseline_brier_score"], -0.03)
+        self.assertGreaterEqual(family["valid_draws"], 100)
+        self.assertEqual(
+            family["pointwise_95_percent_interval"], {"lower": -0.03, "upper": -0.03}
+        )
+        self.assertEqual(family["status"], "evaluated")
+        adjustment = report["by_defect_confidence"]["selection_adjustment"]
+        self.assertEqual(adjustment["status"], "evaluated")
+        self.assertEqual(adjustment["comparison_count"], 2)
+        self.assertEqual(
+            family["bonferroni_adjusted_95_percent_interval"],
+            {"lower": -0.03, "upper": -0.03},
+        )
+        lineage = report["by_defect_confidence"]["families"]["lineage_loss"]
+        self.assertEqual(lineage["candidate_minus_baseline_brier_score"], -0.13)
+        self.assertEqual(lineage["status"], "evaluated")
+
+    def test_family_confidence_comparison_marks_missing_predictions_and_legacy_data(self) -> None:
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=500, seed=2)
+        self.assertEqual(
+            report["by_defect_confidence"]["status"], "unavailable_legacy_reports"
+        )
+
+        baseline = _metrics()
+        candidate = _metrics(candidate=True)
+        for metrics in (baseline, candidate):
+            for row in metrics["per_case"]:
+                row["confidence_outcomes"] = []
+        for row in candidate["per_case"]:
+            row["confidence_outcomes_by_defect"] = {}
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=500, seed=2)
+        self.assertEqual(
+            report["by_defect_confidence"]["status"], "unavailable_legacy_reports"
+        )
+
+        baseline = _metrics()
+        candidate = _metrics(candidate=True)
+        for metrics in (baseline, candidate):
+            for row in metrics["per_case"]:
+                row["confidence_outcomes"] = []
+                row["confidence_outcomes_by_defect"] = {}
+        candidate["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.7, "correct": False}
+        ]
+        candidate["per_case"][0]["confidence_outcomes_by_defect"] = {
+            "lineage_loss": [{"confidence": 0.7, "correct": False}]
+        }
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+        report = compare_run_metrics(self.baseline_path, self.candidate_path, draws=500, seed=2)
+        family = report["by_defect_confidence"]["families"]["lineage_loss"]
+        self.assertEqual(family["baseline_prediction_count"], 0)
+        self.assertEqual(family["candidate_prediction_count"], 1)
+        self.assertIsNone(family["candidate_minus_baseline_brier_score"])
+        self.assertEqual(family["status"], "no_baseline_predictions")
+
+    def test_rejects_family_confidence_that_does_not_match_overall_outcomes(self) -> None:
+        baseline = _metrics()
+        candidate = _metrics(candidate=True)
+        for metrics in (baseline, candidate):
+            for row in metrics["per_case"]:
+                row["confidence_outcomes"] = []
+                row["confidence_outcomes_by_defect"] = {}
+        baseline["per_case"][0]["confidence_outcomes"] = [
+            {"confidence": 0.8, "correct": True}
+        ]
+        baseline["per_case"][0]["confidence_outcomes_by_defect"] = {
+            "unknown_family": [{"confidence": 0.8, "correct": True}]
+        }
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        self.candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+        with self.assertRaisesRegex(ReviewBenchError, "unknown defect"):
+            compare_run_metrics(self.baseline_path, self.candidate_path, draws=100)
+
     def test_cli_writes_reviewable_json(self) -> None:
         output = self.root / "nested" / "comparison.json"
         self.assertEqual(main([

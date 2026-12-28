@@ -447,6 +447,10 @@ class ReviewBenchTests(unittest.TestCase):
                 positive_case_score["confidence_outcomes"],
                 [{"confidence": 0.1, "correct": True}],
             )
+            self.assertEqual(
+                positive_case_score["confidence_outcomes_by_defect"],
+                {gold_finding["defect"]: [{"confidence": 0.1, "correct": True}]},
+            )
             self.assertAlmostEqual(score["confidence_brier_score"], 0.81)
             self.assertAlmostEqual(score["confidence_calibration"]["expected_calibration_error"], 0.9)
             family_confidence = score["by_defect"][gold_finding["defect"]]["confidence"]

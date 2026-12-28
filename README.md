@@ -96,6 +96,9 @@ repository-level review quality.
   and a tied-score-safe risk-coverage curve. Report these measures overall and by predicted
   defect family. These measures describe confidence in reported findings only; recall measures
   defects that the reviewer did not report.
+- Compare confidence Brier scores by predicted defect family with case-clustered bootstrap
+  intervals. Keep family-level comparisons unavailable when saved reports do not retain the
+  required per-case outcomes.
 - Run executable invariants before and after the repair.
 - Include clean negative-control cases so reviewers can be measured for false alarms.
 - Report quality by validated case tag, including prompt-injection controls.
@@ -199,6 +202,13 @@ findings only. Resamples with no confidence-scored findings in either run do not
 that interval; the report shows the valid draw count and omits the interval when fewer than 100
 draws remain. Lower Brier scores indicate better probability accuracy. They do not show whether
 the benchmark is representative of production reviews.
+
+New score reports also retain confidence outcomes by predicted defect family. When both inputs
+have this detail, `compare-runs` reports each family's Brier-score difference and a paired,
+stratified case-bootstrap interval. All findings from one case stay together in each draw. The
+report gives pointwise intervals and Bonferroni-adjusted intervals across families when the valid
+draw count supports them. A family with no predictions in one run has no Brier difference. Older
+reports do not contain the required per-case family detail; rescore both runs to use this analysis.
 
 The report also includes `selection_adjustment`. It gives Bonferroni-corrected 95% family-wise
 intervals across all metrics with an evaluable pointwise interval. The family includes the

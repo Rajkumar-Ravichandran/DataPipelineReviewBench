@@ -587,11 +587,15 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             (float(prediction["confidence"]), prediction_index in matched_predictions)
             for prediction_index, prediction in enumerate(valid_predictions)
         ]
+        confidence_outcomes_by_defect: dict[str, list[dict[str, Any]]] = {}
         confidence_outcomes.extend(case_confidence_outcomes)
         for prediction_index, prediction in enumerate(valid_predictions):
-            confidence_by_defect[prediction["defect"]].append(
-                case_confidence_outcomes[prediction_index]
-            )
+            outcome = case_confidence_outcomes[prediction_index]
+            confidence_by_defect[prediction["defect"]].append(outcome)
+            confidence_outcomes_by_defect.setdefault(prediction["defect"], []).append({
+                "confidence": outcome[0],
+                "correct": outcome[1],
+            })
         unmatched_prediction_indexes = [
             index for index in range(len(valid_predictions)) if index not in matched_predictions
         ]
@@ -648,6 +652,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
                 {"confidence": confidence, "correct": correct}
                 for confidence, correct in case_confidence_outcomes
             ],
+            "confidence_outcomes_by_defect": confidence_outcomes_by_defect,
         })
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
