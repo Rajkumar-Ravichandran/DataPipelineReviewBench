@@ -91,12 +91,14 @@ and the [daily trend snapshot](https://tcdock.com/en/trending).
 ReviewBench now accepts saved Open Code Review JSON. It scores line-span overlap on synthetic
 data-pipeline cases. The adapter records status, coverage, resource counts, and the optional
 number of failed `code_comment` tool calls. File coverage can be complete while comment delivery
-still has failures. The count does not prove that a later call recovered every finding. The
-adapter does not run the review tool, score defect categories or suggestions, or call a model. It
-drops comment text, source excerpts, reasoning, and individual tool-failure details. Comments on
-context files and out-of-scope paths remain visible as counts and do not affect the source-span
-score. This makes the tool testable without OCR credentials or a hosted service. The feature does
-not reproduce Open Code Review's implementation.
+still has failures. The count does not prove that a later call recovered every finding. For
+metadata observability, it counts the documented category and severity labels and reports missing,
+empty, invalid-type, and unrecognized values. These counts describe availability and schema drift.
+They do not score label correctness. The adapter does not run the review tool, score suggestions,
+or call a model. It drops comment text, source excerpts, reasoning, and individual tool-failure
+details. Comments on context files and out-of-scope paths remain visible as counts and do not
+affect the source-span score. This makes the tool testable without OCR credentials or a hosted
+service. The feature does not reproduce Open Code Review's implementation.
 
 The new family-correct case recall closes a scoring gap for line-level review outputs. Span recall
 answers whether a report overlaps a defect. Family-correct recall answers whether at least one
@@ -108,8 +110,8 @@ The current CLI output contract also reports aggregate total, input, output, and
 counts, plus elapsed time. ReviewBench preserves those run-level values beside its span scores.
 This makes a basic quality-and-resource comparison possible from saved output. Missing values
 remain null, and ReviewBench does not estimate provider cost. Token totals can use different
-accounting rules across providers. The adapter still does not score finding categories or
-severity, and it does not measure model-call variance. See the
+accounting rules across providers. The adapter reports category and severity metadata coverage,
+but it does not score label correctness or measure model-call variance. See the
 [current CLI output contract](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/cli-reference.md#output).
 
 Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html),
