@@ -17,6 +17,7 @@ from reviewbench.core import (
 )
 from reviewbench.local_model import run_local_model
 from reviewbench.open_code_review import score_open_code_review
+from reviewbench.ocr_suggestion_verification import verify_open_code_review_suggestions
 from reviewbench.patch_verification import verify_patches
 from reviewbench.repeatability import analyze_repeatability
 from reviewbench.replicate_comparison import compare_replicates
@@ -56,6 +57,18 @@ def main(argv: list[str] | None = None) -> int:
     verify_patches_parser.add_argument("--image", default="python:3.15-slim")
     verify_patches_parser.add_argument("--timeout", type=float, default=5.0)
     verify_patches_parser.add_argument("--out", type=Path, help="optional JSON output path")
+    verify_ocr_suggestions = commands.add_parser(
+        "verify-open-code-review-suggestions",
+        help="test exact Open Code Review code suggestions in restricted Docker containers",
+    )
+    verify_ocr_suggestions.add_argument("--challenge", type=Path, required=True)
+    verify_ocr_suggestions.add_argument("--result", type=Path, required=True)
+    verify_ocr_suggestions.add_argument(
+        "--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl"
+    )
+    verify_ocr_suggestions.add_argument("--image", default="python:3.15-slim")
+    verify_ocr_suggestions.add_argument("--timeout", type=float, default=5.0)
+    verify_ocr_suggestions.add_argument("--out", type=Path, help="optional JSON output path")
     export = commands.add_parser("export", help="write a blind challenge without answer labels")
     export.add_argument("--root", type=Path, default=_default_root())
     export.add_argument("--out", type=Path, required=True)
@@ -159,6 +172,32 @@ def main(argv: list[str] | None = None) -> int:
                 image=args.image,
                 timeout=args.timeout,
             )
+        elif args.command == "verify-open-code-review-suggestions":
+            if args.out:
+                if args.out.is_symlink():
+                    raise ReviewBenchError(
+                        "suggestion verification output cannot be a symbolic link"
+                    )
+                output_path = args.out.resolve()
+                challenge_path = args.challenge.resolve()
+                challenge_files = [path for path in challenge_path.rglob("*") if path.is_file()]
+                protected_inputs = [
+                    args.result.resolve(), args.answer_key.resolve(), *challenge_files
+                ]
+                if (
+                    output_path.is_relative_to(challenge_path)
+                    or any(_same_input_file(output_path, item) for item in protected_inputs)
+                ):
+                    raise ReviewBenchError(
+                        "suggestion verification output cannot overwrite challenge, result, or answer-key inputs"
+                    )
+            result = verify_open_code_review_suggestions(
+                args.challenge,
+                args.result,
+                answer_key_path=args.answer_key,
+                image=args.image,
+                timeout=args.timeout,
+            )
         elif args.command == "export":
             result = export_challenge(args.root, args.out)
         elif args.command == "run-local":
@@ -201,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if getattr(args, "out", None) and args.command in {
             "score", "score-open-code-review", "score-sarif", "verify-patches", "compare-runs",
-            "compare-replicates", "analyze-repeatability"
+            "verify-open-code-review-suggestions", "compare-replicates", "analyze-repeatability"
         }:
             if args.command in {"compare-runs", "compare-replicates", "analyze-repeatability"}:
                 if args.command == "compare-runs":
