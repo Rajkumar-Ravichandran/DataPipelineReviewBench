@@ -168,6 +168,125 @@ class OpenCodeReviewTests(unittest.TestCase):
             )
             self.assertEqual(score["recall"], 0.0)
 
+    def test_code_comment_tool_failure_count_is_unknown_when_omitted(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            results = [
+                {"status": "complete", "comments": []},
+                {"status": "complete", "tool_calls": {}, "comments": []},
+                {
+                    "status": "complete",
+                    "tool_calls": {"failure_by_tool": {}},
+                    "comments": [],
+                },
+            ]
+            for result in results:
+                with self.subTest(result=result):
+                    result_path = self._write_result(temporary, result)
+                    score = score_open_code_review(
+                        challenge,
+                        result_path,
+                        ROOT / "answers" / "gold.jsonl",
+                    )
+
+                    self.assertEqual(score["review_run"]["status"], "complete")
+                    self.assertIsNone(
+                        score["review_run"]["code_comment_tool_failure_count"]
+                    )
+
+    def test_code_comment_tool_failure_count_accepts_zero(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(
+                temporary,
+                {
+                    "status": "complete",
+                    "tool_calls": {"failure_by_tool": {"code_comment": 0}},
+                    "comments": [],
+                },
+            )
+
+            score = score_open_code_review(
+                challenge,
+                result_path,
+                ROOT / "answers" / "gold.jsonl",
+            )
+
+            self.assertEqual(score["review_run"]["code_comment_tool_failure_count"], 0)
+
+    def test_code_comment_tool_failure_count_is_separate_and_private(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(
+                temporary,
+                {
+                    "status": "complete",
+                    "tool_calls": {
+                        "failure": 2,
+                        "failure_by_tool": {"code_comment": 2},
+                        "failure_details": [
+                            {
+                                "tool_name": "code_comment",
+                                "arguments": "private-arguments-marker",
+                                "error": "private-error-marker",
+                            }
+                        ],
+                    },
+                    "comments": [],
+                },
+            )
+
+            score = score_open_code_review(
+                challenge,
+                result_path,
+                ROOT / "answers" / "gold.jsonl",
+            )
+
+            self.assertEqual(score["review_run"]["status"], "complete")
+            self.assertEqual(score["review_run"]["code_comment_tool_failure_count"], 2)
+            rendered = json.dumps(score)
+            self.assertNotIn("private-arguments-marker", rendered)
+            self.assertNotIn("private-error-marker", rendered)
+
+    def test_code_comment_tool_failure_count_rejects_invalid_values(self):
+        invalid_values = [None, -1, True, 1.5, "1"]
+        for invalid in invalid_values:
+            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as temporary:
+                challenge, _cases = self._challenge(temporary)
+                result_path = self._write_result(
+                    temporary,
+                    {
+                        "status": "complete",
+                        "tool_calls": {
+                            "failure_by_tool": {"code_comment": invalid},
+                        },
+                        "comments": [],
+                    },
+                )
+
+                with self.assertRaisesRegex(ReviewBenchError, "code_comment"):
+                    score_open_code_review(
+                        challenge,
+                        result_path,
+                        ROOT / "answers" / "gold.jsonl",
+                    )
+
+    def test_code_comment_tool_failure_count_rejects_invalid_containers(self):
+        for tool_calls in (None, [], {"failure_by_tool": None}, {"failure_by_tool": []}):
+            with self.subTest(tool_calls=tool_calls), tempfile.TemporaryDirectory() as temporary:
+                challenge, _cases = self._challenge(temporary)
+                result_path = self._write_result(
+                    temporary,
+                    {"status": "complete", "tool_calls": tool_calls, "comments": []},
+                )
+
+                with self.assertRaisesRegex(ReviewBenchError, "tool_calls"):
+                    score_open_code_review(
+                        challenge,
+                        result_path,
+                        ROOT / "answers" / "gold.jsonl",
+                    )
+
     def test_preserves_reported_token_and_elapsed_metrics(self):
         with tempfile.TemporaryDirectory() as temporary:
             challenge, _cases = self._challenge(temporary)
