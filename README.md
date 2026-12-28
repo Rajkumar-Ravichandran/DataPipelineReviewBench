@@ -156,6 +156,31 @@ This track measures repair execution separately from finding detection. It does 
 patch is correct beyond the case invariant, preserves behavior outside the fixture, or is safe for
 production. See the [fit check and limits](docs/evaluations/2026-12-27-repair-verification-track.md).
 
+### Verify Open Code Review suggestions
+
+The saved Open Code Review JSON can also be checked as a repair proposal. ReviewBench accepts a
+suggestion only when its reported line span matches `existing_code` exactly in the exported source.
+It rejects overlapping suggestions for the same case. It applies each set of non-overlapping edits
+to a full source file, then uses the same Docker checks as `verify-patches`: the candidate must
+preserve every original top-level `assert` and pass the case invariant. Clean controls run without
+a suggested edit unless Open Code Review supplied one. The report records hashes, assembly status,
+and test outcomes. It does not retain source snippets, suggestion text, or review comments.
+
+```sh
+reviewbench verify-open-code-review-suggestions \
+  --challenge /tmp/reviewbench-challenge \
+  --result /tmp/ocr-result.json \
+  --answer-key answers/gold.jsonl \
+  --image python:3.15-slim \
+  --out ./artifacts/ocr-suggestion-verification.json
+```
+
+The Docker image must already exist locally. The command does not pull an image or use a hosted
+model. Suggestions that are unlocalized, do not match the source, use unsupported line endings, or
+overlap remain unexecuted and appear in the assembly status counts. A passing candidate is evidence
+only for the synthetic case invariant. It does not prove that the change preserves other behavior,
+has good style, or is safe for production. Docker is not a complete security boundary.
+
 The export contains source and task descriptions. It does not contain gold findings or repair
 files. Keep the answer key outside the agent workspace. Prediction records use JSON Lines:
 
