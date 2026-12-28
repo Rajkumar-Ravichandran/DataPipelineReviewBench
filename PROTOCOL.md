@@ -31,6 +31,11 @@ without a symbolic link. The export copies and hashes each file. Case titles, li
 case kinds, and evaluation tags stay in the answer key. Context file paths do not appear in the
 prediction span schema because findings must use primary-source line numbers.
 
+The SARIF 2.1.0 adapter maps the first physical location in each result to one challenge source
+path. It scores inclusive line overlap only. Later locations, based URIs, findings outside the
+challenge, and locations on context files are not scored. SARIF rule IDs and messages do not supply
+ReviewBench defect-family labels or confidence values.
+
 ## Lifecycle stages
 
 Every case has one `lifecycle_stage` value in the answer key. Valid values are `data_pipeline`,

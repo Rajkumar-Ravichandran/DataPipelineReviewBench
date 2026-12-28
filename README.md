@@ -185,6 +185,29 @@ reviewbench score-open-code-review \
 
 ReviewBench reads the saved JSON file. It does not run Open Code Review or call a model. This score measures source-span overlap, precision, recall, exact span, and alerts on clean controls. It does not score defect type, severity, confidence, or suggestion quality. For output context, the report counts recognized categories and severity labels. It also reports whether `existing_code` and `suggestion_code` are present, empty, missing, or the wrong type. It does not retain their contents or score whether a suggested fix is correct, safe, or useful. These counts show metadata availability and schema drift. They do not show whether a reported label is correct. Comments on context files or files outside the challenge source set are counted, but they are not scored. Unlocalized and out-of-range source comments count as false positives. The output keeps review status, coverage counts, and resource values reported by the tool, including token counts and elapsed time when present. It also records the optional count of failed `code_comment` tool calls. A run can report complete file coverage and still have a failed comment submission. The count does not show whether a later call recovered every finding. Missing values remain unknown. These values do not produce an API price estimate. The output drops comment text, model reasoning, source excerpts, suggestions, and individual tool-failure details.
 
+### Score SARIF 2.1.0
+
+ReviewBench can score standard SARIF output from Open Code Review or another tool:
+
+```sh
+ocr review --format sarif --output /tmp/review.sarif
+reviewbench score-sarif \
+  --challenge /tmp/reviewbench-challenge \
+  --result /tmp/review.sarif \
+  --answer-key answers/gold.jsonl \
+  --out ./artifacts/sarif-span-score.json
+```
+
+The adapter scores only the first physical location in each result. A relative artifact URI must
+match a source path in the exported challenge. A result with `uriBaseId`, no primary source path,
+or a path outside the challenge is not scored. A source result without a line region counts as an
+unlocalized false positive. Later SARIF locations are counted but not scored. The report records
+whether a run reports successful execution and counts execution notifications, but it does not
+retain notification text. The report also does not retain finding messages, rule IDs, severity,
+properties, or fix contents. It counts results that include fixes, but it does not assess patch
+quality. This adapter does not use SARIF rule IDs or properties to infer ReviewBench defect-family
+labels or confidence. The results measure source-span localization only.
+
 Compare two runs on the same challenge and answer key. This command resamples paired cases
 within the positive and clean-control groups. It reports percentile intervals for precision,
 recall, F1, clean-control alert-rate, and confidence Brier-score differences:
