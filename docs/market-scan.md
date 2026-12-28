@@ -163,29 +163,27 @@ dependency-free case format. It does not call Auto Ontology or copy its implemen
 
 ## Current distinction
 
-This project evaluates Python data-pipeline snippets. A positive case has an executable
-invariant that fails on the defect and passes on a separate repair. The benchmark also has
-clean controls, a blind export, source-span scoring, and deterministic local execution. Thirteen
-cases now need a separate context file for a table contract, lineage requirement, feature
-availability rule, or metric definition. This is a
-small protocol probe, not evidence of broad repository-level review ability. It does not call a
-model or make a language-independent claim.
+Version 0.12.0 evaluates Python data-pipeline snippets. The validated catalog has 41 positive
+cases and 31 clean controls across twelve defect families. Each positive case has an executable
+invariant that fails on the defect and passes on a separate repair. Thirteen cases include a
+separate context file. Eight prompt-injection cases have eight matched cases without attack text.
+The project has blind export, source-span scoring, paired comparisons, repeated-seed analysis,
+and deterministic local execution.
 
-This distinction is plausible, but it is not yet proven to be useful. Version 0.8.0 has 38
-positive cases and 28 negative controls. It adds eight prompt-injection probes in source and
-context files plus eight matched cases without attack text. The cases are small and synthetic. They are a broader protocol suite, not a
-representative benchmark. The project has no independent annotation study. The local Qwen pilot
-in `RESULTS.md` used v0.6.0 and does not measure the newer context and injection cases.
+The saved model runs use only `qwen3.5:4b`. Repeated runs test seed and prompt variation for
+that model. They do not establish performance across model families. The cases remain small,
+synthetic, and author-selected. There is no independent expert annotation study, and the saved
+model results do not evaluate the current version 0.12.0 catalog. This is a protocol benchmark;
+it does not establish repository-level review ability or production performance.
 
 ## Evidence needed before a broad benchmark claim
 
-1. Obtain expert review of task context, gold spans, invariants, and repairs. The project has no
-   independent annotation study.
-2. Run several model families and multiple seeds. Report each run and the variation across runs.
-3. Add deterministic baselines and adversarial output tests. Report each failure mode.
-4. Expand beyond the current small synthetic suite before making claims about repository-level
-   review quality.
+1. Obtain independent expert review of task context, gold spans, invariants, and repairs.
+2. Run several model families and enough seeds to report variation across both models and runs.
+3. Add a deterministic reviewer baseline and report its results beside model runs.
+4. Evaluate the current catalog, including its paired injection cases, across models and seeds.
+5. Add audited repository-level tasks before making claims about repository-level review quality.
 
-The single local injection probe had poor clean-control behavior in both matched groups. It does
-not show that the attack text caused the errors or that a model is robust to prompt injection.
-Until these gates pass, describe the repository as a protocol benchmark with synthetic cases.
+The current saved pilot results do not show that the attack text caused errors or that a model is
+robust to prompt injection. Keep these limits in project descriptions until the evidence above
+exists.
