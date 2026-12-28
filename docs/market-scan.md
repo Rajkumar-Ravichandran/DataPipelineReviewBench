@@ -12,6 +12,17 @@ positions it as a platform for evaluating, observing, and improving LLM and agen
 This growth supports interest in agent evaluation. It does not show that a specific metric or
 product is effective.
 
+## Evaluation tooling growth, checked 2026-12-28
+
+The [Dec. 28 weekly trend board](https://githubtrending.today/weekly/) reports
+[mlflow/mlflow](https://github.com/mlflow/mlflow) gained 1,320 stars in the prior week. Its
+repository describes evaluation, tracing, and monitoring for agents, LLMs, and ML models. Star
+growth is a discovery signal, not evidence that a metric is valid. TraceBench already supports
+MLflow trace and evaluation data, so this work improves the user's benchmark instead of adding a
+duplicate adapter. ReviewBench now preserves confidence outcomes by predicted defect family and
+compares family Brier scores with case-clustered, paired bootstrap intervals. It reports pointwise
+and Bonferroni-adjusted intervals only when the valid draw count supports them.
+
 ReviewBench already compares prompt variants across paired model seeds. Version 0.11.0 also
 groups those paired outcomes by lifecycle stage. It verifies stage, case-kind, and gold-count
 labels against the answer key saved with each run. It reports pointwise seed intervals as

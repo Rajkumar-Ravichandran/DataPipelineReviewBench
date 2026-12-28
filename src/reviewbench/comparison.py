@@ -7,7 +7,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from reviewbench.core import ReviewBenchError
+from reviewbench.core import DEFECTS, ReviewBenchError
 
 
 def _load_metrics(path: Path) -> dict[str, Any]:
@@ -69,7 +69,16 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
     confidence_presence = ["confidence_outcomes" in row for row in result.values()]
     if any(confidence_presence) and not all(confidence_presence):
         raise ReviewBenchError("confidence outcomes must be present for every case or none")
+    family_presence = ["confidence_outcomes_by_defect" in row for row in result.values()]
+    if any(family_presence) and not all(family_presence):
+        raise ReviewBenchError(
+            "per-defect confidence outcomes must be present for every case or none"
+        )
     for row in result.values():
+        if "confidence_outcomes_by_defect" in row and "confidence_outcomes" not in row:
+            raise ReviewBenchError(
+                "per-defect confidence outcomes require overall confidence outcomes"
+            )
         if "confidence_outcomes" not in row:
             continue
         outcomes = row["confidence_outcomes"]
@@ -88,6 +97,38 @@ def _case_rows(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
                 or not isinstance(outcome.get("correct"), bool)
             ):
                 raise ReviewBenchError("per_case confidence outcome is invalid")
+        if "confidence_outcomes_by_defect" not in row:
+            continue
+        grouped = row["confidence_outcomes_by_defect"]
+        if not isinstance(grouped, dict):
+            raise ReviewBenchError("per_case confidence_outcomes_by_defect must be an object")
+        flattened: list[tuple[float, bool]] = []
+        for defect, defect_outcomes in grouped.items():
+            if defect not in DEFECTS:
+                raise ReviewBenchError("per_case confidence outcome has an unknown defect")
+            if not isinstance(defect_outcomes, list):
+                raise ReviewBenchError("per-defect confidence outcomes must be lists")
+            for outcome in defect_outcomes:
+                if not isinstance(outcome, dict):
+                    raise ReviewBenchError("per-defect confidence outcome is invalid")
+                confidence = outcome.get("confidence")
+                correct = outcome.get("correct")
+                if (
+                    isinstance(confidence, bool)
+                    or not isinstance(confidence, (int, float))
+                    or not 0 <= confidence <= 1
+                    or not isinstance(correct, bool)
+                ):
+                    raise ReviewBenchError("per-defect confidence outcome is invalid")
+                flattened.append((float(confidence), correct))
+        overall = [
+            (float(outcome["confidence"]), outcome["correct"])
+            for outcome in row["confidence_outcomes"]
+        ]
+        if sorted(flattened) != sorted(overall):
+            raise ReviewBenchError(
+                "per-defect confidence outcomes do not match overall confidence outcomes"
+            )
     return result
 
 
@@ -140,6 +181,23 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, float | None]:
             else None
         )
     return scores
+
+
+def _family_outcomes(rows: list[dict[str, Any]], defect: str) -> list[dict[str, Any]]:
+    return [
+        outcome
+        for row in rows
+        for outcome in row.get("confidence_outcomes_by_defect", {}).get(defect, [])
+    ]
+
+
+def _brier_score(outcomes: list[dict[str, Any]]) -> float | None:
+    if not outcomes:
+        return None
+    return sum(
+        (outcome["confidence"] - float(outcome["correct"])) ** 2
+        for outcome in outcomes
+    ) / len(outcomes)
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -215,6 +273,15 @@ def compare_run_metrics(
     candidate_has_confidence = all("confidence_outcomes" in row for row in candidate_cases.values())
     if baseline_has_confidence != candidate_has_confidence:
         raise ReviewBenchError("confidence evidence is present in only one run")
+    baseline_has_family_confidence = all(
+        "confidence_outcomes_by_defect" in row for row in base_cases.values()
+    )
+    candidate_has_family_confidence = all(
+        "confidence_outcomes_by_defect" in row for row in candidate_cases.values()
+    )
+    family_confidence_available = (
+        baseline_has_family_confidence and candidate_has_family_confidence
+    )
 
     case_ids = sorted(base_cases)
     strata = {
@@ -229,6 +296,14 @@ def compare_run_metrics(
     rng = random.Random(seed)
     differences = {metric: [] for metric in baseline_scores if metric != "confidence_brier_score"}
     confidence_differences: list[float] = []
+    family_names = sorted({
+        defect
+        for cases in (base_cases, candidate_cases)
+        for row in cases.values()
+        for defect, outcomes in row.get("confidence_outcomes_by_defect", {}).items()
+        if outcomes
+    }) if family_confidence_available else []
+    family_differences: dict[str, list[float]] = {defect: [] for defect in family_names}
     for _ in range(draws):
         sampled_ids = [
             rng.choice(strata[kind])
@@ -248,6 +323,13 @@ def compare_run_metrics(
             candidate_brier = sampled_candidate_scores["confidence_brier_score"]
             if baseline_brier is not None and candidate_brier is not None:
                 confidence_differences.append(candidate_brier - baseline_brier)
+        for defect in family_names:
+            baseline_family_brier = _brier_score(_family_outcomes(sampled_base, defect))
+            candidate_family_brier = _brier_score(_family_outcomes(sampled_candidate, defect))
+            if baseline_family_brier is not None and candidate_family_brier is not None:
+                family_differences[defect].append(
+                    candidate_family_brier - baseline_family_brier
+                )
 
     def interval(values: list[float]) -> dict[str, float]:
         return {
@@ -343,4 +425,103 @@ def compare_run_metrics(
             interval(confidence_differences) if len(confidence_differences) >= 100 else None
         )
         result["confidence_brier_valid_draws"] = len(confidence_differences)
+    if not family_confidence_available:
+        result["by_defect_confidence"] = {
+            "status": "unavailable_legacy_reports",
+            "reason": (
+                "rescore both runs with a version that records per-case confidence by predicted defect"
+            ),
+            "families": {},
+        }
+    else:
+        family_reports: dict[str, dict[str, Any]] = {}
+        evaluable_families = [
+            defect for defect in family_names if len(family_differences[defect]) >= 100
+        ]
+        adjusted_family_size = len(evaluable_families)
+        adjusted_tail_draws = min(
+            (
+                len(family_differences[defect]) * 0.05 / (2 * adjusted_family_size)
+                for defect in evaluable_families
+            ),
+            default=0.0,
+        )
+        adjusted_status = (
+            "not_needed" if adjusted_family_size < 2
+            else "insufficient_resamples" if adjusted_tail_draws < 10
+            else "evaluated"
+        )
+        adjusted_tail_probability = (
+            0.05 / (2 * adjusted_family_size) if adjusted_family_size else 0.025
+        )
+        for defect in family_names:
+            baseline_outcomes = _family_outcomes(base_rows, defect)
+            candidate_outcomes = _family_outcomes(candidate_rows, defect)
+            baseline_family_brier = _brier_score(baseline_outcomes)
+            candidate_family_brier = _brier_score(candidate_outcomes)
+            valid_draws = len(family_differences[defect])
+            pointwise_interval = (
+                interval(family_differences[defect]) if valid_draws >= 100 else None
+            )
+            adjusted_interval = (
+                {
+                    "lower": round(
+                        _percentile(family_differences[defect], adjusted_tail_probability), 6
+                    ),
+                    "upper": round(
+                        _percentile(family_differences[defect], 1 - adjusted_tail_probability), 6
+                    ),
+                }
+                if adjusted_status in {"evaluated", "not_needed"} and valid_draws >= 100
+                else None
+            )
+            status = (
+                "no_baseline_predictions" if baseline_family_brier is None
+                else "no_candidate_predictions" if candidate_family_brier is None
+                else "insufficient_valid_draws" if valid_draws < 100
+                else "evaluated"
+            )
+            family_reports[defect] = {
+                "baseline_case_count": sum(
+                    bool(row.get("confidence_outcomes_by_defect", {}).get(defect))
+                    for row in base_rows
+                ),
+                "candidate_case_count": sum(
+                    bool(row.get("confidence_outcomes_by_defect", {}).get(defect))
+                    for row in candidate_rows
+                ),
+                "baseline_prediction_count": len(baseline_outcomes),
+                "candidate_prediction_count": len(candidate_outcomes),
+                "baseline_brier_score": (
+                    round(baseline_family_brier, 6)
+                    if baseline_family_brier is not None else None
+                ),
+                "candidate_brier_score": (
+                    round(candidate_family_brier, 6)
+                    if candidate_family_brier is not None else None
+                ),
+                "candidate_minus_baseline_brier_score": (
+                    round(candidate_family_brier - baseline_family_brier, 6)
+                    if baseline_family_brier is not None and candidate_family_brier is not None
+                    else None
+                ),
+                "valid_draws": valid_draws,
+                "pointwise_95_percent_interval": pointwise_interval,
+                "bonferroni_adjusted_95_percent_interval": adjusted_interval,
+                "status": status,
+            }
+        result["by_defect_confidence"] = {
+            "status": "available" if family_reports else "no_scored_findings",
+            "method": "paired stratified case bootstrap; findings stay clustered by case",
+            "minimum_valid_draws": 100,
+            "selection_adjustment": {
+                "method": "Bonferroni correction across evaluable defect-family Brier differences",
+                "familywise_confidence_level": 0.95,
+                "comparison_count": adjusted_family_size,
+                "minimum_expected_tail_draws": 10,
+                "status": adjusted_status,
+                "expected_tail_draws": round(adjusted_tail_draws, 6),
+            },
+            "families": family_reports,
+        }
     return result

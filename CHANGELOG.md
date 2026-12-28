@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare confidence Brier scores by predicted defect family with case-clustered bootstrap intervals.
+- Record per-case confidence outcomes by predicted defect so score reports can support this analysis.
 - Report positive-case span recall and correct-family recall in score, paired comparison, and repeatability output.
 
 ## 0.10.0
