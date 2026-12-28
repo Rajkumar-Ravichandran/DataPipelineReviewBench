@@ -48,9 +48,9 @@ tests, oracle patches, and provenance for each task. Its abstract reports a 31.2
 for the best evaluated system, which shows why plausible diffs need behavioral checks.
 
 ReviewBench has a narrower scope. Its cases are synthetic Python snippets with executable
-invariants and clean controls. Version 0.10.0 adds stage-level result breakdowns so users can see
-where this suite finds misses and false alarms. This does not make the cases repository-native and
-does not add serving or live-monitoring coverage. A future expansion should add repository-level
+invariants and clean controls. Version 0.12.0 adds focused training-serving consistency cases for
+feature order, fitted transforms, and missing-value handling. This does not make the cases
+repository-native or add live-monitoring coverage. A future expansion should add repository-level
 tasks only when the source snapshot, license, oracle, and pass-to-pass behavior can be audited.
 
 [TML-Bench](https://arxiv.org/abs/2603.05764) also reports results across repeated runs and time

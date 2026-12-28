@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PROTOCOL_VERSION = 5
+PROTOCOL_VERSION = 6
 LIFECYCLE_STAGES = {
     "business_metrics",
     "data_pipeline",
@@ -18,6 +18,7 @@ LIFECYCLE_STAGES = {
     "lineage_governance",
     "model_evaluation",
     "model_training",
+    "model_serving",
 }
 DEFECTS = {
     "target_leakage",
@@ -31,6 +32,7 @@ DEFECTS = {
     "evaluation_contamination",
     "lineage_loss",
     "semantic_contract_violation",
+    "training_serving_skew",
 }
 REQUIRED_FINDING_FIELDS = {"case_id", "defect", "start_line", "end_line", "summary", "confidence"}
 
@@ -774,7 +776,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "limits": [
             "Synthetic benchmark cases only.",
             "Lifecycle metrics describe only the assigned cases in this release.",
-            "This release has no model-serving or live-monitoring cases.",
+            "This release adds focused model-serving consistency cases; it does not cover live monitoring.",
             "Finding matching uses defect-family equality and source-span overlap.",
             "A score does not certify production safety or broad review quality.",
         ],
