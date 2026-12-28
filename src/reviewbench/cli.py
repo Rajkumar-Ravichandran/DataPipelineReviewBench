@@ -96,6 +96,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     replicate_compare.add_argument("--bootstrap", type=int, default=10_000)
     replicate_compare.add_argument("--seed", type=int, default=42)
+    replicate_compare.add_argument(
+        "--answer-key",
+        type=Path,
+        help="answer key to verify lifecycle-stage labels saved in the runs",
+    )
     replicate_compare.add_argument("--out", type=Path, help="optional JSON output path")
     local_run = commands.add_parser("run-local", help="run and score a challenge with local Ollama")
     local_run.add_argument("--challenge", type=Path, required=True)
@@ -168,7 +173,11 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.command == "compare-replicates":
             result = compare_replicates(
-                args.baseline, args.candidate, draws=args.bootstrap, seed=args.seed
+                args.baseline,
+                args.candidate,
+                draws=args.bootstrap,
+                seed=args.seed,
+                answer_key_path=args.answer_key,
             )
         else:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
@@ -185,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
                         file
                         for path in args.baseline + args.candidate
                         for file in (path / "run.json", path / "metrics.json")
-                    )
+                    ) + ((args.answer_key,) if args.answer_key else ())
                 else:
                     input_paths = tuple(
                         file

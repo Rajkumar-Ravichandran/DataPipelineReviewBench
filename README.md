@@ -259,6 +259,7 @@ reviewbench compare-replicates \
   --candidate ./runs/skill-41 --candidate ./runs/skill-42 \
   --candidate ./runs/skill-43 --candidate ./runs/skill-44 \
   --candidate ./runs/skill-45 \
+  --answer-key answers/gold.jsonl \
   --bootstrap 10000 --seed 19 --out ./artifacts/prompt-comparison.json
 ```
 
@@ -270,6 +271,15 @@ With fewer than five pairs, it reports the differences but suppresses intervals.
 pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for case-sampling
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
+
+When every run has lifecycle labels, pass the matching `--answer-key`. The command checks its hash
+against every run and verifies each stage label against that answer key. `by_lifecycle_stage` then
+reports baseline and candidate metrics for each stage, paired seed differences, and pointwise
+seed-bootstrap intervals when there are at least five pairs. This can reveal a stage that gets
+worse even when the overall score improves. The intervals are not adjusted across stages or
+metrics. Treat them as exploratory variation on this fixed suite. Older runs without stage labels
+report the stage breakdown as unavailable. Runs with labels but no answer key report it as
+unverified. The command rejects partial, inconsistent, or answer-key-mismatched stage labels.
 
 Version 0.11.0 has 38 positive cases and 28 negative controls. Thirteen cases require context from a
 separate contract file. Every positive case has a

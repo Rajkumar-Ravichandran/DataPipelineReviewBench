@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -97,6 +98,12 @@ def _write_run(root: Path, arm: str, seed: int, *, candidate: bool) -> Path:
     return directory
 
 
+def _refresh_aggregate_counts(metrics: dict[str, object]) -> None:
+    cases = metrics["per_case"]
+    for field in ("true_positives", "false_positives", "false_negatives"):
+        metrics[field] = sum(row[field] for row in cases)
+
+
 class ReplicateComparisonTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -112,6 +119,75 @@ class ReplicateComparisonTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
+
+    def _apply_stage_effect_fixture(self) -> None:
+        stages = {
+            "positive-1": "data_pipeline",
+            "positive-2": "business_metrics",
+            "control-1": "business_metrics",
+            "control-2": "model_training",
+        }
+        answer_rows = [
+            {
+                "case_id": case_id,
+                "findings": (
+                    [
+                        {"defect": "target_leakage"}
+                        for _ in range(2 if case_id == "positive-2" else 1)
+                    ]
+                    if kind == "positive"
+                    else []
+                ),
+                "repair": "synthetic repair" if kind == "positive" else None,
+                "title": case_id,
+                "lifecycle_stage": stage,
+                "kind": kind,
+                "tags": [],
+            }
+            for case_id, stage, kind in (
+                ("positive-1", "data_pipeline", "positive"),
+                ("positive-2", "business_metrics", "positive"),
+                ("control-1", "business_metrics", "negative_control"),
+                ("control-2", "model_training", "negative_control"),
+            )
+        ]
+        encoded_answer_key = "".join(json.dumps(row) + "\n" for row in answer_rows).encode()
+        self.answer_key = self.root / "gold.jsonl"
+        self.answer_key.write_bytes(encoded_answer_key)
+        answer_key_hash = hashlib.sha256(encoded_answer_key).hexdigest()
+        for candidate, directories in ((False, self.baseline), (True, self.candidate)):
+            for directory in directories:
+                metrics_path = directory / "metrics.json"
+                metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+                metrics["answer_key_sha256"] = answer_key_hash
+                for row in metrics["per_case"]:
+                    row["lifecycle_stage"] = stages[row["case_id"]]
+                    if row["case_id"] == "positive-2":
+                        row.update(
+                            gold_findings=2,
+                            predicted_findings=2 if candidate else 0,
+                            true_positives=2 if candidate else 0,
+                            false_negatives=0 if candidate else 2,
+                            source_span_hits=1 if candidate else 0,
+                            confidence_outcomes=(
+                                [
+                                    {"confidence": 0.8, "correct": True},
+                                    {"confidence": 0.7, "correct": True},
+                                ]
+                                if candidate
+                                else []
+                            ),
+                        )
+                    elif row["case_id"] == "positive-1" and candidate:
+                        row.update(
+                            predicted_findings=0,
+                            true_positives=0,
+                            false_negatives=1,
+                            source_span_hits=0,
+                            confidence_outcomes=[],
+                        )
+                _refresh_aggregate_counts(metrics)
+                metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
 
     def test_paired_seed_bootstrap_is_deterministic_and_reports_replicates(self) -> None:
         first = compare_replicates(self.baseline, self.candidate, draws=10_000, seed=9)
@@ -149,6 +225,198 @@ class ReplicateComparisonTests(unittest.TestCase):
             ],
             1,
         )
+        self.assertEqual(first["by_lifecycle_stage"]["status"], "unavailable")
+
+    def test_stage_report_shows_help_and_harm_when_overall_f1_improves(self) -> None:
+        self._apply_stage_effect_fixture()
+        report = compare_replicates(
+            self.baseline,
+            self.candidate,
+            draws=1_000,
+            seed=7,
+            answer_key_path=self.answer_key,
+        )
+        repeated = compare_replicates(
+            self.baseline,
+            self.candidate,
+            draws=1_000,
+            seed=7,
+            answer_key_path=self.answer_key,
+        )
+
+        stages = report["by_lifecycle_stage"]["stages"]
+        self.assertEqual(report["by_lifecycle_stage"], repeated["by_lifecycle_stage"])
+        self.assertGreater(report["candidate_minus_baseline_mean"]["f1"], 0)
+        self.assertLess(
+            stages["data_pipeline"]["candidate_minus_baseline_mean"]["f1"], 0
+        )
+        self.assertGreater(
+            stages["business_metrics"]["candidate_minus_baseline_mean"]["f1"], 0
+        )
+        self.assertEqual(stages["data_pipeline"]["case_count"], 1)
+        self.assertEqual(stages["business_metrics"]["positive_case_count"], 1)
+        self.assertEqual(stages["business_metrics"]["negative_control_count"], 1)
+        self.assertNotIn("recall", stages["model_training"]["candidate_mean"])
+        self.assertEqual(
+            stages["business_metrics"]["interval_status"], "evaluated"
+        )
+        self.assertFalse(
+            report["by_lifecycle_stage"][
+                "intervals_are_adjusted_for_multiple_comparisons"
+            ]
+        )
+
+    def test_stage_intervals_need_five_paired_seeds(self) -> None:
+        self._apply_stage_effect_fixture()
+        report = compare_replicates(
+            self.baseline[:3],
+            self.candidate[:3],
+            draws=500,
+            seed=8,
+            answer_key_path=self.answer_key,
+        )
+        stage = report["by_lifecycle_stage"]["stages"]["data_pipeline"]
+        self.assertEqual(stage["interval_status"], "insufficient_replicates")
+        self.assertEqual(stage["paired_seed_bootstrap_95_percent_interval"], {})
+
+    def test_rejects_partial_or_changed_lifecycle_stage_labels(self) -> None:
+        first_path = self.baseline[0] / "metrics.json"
+        first = json.loads(first_path.read_text(encoding="utf-8"))
+        first["per_case"][0]["lifecycle_stage"] = "data_pipeline"
+        first_path.write_text(json.dumps(first), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "present on every per_case"):
+            compare_replicates(self.baseline, self.candidate, draws=100)
+
+        self._apply_stage_effect_fixture()
+        first_path = self.baseline[1] / "metrics.json"
+        first = json.loads(first_path.read_text(encoding="utf-8"))
+        first["per_case"][0]["lifecycle_stage"] = "unknown_stage"
+        first_path.write_text(json.dumps(first), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "lifecycle_stage is invalid"):
+            compare_replicates(self.baseline, self.candidate, draws=100)
+
+    def test_consistent_relabeling_is_rejected_against_answer_key(self) -> None:
+        self._apply_stage_effect_fixture()
+        for directory in self.baseline + self.candidate:
+            metrics_path = directory / "metrics.json"
+            metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+            next(row for row in metrics["per_case"] if row["case_id"] == "positive-1")[
+                "lifecycle_stage"
+            ] = "feature_engineering"
+            metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "does not match the answer key"):
+            compare_replicates(
+                self.baseline,
+                self.candidate,
+                draws=100,
+                answer_key_path=self.answer_key,
+            )
+
+    def test_consistent_case_kind_change_is_rejected_against_answer_key(self) -> None:
+        self._apply_stage_effect_fixture()
+        for directory in self.baseline + self.candidate:
+            metrics_path = directory / "metrics.json"
+            metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+            row = next(
+                item for item in metrics["per_case"] if item["case_id"] == "positive-1"
+            )
+            row.update(
+                kind="negative_control",
+                gold_findings=0,
+                true_positives=0,
+                false_negatives=0,
+                false_positives=row["predicted_findings"],
+                source_span_hits=0,
+            )
+            _refresh_aggregate_counts(metrics)
+            metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "kind or gold_findings"):
+            compare_replicates(
+                self.baseline,
+                self.candidate,
+                draws=100,
+                answer_key_path=self.answer_key,
+            )
+
+    def test_consistent_gold_count_change_is_rejected_against_answer_key(self) -> None:
+        self._apply_stage_effect_fixture()
+        for directory in self.baseline + self.candidate:
+            metrics_path = directory / "metrics.json"
+            metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+            row = next(
+                item for item in metrics["per_case"] if item["case_id"] == "positive-2"
+            )
+            row["gold_findings"] = 3
+            row["false_negatives"] = 3 - row["true_positives"]
+            _refresh_aggregate_counts(metrics)
+            metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "kind or gold_findings"):
+            compare_replicates(
+                self.baseline,
+                self.candidate,
+                draws=100,
+                answer_key_path=self.answer_key,
+            )
+
+    def test_rejects_answer_key_with_a_different_saved_hash(self) -> None:
+        self._apply_stage_effect_fixture()
+        wrong_answer_key = self.root / "wrong-gold.jsonl"
+        wrong_answer_key.write_bytes(self.answer_key.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ReviewBenchError, "does not match the hash"):
+            compare_replicates(
+                self.baseline,
+                self.candidate,
+                draws=100,
+                answer_key_path=wrong_answer_key,
+            )
+
+    def test_stage_labels_without_answer_key_are_not_reported_as_verified(self) -> None:
+        self._apply_stage_effect_fixture()
+        report = compare_replicates(self.baseline, self.candidate, draws=100)
+        self.assertEqual(report["by_lifecycle_stage"]["status"], "unverified")
+
+    def test_cli_verifies_stages_and_protects_answer_key_from_overwrite(self) -> None:
+        self._apply_stage_effect_fixture()
+        output = self.root / "stage-report.json"
+        arguments = ["compare-replicates"]
+        for path in self.baseline:
+            arguments.extend(("--baseline", str(path)))
+        for path in self.candidate:
+            arguments.extend(("--candidate", str(path)))
+        arguments.extend(("--answer-key", str(self.answer_key)))
+        self.assertEqual(
+            main([*arguments, "--bootstrap", "100", "--out", str(output)]), 0
+        )
+        report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(report["by_lifecycle_stage"]["status"], "available")
+        original_answer_key = self.answer_key.read_bytes()
+        self.assertEqual(
+            main(
+                [
+                    *arguments,
+                    "--bootstrap",
+                    "100",
+                    "--out",
+                    str(self.answer_key),
+                ]
+            ),
+            2,
+        )
+        self.assertEqual(self.answer_key.read_bytes(), original_answer_key)
+
+    def test_rejects_stage_changes_between_replicates(self) -> None:
+        self._apply_stage_effect_fixture()
+        metrics_path = self.candidate[0] / "metrics.json"
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        metrics["per_case"][0]["lifecycle_stage"] = "feature_engineering"
+        metrics_path.write_text(json.dumps(metrics), encoding="utf-8")
+        with self.assertRaisesRegex(ReviewBenchError, "answer key or paired runs"):
+            compare_replicates(
+                self.baseline,
+                self.candidate,
+                draws=100,
+                answer_key_path=self.answer_key,
+            )
 
     def test_marks_fewer_than_five_replicates_insufficient(self) -> None:
         report = compare_replicates(
