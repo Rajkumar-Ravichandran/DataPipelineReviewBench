@@ -1,4 +1,4 @@
-# Benchmark protocol, version 4
+# Benchmark protocol, version 5
 
 ## Objective
 
@@ -17,24 +17,26 @@ invariant. Each negative control has no gold finding and must pass its invariant
 
 ## Input and output separation
 
-Challenge input contains primary source code, context files, fixture data, case metadata, and
-instructions. The manifest hashes every included file. Context files are evidence only. A
+Challenge input contains primary source code, context files, fixture data, public case metadata,
+and instructions. The manifest hashes every included file. Context files are evidence only. A
 finding span always refers to one-based inclusive lines in the primary source file. Challenge
-input does not contain gold findings, repair code, or answer labels. Gold files stay in a
-separate answer-key directory. Predictions use JSON Lines, with one record per case and zero or
-more findings.
+input does not contain case titles, lifecycle stages, case kind, evaluation tags, gold findings, or
+repair code. The separate answer key contains those fields for scoring and analysis. Keep the
+answer key outside the reviewer workspace. The scorer hashes the full answer key. Predictions use
+JSON Lines, with one record per case and zero or more findings.
 
-In `cases.jsonl`, `source` names the executable primary module. The optional `context_files`
-field is a list of root-relative paths. Each path must name a regular UTF-8 file without a
-symbolic link. The export copies and hashes each file. Context file paths do not appear in the
+In exported `cases.jsonl`, `source` names the executable primary module. The optional
+`context_files` field is a list of root-relative paths. Each path must name a regular UTF-8 file
+without a symbolic link. The export copies and hashes each file. Case titles, lifecycle stages,
+case kinds, and evaluation tags stay in the answer key. Context file paths do not appear in the
 prediction span schema because findings must use primary-source line numbers.
 
 ## Lifecycle stages
 
-Every case has one `lifecycle_stage` value. Valid values are `data_pipeline`,
+Every case has one `lifecycle_stage` value in the answer key. Valid values are `data_pipeline`,
 `feature_engineering`, `model_training`, `model_evaluation`, `lineage_governance`, and
-`business_metrics`. These labels group the current synthetic cases for score breakdowns. They do
-not imply that this release tests every part of an ML lifecycle. In particular, it has no
+`business_metrics`. These withheld labels group the current synthetic cases for score breakdowns.
+They do not imply that this release tests every part of an ML lifecycle. In particular, it has no
 model-serving or live-monitoring cases.
 
 ## Finding schema

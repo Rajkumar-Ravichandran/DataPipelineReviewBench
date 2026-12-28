@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -21,6 +22,11 @@ class PatchVerificationTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.challenge = self.root / "challenge"
         self.patches = self.root / "patches"
+        self.answer_key = ROOT / "answers/gold.jsonl"
+        self.answer_kinds = {
+            row["case_id"]: row["kind"]
+            for row in map(json.loads, self.answer_key.read_text(encoding="utf-8").splitlines())
+        }
         self.patches.mkdir()
         export_challenge(ROOT, self.challenge)
 
@@ -57,7 +63,7 @@ class PatchVerificationTests(unittest.TestCase):
         clean_sources = {
             (self.challenge / case["source"]).read_bytes()
             for case in challenge_cases
-            if case["kind"] == "negative_control"
+            if self.answer_kinds[case["case_id"]] == "negative_control"
         }
         fake_run, commands = self._fake_docker(clean_sources | {repair})
 
@@ -100,7 +106,7 @@ class PatchVerificationTests(unittest.TestCase):
         clean_sources = {
             (self.challenge / case["source"]).read_bytes()
             for case in challenge_cases
-            if case["kind"] == "negative_control"
+            if self.answer_kinds[case["case_id"]] == "negative_control"
         }
         fake_run, _commands = self._fake_docker(clean_sources)
 
@@ -129,7 +135,7 @@ class PatchVerificationTests(unittest.TestCase):
                 json.loads,
                 (self.challenge / "cases.jsonl").read_text(encoding="utf-8").splitlines(),
             )
-            if case["kind"] == "negative_control"
+            if self.answer_kinds[case["case_id"]] == "negative_control"
         }
         fake_run, commands = self._fake_docker(clean_sources)
         with patch("reviewbench.patch_verification.subprocess.run", side_effect=fake_run):
@@ -148,7 +154,7 @@ class PatchVerificationTests(unittest.TestCase):
         clean_sources = {
             (self.challenge / case["source"]).read_bytes()
             for case in challenge_cases
-            if case["kind"] == "negative_control"
+            if self.answer_kinds[case["case_id"]] == "negative_control"
         }
         fake_run, _commands = self._fake_docker(clean_sources)
 
@@ -190,6 +196,14 @@ class PatchVerificationTests(unittest.TestCase):
             self.assertRaisesRegex(ReviewBenchError, "unavailable locally"),
         ):
             verify_patches(self.challenge, self.patches)
+
+    def test_requires_a_complete_answer_key_for_patch_classification(self):
+        with self.assertRaisesRegex(ReviewBenchError, "cannot read JSON Lines"):
+            verify_patches(
+                self.challenge,
+                self.patches,
+                answer_key_path=self.root / "missing-answer-key.jsonl",
+            )
 
     def test_runner_timeout_has_a_distinct_status(self):
         compile(_RUNNER, "<reviewbench-docker-runner>", "exec")
@@ -238,14 +252,40 @@ class PatchVerificationTests(unittest.TestCase):
         fake_run, _commands = self._fake_docker(set())
         arguments = [
             "verify-patches", "--challenge", str(self.challenge),
-            "--patches", str(self.patches), "--out", str(report_path),
+            "--patches", str(self.patches), "--answer-key", str(self.answer_key),
+            "--out", str(report_path),
         ]
         with patch("reviewbench.patch_verification.subprocess.run", side_effect=fake_run):
             self.assertEqual(main(arguments), 0)
         report = json.loads(report_path.read_text(encoding="utf-8"))
         self.assertEqual(report["format"], "data-pipeline-reviewbench-patch-verification")
+        self.assertRegex(report["answer_key_sha256"], r"^[a-f0-9]{64}$")
         self.assertEqual(main([*arguments[:-2], "--out", str(self.patches / "report.json")]), 2)
         self.assertFalse((self.patches / "report.json").exists())
+        self.assertEqual(main([*arguments[:-2], "--out", str(self.answer_key)]), 2)
+
+    def test_cli_blocks_hardlink_aliases_to_challenge_and_patch_inputs(self):
+        challenge_input = self.challenge / "challenge.json"
+        patch_input = self.patches / "DPB-001.py"
+        patch_input.write_text("candidate = True\n", encoding="utf-8")
+        arguments = [
+            "verify-patches", "--challenge", str(self.challenge),
+            "--patches", str(self.patches), "--answer-key", str(self.answer_key),
+        ]
+
+        for label, source in (("challenge", challenge_input), ("patch", patch_input)):
+            with self.subTest(input=label):
+                alias = self.root / f"{label}-hardlink.json"
+                os.link(source, alias)
+                original = source.read_bytes()
+                self.assertEqual(main([*arguments, "--out", str(alias)]), 2)
+                self.assertEqual(source.read_bytes(), original)
+
+        symlink = self.root / "challenge-symlink.json"
+        symlink.symlink_to(challenge_input)
+        original = challenge_input.read_bytes()
+        self.assertEqual(main([*arguments, "--out", str(symlink)]), 2)
+        self.assertEqual(challenge_input.read_bytes(), original)
 
     @unittest.skipUnless(shutil.which("docker"), "Docker CLI is not installed")
     def test_real_docker_integration_when_image_is_available(self):

@@ -26,6 +26,16 @@ def _default_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def _same_input_file(left: Path, right: Path) -> bool:
+    """Return whether two paths name the same existing file, including hard links."""
+    if left.resolve() == right.resolve():
+        return True
+    try:
+        return left.exists() and right.exists() and left.samefile(right)
+    except OSError:
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="reviewbench")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -39,6 +49,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     verify_patches_parser.add_argument("--challenge", type=Path, required=True)
     verify_patches_parser.add_argument("--patches", type=Path, required=True)
+    verify_patches_parser.add_argument(
+        "--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl"
+    )
     verify_patches_parser.add_argument("--image", default="python:3.15-slim")
     verify_patches_parser.add_argument("--timeout", type=float, default=5.0)
     verify_patches_parser.add_argument("--out", type=Path, help="optional JSON output path")
@@ -106,14 +119,29 @@ def main(argv: list[str] | None = None) -> int:
             result = verify_cases(args.root)
         elif args.command == "verify-patches":
             if args.out:
+                if args.out.is_symlink():
+                    raise ReviewBenchError(
+                        "patch report output cannot be a symbolic link"
+                    )
                 output_path = args.out.resolve()
                 challenge_path = args.challenge.resolve()
                 patches_path = args.patches.resolve()
-                if output_path.is_relative_to(challenge_path) or output_path.is_relative_to(patches_path):
-                    raise ReviewBenchError("patch report cannot overwrite challenge or patch inputs")
+                answer_key_path = args.answer_key.resolve()
+                challenge_files = [path for path in challenge_path.rglob("*") if path.is_file()]
+                patch_files = [path for path in patches_path.rglob("*") if path.is_file()]
+                protected_inputs = [answer_key_path, *challenge_files, *patch_files]
+                if (
+                    output_path.is_relative_to(challenge_path)
+                    or output_path.is_relative_to(patches_path)
+                    or any(_same_input_file(output_path, item) for item in protected_inputs)
+                ):
+                    raise ReviewBenchError(
+                        "patch report cannot overwrite challenge, patch, or answer-key inputs"
+                    )
             result = verify_patches(
                 args.challenge,
                 args.patches,
+                answer_key_path=args.answer_key,
                 image=args.image,
                 timeout=args.timeout,
             )

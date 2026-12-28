@@ -244,6 +244,33 @@ class OpenCodeReviewTests(unittest.TestCase):
                 },
             )
 
+    def test_rejects_positive_answer_key_without_repair(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge, _cases = self._challenge(temporary)
+            result_path = self._write_result(
+                temporary,
+                {"status": "complete", "comments": []},
+            )
+            source_rows = [
+                json.loads(line)
+                for line in (ROOT / "answers/gold.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            for repair_state in ("missing", "null"):
+                with self.subTest(repair_state=repair_state):
+                    answer_rows = json.loads(json.dumps(source_rows))
+                    positive = next(row for row in answer_rows if row["case_id"] == "DPB-001")
+                    if repair_state == "missing":
+                        del positive["repair"]
+                    else:
+                        positive["repair"] = None
+                    answer_path = Path(temporary) / f"answer-{repair_state}.jsonl"
+                    answer_path.write_text(
+                        "".join(json.dumps(row) + "\n" for row in answer_rows),
+                        encoding="utf-8",
+                    )
+                    with self.assertRaisesRegex(ReviewBenchError, "answer key has invalid"):
+                        score_open_code_review(challenge, result_path, answer_path)
+
     def test_rejects_invalid_resource_metrics(self):
         for field, value, message in (
             ("total_tokens", -1, "summary.total_tokens"),

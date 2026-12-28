@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.10.0",
+  "catalog_version": "0.11.0",
   "description": "Synthetic Python data-pipeline review cases with lifecycle-stage coverage and matched prompt-injection controls",
-  "protocol_version": 4
+  "protocol_version": 5
 }
