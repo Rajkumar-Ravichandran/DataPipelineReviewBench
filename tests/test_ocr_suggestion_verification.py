@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -168,6 +169,37 @@ class OpenCodeReviewSuggestionVerificationTests(unittest.TestCase):
         self.assertEqual(report["candidate_case_count"], 1)
         self.assertEqual(report["case_results"][0]["verification_status"], "repair_passed")
         self.assertNotIn(marker, json.dumps(report))
+
+    def test_suggestions_reach_the_existing_restricted_patch_runner(self):
+        result_path = self.root / "ocr.json"
+        result_path.write_text(json.dumps({
+            "status": "complete",
+            "comments": [self._comment()],
+        }), encoding="utf-8")
+        commands = []
+
+        def fake_docker(command, **kwargs):
+            commands.append(command)
+            if command[:3] == ["docker", "image", "inspect"]:
+                return subprocess.CompletedProcess(
+                    command, 0, '[{"Id":"sha256:test","RepoDigests":[]}]', ""
+                )
+            mount = command[command.index("--mount") + 1]
+            candidate = Path(mount.removeprefix("type=bind,src=").split(",dst=", 1)[0])
+            self.assertTrue(candidate.is_file())
+            self.assertIn("--network=none", command)
+            self.assertIn("--read-only", command)
+            return subprocess.CompletedProcess(
+                command, 0, "REVIEWBENCH_PATCH_EXIT:0\n", ""
+            )
+
+        with patch("reviewbench.patch_verification.subprocess.run", side_effect=fake_docker):
+            report = verify_open_code_review_suggestions(self.challenge, result_path)
+
+        self.assertEqual(report["verification"]["positive_repair_pass_count"], 1)
+        self.assertEqual(report["verification"]["positive_patch_count"], 1)
+        self.assertEqual(report["verification"]["negative_control_regression_count"], 0)
+        self.assertGreater(len(commands), 1)
 
     def test_cli_writes_report_and_blocks_overwriting_result(self):
         result_path = self.root / "ocr.json"
