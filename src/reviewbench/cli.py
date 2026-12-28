@@ -20,6 +20,7 @@ from reviewbench.open_code_review import score_open_code_review
 from reviewbench.patch_verification import verify_patches
 from reviewbench.repeatability import analyze_repeatability
 from reviewbench.replicate_comparison import compare_replicates
+from reviewbench.sarif import score_sarif
 
 
 def _default_root() -> Path:
@@ -71,6 +72,14 @@ def main(argv: list[str] | None = None) -> int:
     score_ocr.add_argument("--result", type=Path, required=True, help="Open Code Review JSON result")
     score_ocr.add_argument("--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl")
     score_ocr.add_argument("--out", type=Path, help="optional JSON output path")
+    score_sarif_parser = commands.add_parser(
+        "score-sarif",
+        help="score SARIF 2.1.0 primary finding locations against the blind benchmark",
+    )
+    score_sarif_parser.add_argument("--challenge", type=Path, required=True)
+    score_sarif_parser.add_argument("--result", type=Path, required=True, help="SARIF 2.1.0 result")
+    score_sarif_parser.add_argument("--answer-key", type=Path, default=_default_root() / "answers" / "gold.jsonl")
+    score_sarif_parser.add_argument("--out", type=Path, help="optional JSON output path")
     compare = commands.add_parser(
         "compare-runs", help="compare two saved runs with paired bootstrap intervals"
     )
@@ -165,6 +174,14 @@ def main(argv: list[str] | None = None) -> int:
                 if output_path in input_paths or output_path.is_relative_to(challenge_path):
                     raise ReviewBenchError("score output cannot overwrite an input or a challenge file")
             result = score_open_code_review(args.challenge, args.result, args.answer_key)
+        elif args.command == "score-sarif":
+            if args.out:
+                output_path = args.out.resolve()
+                challenge_path = args.challenge.resolve()
+                input_paths = (args.result.resolve(), args.answer_key.resolve(), challenge_path / "challenge.json")
+                if output_path in input_paths or output_path.is_relative_to(challenge_path):
+                    raise ReviewBenchError("SARIF score output cannot overwrite an input or a challenge file")
+            result = score_sarif(args.challenge, args.result, args.answer_key)
         elif args.command == "analyze-repeatability":
             result = analyze_repeatability(args.run_dirs)
         elif args.command == "compare-runs":
@@ -183,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
             result = score_predictions(args.challenge, args.predictions, args.answer_key)
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if getattr(args, "out", None) and args.command in {
-            "score", "score-open-code-review", "verify-patches", "compare-runs",
+            "score", "score-open-code-review", "score-sarif", "verify-patches", "compare-runs",
             "compare-replicates", "analyze-repeatability"
         }:
             if args.command in {"compare-runs", "compare-replicates", "analyze-repeatability"}:
