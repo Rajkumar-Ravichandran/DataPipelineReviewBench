@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import random
@@ -9,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from reviewbench.comparison import _aggregate, _case_rows, _percentile
-from reviewbench.core import ReviewBenchError
+from reviewbench.core import LIFECYCLE_STAGES, ReviewBenchError, _load_answer_key
 
 _SHARED_FIELDS = (
     "benchmark",
@@ -171,6 +172,8 @@ def _case_diagnostics(
                 ),
             },
         }
+        if "lifecycle_stage" in base_rows[0]:
+            entry["lifecycle_stage"] = base_rows[0]["lifecycle_stage"]
         if kind == "positive":
             entry["candidate_tp_outcomes"] = {
                 "better_seed_count": sum(
@@ -206,12 +209,237 @@ def _case_diagnostics(
     return diagnostics
 
 
+def _stage_metrics(rows: list[dict[str, Any]]) -> dict[str, float | None]:
+    """Aggregate one lifecycle stage without inventing empty-group rates."""
+    true_positives = sum(row["true_positives"] for row in rows)
+    false_positives = sum(row["false_positives"] for row in rows)
+    false_negatives = sum(row["false_negatives"] for row in rows)
+    positives = [row for row in rows if row["kind"] == "positive"]
+    controls = [row for row in rows if row["kind"] == "negative_control"]
+    precision = (
+        true_positives / (true_positives + false_positives)
+        if true_positives + false_positives
+        else 0.0
+    )
+    recall = (
+        true_positives / (true_positives + false_negatives)
+        if positives
+        else None
+    )
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if recall is not None and precision + recall
+        else 0.0 if recall is not None else None
+    )
+    outcomes = [
+        outcome
+        for row in rows
+        for outcome in row.get("confidence_outcomes", [])
+    ]
+    return {
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "positive_case_span_recall": (
+            sum(row["source_span_hits"] > 0 for row in positives) / len(positives)
+            if positives
+            else None
+        ),
+        "positive_case_correct_family_recall": (
+            sum(row["true_positives"] > 0 for row in positives) / len(positives)
+            if positives
+            else None
+        ),
+        "negative_control_alert_rate": (
+            sum(row["predicted_findings"] > 0 for row in controls) / len(controls)
+            if controls
+            else None
+        ),
+        "confidence_brier_score": (
+            sum((item["confidence"] - float(item["correct"])) ** 2 for item in outcomes)
+            / len(outcomes)
+            if outcomes
+            else None
+        ),
+    }
+
+
+def _lifecycle_stage_report(
+    baseline: list[dict[str, Any]],
+    candidate: list[dict[str, Any]],
+    *,
+    draws: int,
+    seed: int,
+    answer_key_path: str | Path | None,
+) -> dict[str, Any]:
+    runs = baseline + candidate
+    all_rows = [row for run in runs for row in run["cases"].values()]
+    labels_present = ["lifecycle_stage" in row for row in all_rows]
+    if not any(labels_present):
+        return {
+            "status": "unavailable",
+            "reason": "per-case metrics do not include lifecycle_stage labels",
+            "stages": {},
+        }
+    if not all(labels_present):
+        raise ReviewBenchError(
+            "lifecycle_stage must be present on every per_case record or none"
+        )
+
+    for run in runs:
+        for case_id, row in run["cases"].items():
+            stage = row["lifecycle_stage"]
+            if not isinstance(stage, str) or stage not in LIFECYCLE_STAGES:
+                raise ReviewBenchError(f"per_case lifecycle_stage is invalid: {case_id}")
+    if answer_key_path is None:
+        return {
+            "status": "unverified",
+            "reason": "provide the answer key to verify per-case lifecycle_stage labels",
+            "stages": {},
+        }
+
+    expected_case_ids = set(baseline[0]["cases"])
+    try:
+        answer_key_bytes = Path(answer_key_path).read_bytes()
+    except OSError as exc:
+        raise ReviewBenchError(f"cannot read lifecycle answer key: {answer_key_path}") from exc
+    answer_key_hash = hashlib.sha256(answer_key_bytes).hexdigest()
+    if any(
+        run["metrics"].get("answer_key_sha256") != answer_key_hash
+        for run in runs
+    ):
+        raise ReviewBenchError(
+            "lifecycle answer key does not match the hash saved in every run"
+        )
+    answer_rows = _load_answer_key(Path(answer_key_path), expected_case_ids)
+    reference_stages = {
+        case_id: answer_rows[case_id]["lifecycle_stage"]
+        for case_id in expected_case_ids
+    }
+    for run in runs:
+        for case_id, stage in reference_stages.items():
+            case = run["cases"][case_id]
+            answer = answer_rows[case_id]
+            if case.get("lifecycle_stage") != stage:
+                raise ReviewBenchError(
+                    f"per_case lifecycle_stage does not match the answer key or paired runs: {case_id}"
+                )
+            if (
+                case["kind"] != answer["kind"]
+                or case["gold_findings"] != len(answer["findings"])
+            ):
+                raise ReviewBenchError(
+                    f"per_case kind or gold_findings does not match the answer key: {case_id}"
+                )
+
+    rng = random.Random(seed)
+    stage_reports: dict[str, Any] = {}
+    for stage in sorted(set(reference_stages.values())):
+        baseline_scores = [
+            _stage_metrics([
+                row
+                for row in run["cases"].values()
+                if row["lifecycle_stage"] == stage
+            ])
+            for run in baseline
+        ]
+        candidate_scores = [
+            _stage_metrics([
+                row
+                for row in run["cases"].values()
+                if row["lifecycle_stage"] == stage
+            ])
+            for run in candidate
+        ]
+        available = [
+            metric
+            for metric in _METRICS
+            if all(
+                isinstance(scores.get(metric), (int, float))
+                and not isinstance(scores.get(metric), bool)
+                and math.isfinite(float(scores[metric]))
+                for scores in baseline_scores + candidate_scores
+            )
+        ]
+        differences = {
+            metric: [
+                float(candidate_scores[index][metric]) - float(baseline_scores[index][metric])
+                for index in range(len(baseline))
+            ]
+            for metric in available
+        }
+        intervals: dict[str, dict[str, float]] = {}
+        if len(baseline) >= 5:
+            samples = {metric: [] for metric in available}
+            for _ in range(draws):
+                indices = [rng.randrange(len(baseline)) for _ in baseline]
+                for metric in available:
+                    values = [differences[metric][index] for index in indices]
+                    samples[metric].append(sum(values) / len(values))
+            intervals = {
+                metric: {
+                    "lower": round(_percentile(values, 0.025), 6),
+                    "upper": round(_percentile(values, 0.975), 6),
+                }
+                for metric, values in samples.items()
+            }
+
+        rows = [
+            row for row in baseline[0]["cases"].values()
+            if row["lifecycle_stage"] == stage
+        ]
+        base_means = {
+            metric: round(
+                sum(float(scores[metric]) for scores in baseline_scores) / len(baseline_scores),
+                6,
+            )
+            for metric in available
+        }
+        candidate_means = {
+            metric: round(
+                sum(float(scores[metric]) for scores in candidate_scores) / len(candidate_scores),
+                6,
+            )
+            for metric in available
+        }
+        stage_reports[stage] = {
+            "case_count": len(rows),
+            "positive_case_count": sum(row["kind"] == "positive" for row in rows),
+            "negative_control_count": sum(row["kind"] == "negative_control" for row in rows),
+            "baseline_mean": base_means,
+            "candidate_mean": candidate_means,
+            "candidate_minus_baseline_mean": {
+                metric: round(sum(values) / len(values), 6)
+                for metric, values in differences.items()
+            },
+            "paired_seed_differences": {
+                metric: [round(value, 6) for value in values]
+                for metric, values in differences.items()
+            },
+            "paired_seed_bootstrap_95_percent_interval": intervals,
+            "interval_status": (
+                "evaluated" if intervals else "insufficient_replicates"
+                if len(baseline) < 5 else "no_evaluable_metrics"
+            ),
+        }
+    return {
+        "status": "available",
+        "method": "pointwise paired generation-seed bootstrap percentile intervals",
+        "replicate_count": len(baseline),
+        "draws": draws,
+        "seed": seed,
+        "intervals_are_adjusted_for_multiple_comparisons": False,
+        "stages": stage_reports,
+    }
+
+
 def compare_replicates(
     baseline_dirs: list[str | Path],
     candidate_dirs: list[str | Path],
     *,
     draws: int = 10_000,
     seed: int = 42,
+    answer_key_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Compare prompt variants with a paired bootstrap over generation seeds.
 
@@ -366,6 +594,23 @@ def compare_replicates(
             for metric, values in bootstrap_differences.items()
         }
 
+    lifecycle_stage_report = _lifecycle_stage_report(
+        baseline,
+        candidate,
+        draws=draws,
+        seed=seed,
+        answer_key_path=answer_key_path,
+    )
+    limits = [
+        "Intervals resample paired generation seeds on this fixed case suite.",
+        "These intervals do not measure case-sampling uncertainty or production performance.",
+        "Small replicate counts give coarse and unstable intervals.",
+    ]
+    if lifecycle_stage_report["status"] == "available":
+        limits.append(
+            "Lifecycle-stage intervals are pointwise and are not adjusted across stages or metrics."
+        )
+
     return {
         "schema_version": 1,
         "method": "paired generation-seed bootstrap percentile intervals",
@@ -412,10 +657,7 @@ def compare_replicates(
         "interval_status": "evaluated" if len(baseline) >= 5 else "insufficient_replicates",
         "paired_seed_bootstrap_95_percent_interval": intervals,
         "selection_adjustment": adjusted,
+        "by_lifecycle_stage": lifecycle_stage_report,
         "omitted_metrics": omitted_metrics,
-        "limits": [
-            "Intervals resample paired generation seeds on this fixed case suite.",
-            "These intervals do not measure case-sampling uncertainty or production performance.",
-            "Small replicate counts give coarse and unstable intervals.",
-        ],
+        "limits": limits,
     }

@@ -1,7 +1,22 @@
 # Market scan and scope check
 
-Checked on 2026-12-26. This note records the adjacent projects that affect the benchmark
+Checked through 2026-12-28. This note records the adjacent projects that affect the benchmark
 design. Star counts change. They are not evidence of product quality.
+
+## Agent-evaluation platform growth, checked 2026-12-28
+
+The [Dec. 27 GitHub Trending archive](https://github.com/jastfan/github-trending/blob/main/archives/2026-12/2026-12-27.md)
+listed [future-agi/future-agi](https://github.com/future-agi/future-agi) at 6,988 stars, with
+674 gained that day. Its [current repository description](https://github.com/future-agi/future-agi)
+positions it as a platform for evaluating, observing, and improving LLM and agent applications.
+This growth supports interest in agent evaluation. It does not show that a specific metric or
+product is effective.
+
+ReviewBench already compares prompt variants across paired model seeds. Version 0.11.0 also
+groups those paired outcomes by lifecycle stage. It verifies stage, case-kind, and gold-count
+labels against the answer key saved with each run. It reports pointwise seed intervals as
+unadjusted exploratory results. This adds diagnostic depth to the fixed synthetic suite; it does
+not reproduce a full tracing or evaluation platform.
 
 ## Repository-grounded MLOps evaluation, checked 2026-12-27
 
@@ -17,9 +32,8 @@ does not add serving or live-monitoring coverage. A future expansion should add 
 tasks only when the source snapshot, license, oracle, and pass-to-pass behavior can be audited.
 
 [TML-Bench](https://arxiv.org/abs/2603.05764) also reports results across repeated runs and time
-budgets. ReviewBench already supports repeated-run and paired-seed comparisons. The current change
-adds lifecycle grouping to the single-run score, while the repeatability report remains a separate
-view. Do not treat stage-level results from this small suite as population estimates.
+budgets. ReviewBench reports lifecycle grouping in both single-run and paired-seed comparisons.
+Do not treat stage-level results from this small suite as population estimates.
 
 ## Related projects
 

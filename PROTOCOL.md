@@ -74,6 +74,12 @@ known defect-family ID counts as a false positive for that family. An invalid fi
 unknown family counts only in the overall invalid and false-positive totals.
 The report includes the same core counts and detection rates by lifecycle stage. Stage counts
 must sum to the overall case and finding counts because each case has exactly one stage.
+The saved `metrics.json` per-case records include the answer-key lifecycle stage. Replicate
+comparisons require the matching answer key to verify each saved label against its hash and the
+answer-key record. Older metrics files can omit the label; the comparison then marks the stage
+breakdown unavailable. Labeled metrics without the answer key are unverified. A comparison
+rejects partial labels, labels that differ between paired runs, and labels that differ from the
+answer key.
 
 Confidence values are validated and retained in input records. They do not change the primary
 score. Calibration claims require a separate, sufficiently large evaluation.
