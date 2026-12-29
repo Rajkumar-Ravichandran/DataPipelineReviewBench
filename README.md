@@ -354,11 +354,12 @@ Version 0.12.0 has 41 positive cases and 31 negative controls. Thirteen cases re
 separate contract file. Every positive case has a
 failing executable invariant and a repair that passes it. Both negative controls pass their
 invariants. The examples are small synthetic Python snippets. They provide executable coverage,
-not a representative sample of production defects. The historical local Qwen results in
-[`RESULTS.md`](RESULTS.md) cover v0.3.0/v0.3.1, v0.4.0, and a prior ten-case v0.1 suite. The
-v0.4.0 Qwen run was rescored with the corrected v0.4.1 gold span. It is one local pilot, not
-evidence for production performance. The v0.3.1 Qwen baseline detected defects, but it flagged
-every clean control and is not reliable evidence for production use. The lineage cases
+not a representative sample of production defects. The [v0.12.0 local Qwen run](RESULTS.md#version-0120-full-suite-local-run)
+evaluates this full suite. It found 24 of 41 positive cases with the correct family, but it also
+alerted on all 31 clean controls. Treat this as a poor single-run baseline, not evidence of
+production performance. [`RESULTS.md`](RESULTS.md) also records earlier benchmark results. The
+v0.4.0 Qwen run was rescored with the corrected v0.4.1 gold span. The v0.3.1 Qwen baseline also
+flagged every clean control. The lineage cases
 test explicit source identifiers; they do not measure cell-level lineage through arbitrary SQL
 or query plans. The duplicate-split case detects exact
 row repeats only. It does not detect near-duplicates or semantic duplicates.
