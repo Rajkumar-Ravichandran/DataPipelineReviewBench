@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -88,7 +89,7 @@ def _assemble_suggestions(
         edits = sorted(edits_by_case.get(case_id, []), key=lambda edit: (edit["start_line"], edit["end_line"]))
         overlap = any(
             right["start_line"] <= left["end_line"]
-            for left, right in zip(edits, edits[1:])
+            for left, right in pairwise(edits)
         )
         if overlap:
             comment_statuses["overlapping_suggestions"] += len(edits)
