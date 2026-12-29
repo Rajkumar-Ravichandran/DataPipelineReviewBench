@@ -96,8 +96,12 @@ repository-level review quality.
   and breaks core metrics down by defect family and lifecycle stage.
 - Score confidence on valid emitted findings with Brier score, fixed-width calibration error,
   and a tied-score-safe risk-coverage curve. Report these measures overall and by predicted
-  defect family. These measures describe confidence in reported findings only; recall measures
-  defects that the reviewer did not report.
+  defect family. Also report precision, recall, F1, correct-family recall, and clean-control
+  alert rate on a fixed 0.05 cutoff grid. Findings are re-matched at each cutoff; invalid findings
+  remain false positives at every point. Treat the table as sensitivity analysis; do not tune a
+  cutoff on the scored cases.
+  Confidence measures describe reported findings only; recall measures defects that the reviewer
+  did not report.
 - Compare confidence Brier scores by predicted defect family with case-clustered bootstrap
   intervals. Keep family-level comparisons unavailable when saved reports do not retain the
   required per-case outcomes.
@@ -109,6 +113,15 @@ repository-level review quality.
 - Label the included baseline as a pipeline check unless it comes from a named model run.
 - Measure proposed repairs in a separate track. Finding detection and repair execution are
   different outcomes.
+
+### Example: confidence cutoffs
+
+The saved Qwen3.5 4B run (seed 42, 72 synthetic cases) shows a real tradeoff. At a 0.90 cutoff,
+positive-case recall is 58.5% and the clean-control alert rate is 100% (31 of 31). At 1.00, recall
+falls to 43.9%, F1 falls from 0.425 to 0.400, and the alert rate falls to 61.3% (19 of 31). The
+stricter cutoff removes six correct findings and still alerts on most clean controls. This is one
+local run. It does not establish a production cutoff. The complete curve is in the saved
+[metrics report](runs/qwen3.5-4b-v0.12.0-seed42-20261229/metrics.json).
 
 ## Run the current version
 

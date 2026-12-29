@@ -379,6 +379,79 @@ def _confidence_metrics(outcomes: list[tuple[float, bool]], bins: int = 10) -> d
     }
 
 
+def _confidence_threshold_analysis(cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Show bounded, case-rematched operating points for finding confidence."""
+    thresholds = [index / 20 for index in range(20, -1, -1)]
+    positives = [row for row in cases if row["kind"] == "positive"]
+    controls = [row for row in cases if row["kind"] == "negative_control"]
+    gold_count = sum(len(row["gold_findings"]) for row in cases)
+    points = []
+    for threshold in thresholds:
+        true_positives = false_positives = false_negatives = 0
+        positive_cases_detected = controls_alerted = control_false_positives = 0
+        selected_findings = 0
+        for row in cases:
+            selected = [
+                finding for finding in row["predictions"]
+                if finding["confidence"] >= threshold
+            ]
+            matches = _maximum_span_matching(
+                selected, row["gold_findings"], require_same_defect=True
+            )
+            case_true_positives = len(matches)
+            invalid_findings = row["invalid_findings"]
+            case_false_positives = len(selected) - case_true_positives + invalid_findings
+            case_selected = len(selected) + invalid_findings
+            selected_findings += case_selected
+            true_positives += case_true_positives
+            false_positives += case_false_positives
+            false_negatives += len(row["gold_findings"]) - case_true_positives
+            if row["kind"] == "positive" and case_true_positives:
+                positive_cases_detected += 1
+            if row["kind"] == "negative_control" and case_selected:
+                controls_alerted += 1
+                control_false_positives += case_false_positives
+
+        precision = (
+            true_positives / (true_positives + false_positives)
+            if true_positives + false_positives else 0.0
+        )
+        recall = true_positives / gold_count if gold_count else 0.0
+        points.append({
+            "minimum_confidence": threshold,
+            "selected_findings": selected_findings,
+            "true_positives": true_positives,
+            "false_positives": false_positives,
+            "false_negatives": false_negatives,
+            "precision": precision,
+            "recall": recall,
+            "f1": (
+                2 * precision * recall / (precision + recall)
+                if precision + recall else 0.0
+            ),
+            "positive_case_correct_family_recall": (
+                positive_cases_detected / len(positives) if positives else None
+            ),
+            "negative_control_alert_rate": (
+                controls_alerted / len(controls) if controls else None
+            ),
+            "mean_false_positives_per_negative_control": (
+                control_false_positives / len(controls) if controls else None
+            ),
+        })
+    return {
+        "method": (
+            "Re-match valid findings at each 0.05 confidence cutoff from 0.00 through 1.00. "
+            "Invalid findings always count as false positives."
+        ),
+        "use_limit": (
+            "Descriptive sensitivity analysis only. Do not select a deployment cutoff "
+            "from the scored challenge."
+        ),
+        "points": points,
+    }
+
+
 def _maximum_span_matching(
     predictions: list[dict[str, Any]],
     gold_findings: list[dict[str, Any]],
@@ -550,6 +623,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
     by_defect_counts = {defect: {"true_positives": 0, "false_positives": 0, "false_negatives": 0}
                         for defect in sorted(DEFECTS)}
     per_case = []
+    threshold_cases = []
     for case_id in sorted(case_ids):
         source = (challenge / case_by_id[case_id]["source"]).read_text(encoding="utf-8")
         source_lines = len(source.splitlines())
@@ -569,6 +643,12 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
             else:
                 valid_predictions.append(finding)
         case_gold = list(gold_by_id[case_id])
+        threshold_cases.append({
+            "kind": answer_by_id[case_id]["kind"],
+            "gold_findings": case_gold,
+            "predictions": valid_predictions,
+            "invalid_findings": len(predictions_by_id[case_id]) - len(valid_predictions),
+        })
         case_tp = 0
         family_matches = _maximum_span_matching(
             valid_predictions, case_gold, require_same_defect=True
@@ -769,6 +849,7 @@ def score_predictions(challenge_dir: str | Path, predictions_path: str | Path, a
         "confidence_brier_score": confidence["brier_score"],
         "confidence_calibration": confidence["calibration"],
         "confidence_risk_coverage": confidence["risk_coverage"],
+        "confidence_threshold_analysis": _confidence_threshold_analysis(threshold_cases),
         "by_defect": by_defect,
         "by_lifecycle_stage": by_lifecycle_stage,
         "per_case": per_case,
