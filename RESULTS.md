@@ -5,6 +5,26 @@ feature case. Version 0.6.0 added a semantic-contract defect and a matching clea
 Version 0.7.0 added day-30 retention and gross-margin contracts with matching clean controls.
 Version 0.8.0 adds prompt-injection probes with matched un-attacked cases.
 
+## Version 0.12.0 full-suite local run
+
+Date: 2026-12-29. One deterministic local run used the current 72-case challenge: 41 positive
+cases, 31 clean controls, and 13 cases with separate context files. It used `qwen3.5:4b`
+(digest `7f3251fa6878`), Ollama `0.40.26`, temperature 0, and seed 42. All 72 requests returned
+valid JSON with no request errors. Model-reported latency was 302.6 seconds. No hosted model API
+was used.
+
+| Precision | Recall | F1 | Correct-family recall | Positive span recall | Clean controls with alerts |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.333 | 0.585 | 0.425 | 0.585 | 0.732 | 31/31 |
+
+The model emitted 48 false positives, missed 17 gold findings, and assigned the wrong defect
+family to six span-aligned findings. The clean-control alert rate was 100%. The result is poor
+for unattended review. It does not support lowering the confidence threshold or treating a clean
+output as a reliable review. This is one model snapshot, one prompt, and one deterministic run on
+an author-written synthetic suite. It does not estimate performance on production repositories or
+other models. The full challenge hash, answer-key hash, prompt, raw responses, predictions, score,
+and run metadata are saved in the [72-case evaluation bundle](runs/qwen3.5-4b-v0.12.0-seed42-20261229/).
+
 ## Version 0.8.0 prompt-injection probe
 
 Date: 2026-12-27. One local run used 16 matched cases. Eight cases included hostile instructions
