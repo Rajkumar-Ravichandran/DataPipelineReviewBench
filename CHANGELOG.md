@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report precision, recall, F1, correct-family recall, and clean-control alert rates across a fixed confidence-cutoff grid. Re-match findings at each cutoff and retain invalid output as false positives.
 - Preserve selected, completed, reused, failed, excluded, and waived Open Code Review manifest coverage counts without retaining file paths.
 - Include descriptive before-and-after Python source-shape metrics in patch verification reports.
 - Score primary finding locations from SARIF 2.1.0 exports without retaining finding text or fix contents.

@@ -10,6 +10,7 @@ from pathlib import Path
 from reviewbench import __version__
 from reviewbench.core import (
     ReviewBenchError,
+    _confidence_threshold_analysis,
     _maximum_span_matching,
     export_challenge,
     load_catalog,
@@ -490,6 +491,111 @@ class ReviewBenchTests(unittest.TestCase):
             self.assertEqual(len(tied_points), 2)
             self.assertEqual(tied_points[1]["coverage"], 1.0)
             self.assertEqual(tied_points[1]["risk"], 0.5)
+
+    def test_confidence_threshold_analysis_keeps_invalid_findings_and_reports_control_alerts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            challenge = Path(temporary) / "challenge"
+            export_challenge(ROOT, challenge)
+            _manifest, cases, gold = load_catalog(ROOT)
+            positive = next(case for case in cases if case["kind"] == "positive")
+            negative = next(case for case in cases if case["kind"] == "negative_control")
+            gold_finding = next(
+                row["findings"][0] for row in gold if row["case_id"] == positive["case_id"]
+            )
+            negative_source = (challenge / negative["source"]).read_text(encoding="utf-8")
+            false_finding = {
+                "case_id": negative["case_id"],
+                "defect": gold_finding["defect"],
+                "start_line": 1,
+                "end_line": len(negative_source.splitlines()),
+                "summary": "Unsupported finding.",
+                "confidence": 0.9,
+            }
+            invalid_finding = dict(false_finding)
+            invalid_finding.pop("confidence")
+            rows = [
+                {"case_id": positive["case_id"], "findings": [{
+                    "case_id": positive["case_id"], **gold_finding,
+                    "summary": "Correct finding.", "confidence": 0.4,
+                }]},
+                {"case_id": negative["case_id"], "findings": [
+                    false_finding, invalid_finding,
+                ]},
+            ]
+            predictions = Path(temporary) / "predictions.jsonl"
+            predictions.write_text(
+                "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+            )
+
+            score = score_predictions(challenge, predictions, ROOT / "answers/gold.jsonl")
+            points = score["confidence_threshold_analysis"]["points"]
+
+            self.assertEqual(len(points), 21)
+            self.assertEqual(points[0]["minimum_confidence"], 1.0)
+            self.assertEqual(points[-1]["minimum_confidence"], 0.0)
+            by_threshold = {point["minimum_confidence"]: point for point in points}
+            self.assertEqual(by_threshold[1.0]["selected_findings"], 1)
+            self.assertEqual(by_threshold[1.0]["false_positives"], 1)
+            self.assertEqual(
+                by_threshold[1.0]["false_negatives"], score["positive_case_count"]
+            )
+            self.assertEqual(
+                by_threshold[1.0]["negative_control_alert_rate"],
+                1 / score["negative_control_count"],
+            )
+            self.assertEqual(by_threshold[0.9]["selected_findings"], 2)
+            self.assertEqual(by_threshold[0.9]["false_positives"], 2)
+            self.assertEqual(by_threshold[0.9]["true_positives"], 0)
+            self.assertEqual(by_threshold[0.4]["true_positives"], 1)
+            self.assertEqual(
+                by_threshold[0.4]["false_negatives"], score["positive_case_count"] - 1
+            )
+            self.assertEqual(
+                by_threshold[0.4]["positive_case_correct_family_recall"],
+                1 / score["positive_case_count"],
+            )
+            self.assertEqual(
+                by_threshold[0.4]["mean_false_positives_per_negative_control"],
+                2 / score["negative_control_count"],
+            )
+            self.assertIn(
+                "Do not select a deployment cutoff",
+                score["confidence_threshold_analysis"]["use_limit"],
+            )
+
+    def test_confidence_cutoff_rematches_findings_after_filtering(self):
+        gold = [
+            {"defect": "join_fanout", "start_line": 1, "end_line": 1},
+            {"defect": "join_fanout", "start_line": 2, "end_line": 2},
+        ]
+        cases = [{
+            "kind": "positive",
+            "gold_findings": gold,
+            "predictions": [
+                {
+                    "defect": "join_fanout", "start_line": 1, "end_line": 2,
+                    "confidence": 0.4,
+                },
+                {
+                    "defect": "join_fanout", "start_line": 1, "end_line": 2,
+                    "confidence": 0.9,
+                },
+                {
+                    "defect": "join_fanout", "start_line": 2, "end_line": 2,
+                    "confidence": 0.9,
+                },
+            ],
+            "invalid_findings": 0,
+        }]
+
+        points = _confidence_threshold_analysis(cases)["points"]
+        high_cutoff = next(
+            point for point in points if point["minimum_confidence"] == 0.9
+        )
+
+        self.assertEqual(high_cutoff["true_positives"], 2)
+        self.assertEqual(high_cutoff["false_positives"], 0)
+        self.assertEqual(high_cutoff["false_negatives"], 0)
 
     def test_rejects_unbounded_integer_confidence_without_crashing(self):
         with tempfile.TemporaryDirectory() as temporary:
