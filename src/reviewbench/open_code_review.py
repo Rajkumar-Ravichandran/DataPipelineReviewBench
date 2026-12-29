@@ -366,7 +366,7 @@ def score_open_code_review(
         raise ReviewBenchError("Open Code Review manifest.terminal_state must be a non-empty string")
     coverage_counts = {
         field: _coverage_count(coverage, field)
-        for field in ("selected", "excluded", "failed")
+        for field in ("selected", "completed", "reused", "failed", "excluded", "waived")
     }
     warnings = result.get("warnings", [])
     code_comment_failure_count = _code_comment_failure_count(result)

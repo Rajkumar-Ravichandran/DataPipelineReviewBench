@@ -276,8 +276,11 @@ class OpenCodeReviewTests(unittest.TestCase):
                     "terminal_state": "partial",
                     "coverage": {
                         "selected": ["cases/source/DPB-001.py"],
+                        "completed": ["cases/source/DPB-001.py"],
+                        "reused": ["cases/source/DPB-003.py"],
                         "excluded": ["README.md"],
                         "failed": ["cases/source/DPB-002.py"],
+                        "waived": ["cases/source/DPB-004.py"],
                     },
                 },
                 "comments": [],
@@ -291,9 +294,45 @@ class OpenCodeReviewTests(unittest.TestCase):
             self.assertEqual(score["review_run"]["warning_count"], 1)
             self.assertEqual(
                 score["review_run"]["manifest_coverage_counts"],
-                {"selected": 1, "excluded": 1, "failed": 1},
+                {
+                    "selected": 1,
+                    "completed": 1,
+                    "reused": 1,
+                    "failed": 1,
+                    "excluded": 1,
+                    "waived": 1,
+                },
             )
+            rendered = json.dumps(score)
+            for path in (
+                "cases/source/DPB-001.py",
+                "cases/source/DPB-002.py",
+                "cases/source/DPB-003.py",
+                "cases/source/DPB-004.py",
+                "README.md",
+            ):
+                self.assertNotIn(path, rendered)
             self.assertEqual(score["recall"], 0.0)
+
+    def test_rejects_non_array_manifest_coverage_categories(self):
+        for field in ("selected", "completed", "reused", "failed", "excluded", "waived"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temporary:
+                challenge, _cases = self._challenge(temporary)
+                result_path = self._write_result(
+                    temporary,
+                    {
+                        "status": "partial",
+                        "manifest": {"coverage": {field: {"path": "not-an-array"}}},
+                        "comments": [],
+                    },
+                )
+
+                with self.assertRaisesRegex(ReviewBenchError, "manifest.coverage"):
+                    score_open_code_review(
+                        challenge,
+                        result_path,
+                        ROOT / "answers" / "gold.jsonl",
+                    )
 
     def test_code_comment_tool_failure_count_is_unknown_when_omitted(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -559,6 +598,17 @@ class OpenCodeReviewTests(unittest.TestCase):
             )
             self.assertEqual(skipped["review_run"]["status"], "skipped")
             self.assertIsNone(skipped["review_run"]["reported_files_reviewed"])
+            self.assertEqual(
+                skipped["review_run"]["manifest_coverage_counts"],
+                {
+                    "selected": None,
+                    "completed": None,
+                    "reused": None,
+                    "failed": None,
+                    "excluded": None,
+                    "waived": None,
+                },
+            )
             self.assertEqual(skipped["recall"], 0.0)
 
             completed_path = self._write_result(temporary, {

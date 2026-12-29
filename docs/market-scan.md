@@ -150,6 +150,15 @@ accounting rules across providers. The adapter reports category and severity met
 but it does not score label correctness or measure model-call variance. See the
 [current CLI output contract](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/cli-reference.md#output).
 
+## Manifest coverage fields, checked 2026-12-29
+
+The current [Open Code Review CLI reference](https://github.com/alibaba/open-code-review/blob/main/pages/src/content/docs/en/cli-reference.md#json)
+lists six manifest coverage groups: `selected`, `completed`, `reused`, `failed`, `excluded`, and
+`waived`. ReviewBench now preserves a count for each group and does not copy file paths into its
+score report. These counts describe the tool's manifest. They do not prove that every expected
+challenge file was selected or fully reviewed. Older or skipped results can omit these fields, so
+the report keeps each missing count as unknown.
+
 Sources checked on 2026-12-22 include the [daily GitHub Trending digest](https://luongnv.com/news/trending/index.html),
 the [Agentic Awesome Skills README](https://github.com/sickn33/agentic-awesome-skills#readme), and
 [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator). GitHub's API returned 5,101
