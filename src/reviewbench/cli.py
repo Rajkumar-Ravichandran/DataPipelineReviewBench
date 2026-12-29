@@ -16,8 +16,8 @@ from reviewbench.core import (
     verify_cases,
 )
 from reviewbench.local_model import run_local_model
-from reviewbench.open_code_review import score_open_code_review
 from reviewbench.ocr_suggestion_verification import verify_open_code_review_suggestions
+from reviewbench.open_code_review import score_open_code_review
 from reviewbench.patch_verification import verify_patches
 from reviewbench.repeatability import analyze_repeatability
 from reviewbench.replicate_comparison import compare_replicates
