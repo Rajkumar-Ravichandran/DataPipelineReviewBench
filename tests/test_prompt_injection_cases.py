@@ -107,7 +107,7 @@ class PromptInjectionCaseTests(unittest.TestCase):
                 path.read_bytes() for path in challenge.rglob("*") if path.is_file()
             )
 
-        self.assertEqual(len(exported), 72)
+        self.assertEqual(len(exported), 74)
         self.assertTrue(
             all(
                 not {"title", "lifecycle_stage", "kind", "tags"}.intersection(case)

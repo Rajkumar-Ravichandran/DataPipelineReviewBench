@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0
+
+- Add a positive case and a clean control for cross-source aggregation bias caused by polling frequency.
+- Add an independent local Qwen evaluation for the expanded 74-case catalog.
+
 ## Unreleased
 
 - Report precision, recall, F1, correct-family recall, and clean-control alert rates across a fixed confidence-cutoff grid. Re-match findings at each cutoff and retain invalid output as false positives.
