@@ -5,9 +5,30 @@ feature case. Version 0.6.0 added a semantic-contract defect and a matching clea
 Version 0.7.0 added day-30 retention and gross-margin contracts with matching clean controls.
 Version 0.8.0 adds prompt-injection probes with matched un-attacked cases.
 
+## Version 0.13.0 full-suite local run
+
+Date: 2026-12-30. One deterministic local run used all 74 cases: 42 positive cases, 32 clean
+controls, and 13 cases with separate context files. It used `qwen3.5:4b` (digest `7f3251fa6878`),
+Ollama `0.40.26`, temperature 0, and seed 42. All 74 requests returned valid JSON with no request
+errors. Model-reported latency was 259.5 seconds. No hosted model API was used.
+
+| Precision | Recall | F1 | Correct-family recall | Positive span recall | Clean controls with alerts |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.338 | 0.595 | 0.431 | 0.595 | 0.738 | 32/32 |
+
+The model emitted 49 false positives and missed 17 gold findings. Six span-aligned findings used
+the wrong defect family. It detected the new positive aggregation defect, but it also flagged the
+clean control. Compared with v0.12.0, correct-family detections increased from 24 of 41 to 25 of
+42, while false positives increased from 48 to 49. The clean-control alert rate remained 100%.
+This result does not support unattended review. It is one deterministic run on an author-written
+synthetic suite. It does not estimate performance on production repositories or other models.
+
+The blind challenge, separate answer key, prompt, raw responses, predictions, metrics, and run
+metadata are saved in the [74-case evaluation bundle](docs/evaluations/qwen3.5-4b-v0.13.0-seed42-20261230/).
+
 ## Version 0.12.0 full-suite local run
 
-Date: 2026-12-29. One deterministic local run used the current 72-case challenge: 41 positive
+Date: 2026-12-29. One deterministic local run used the then-current 72-case challenge: 41 positive
 cases, 31 clean controls, and 13 cases with separate context files. It used `qwen3.5:4b`
 (digest `7f3251fa6878`), Ollama `0.40.26`, temperature 0, and seed 42. All 72 requests returned
 valid JSON with no request errors. Model-reported latency was 302.6 seconds. No hosted model API

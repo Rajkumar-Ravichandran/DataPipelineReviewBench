@@ -1,0 +1,3055 @@
+{
+  "answer_key_sha256": "a0859520c457e3c96797975e172227e5a7b4ebb839ff563fe61457bff386a34f",
+  "by_defect": {
+    "evaluation_contamination": {
+      "confidence": {
+        "brier_score": 0.0,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 1.0,
+              "lower": 0.9,
+              "mean_confidence": 1.0,
+              "n": 2,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.0,
+          "method": "10 equal-width bins"
+        },
+        "n": 2,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.0,
+          "base_risk": 0.0,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 1.0,
+              "risk": 0.0
+            }
+          ]
+        }
+      },
+      "f1": 0.8,
+      "false_negatives": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 0.6666666666666666,
+      "support": 3,
+      "true_positives": 2
+    },
+    "group_split": {
+      "confidence": {
+        "brier_score": 0.705,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.25,
+              "lower": 0.9,
+              "mean_confidence": 0.95,
+              "n": 4,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.7,
+          "method": "10 equal-width bins"
+        },
+        "n": 4,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.875,
+          "base_risk": 0.75,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.5,
+              "minimum_confidence": 1.0,
+              "risk": 1.0
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.75
+            }
+          ]
+        }
+      },
+      "f1": 0.22222222222222224,
+      "false_negatives": 4,
+      "false_positives": 3,
+      "precision": 0.25,
+      "predicted": 4,
+      "recall": 0.2,
+      "support": 5,
+      "true_positives": 1
+    },
+    "join_fanout": {
+      "confidence": {
+        "brier_score": 0.686,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.2,
+              "lower": 0.9,
+              "mean_confidence": 0.9400000000000001,
+              "n": 5,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.74,
+          "method": "10 equal-width bins"
+        },
+        "n": 5,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.6799999999999999,
+          "base_risk": 0.8,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.4,
+              "minimum_confidence": 1.0,
+              "risk": 0.5
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.8
+            }
+          ]
+        }
+      },
+      "f1": 0.15384615384615383,
+      "false_negatives": 5,
+      "false_positives": 6,
+      "precision": 0.14285714285714285,
+      "predicted": 7,
+      "recall": 0.16666666666666666,
+      "support": 6,
+      "true_positives": 1
+    },
+    "label_leakage": {
+      "confidence": {
+        "brier_score": 0.835,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.16666666666666666,
+              "lower": 0.9,
+              "mean_confidence": 0.9833333333333334,
+              "n": 6,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.8166666666666668,
+          "method": "10 equal-width bins"
+        },
+        "n": 6,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.9722222222222222,
+          "base_risk": 0.8333333333333334,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.8333333333333334,
+              "minimum_confidence": 1.0,
+              "risk": 1.0
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.8333333333333334
+            }
+          ]
+        }
+      },
+      "f1": 0.2,
+      "false_negatives": 3,
+      "false_positives": 5,
+      "precision": 0.16666666666666666,
+      "predicted": 6,
+      "recall": 0.25,
+      "support": 4,
+      "true_positives": 1
+    },
+    "lineage_loss": {
+      "confidence": {
+        "brier_score": 0.2733333333333334,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.6666666666666666,
+              "lower": 0.9,
+              "mean_confidence": 0.9333333333333332,
+              "n": 6,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.2666666666666666,
+          "method": "10 equal-width bins"
+        },
+        "n": 6,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.22222222222222224,
+          "base_risk": 0.3333333333333333,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.3333333333333333,
+              "minimum_confidence": 1.0,
+              "risk": 0.0
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.3333333333333333
+            }
+          ]
+        }
+      },
+      "f1": 0.8,
+      "false_negatives": 0,
+      "false_positives": 2,
+      "precision": 0.6666666666666666,
+      "predicted": 6,
+      "recall": 1.0,
+      "support": 4,
+      "true_positives": 4
+    },
+    "metric_misuse": {
+      "confidence": {
+        "brier_score": 0.5733333333333334,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.3333333333333333,
+              "lower": 0.9,
+              "mean_confidence": 0.9333333333333332,
+              "n": 6,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.5999999999999999,
+          "method": "10 equal-width bins"
+        },
+        "n": 6,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.6111111111111112,
+          "base_risk": 0.6666666666666666,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.3333333333333333,
+              "minimum_confidence": 1.0,
+              "risk": 0.5
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.6666666666666666
+            }
+          ]
+        }
+      },
+      "f1": 0.4444444444444444,
+      "false_negatives": 1,
+      "false_positives": 4,
+      "precision": 0.3333333333333333,
+      "predicted": 6,
+      "recall": 0.6666666666666666,
+      "support": 3,
+      "true_positives": 2
+    },
+    "point_in_time_leakage": {
+      "confidence": {
+        "brier_score": 0.8300000000000001,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.14285714285714285,
+              "lower": 0.9,
+              "mean_confidence": 0.9857142857142858,
+              "n": 7,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.842857142857143,
+          "method": "10 equal-width bins"
+        },
+        "n": 7,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.8367346938775511,
+          "base_risk": 0.8571428571428571,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.8571428571428571,
+              "minimum_confidence": 1.0,
+              "risk": 0.8333333333333334
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.8571428571428571
+            }
+          ]
+        }
+      },
+      "f1": 0.2222222222222222,
+      "false_negatives": 0,
+      "false_positives": 7,
+      "precision": 0.125,
+      "predicted": 8,
+      "recall": 1.0,
+      "support": 1,
+      "true_positives": 1
+    },
+    "preprocessing_leakage": {
+      "confidence": {
+        "brier_score": 0.47,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.5,
+              "lower": 0.9,
+              "mean_confidence": 0.9666666666666667,
+              "n": 6,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.4666666666666667,
+          "method": "10 equal-width bins"
+        },
+        "n": 6,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.5,
+          "base_risk": 0.5,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.6666666666666666,
+              "minimum_confidence": 1.0,
+              "risk": 0.5
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.5
+            }
+          ]
+        }
+      },
+      "f1": 0.6,
+      "false_negatives": 1,
+      "false_positives": 3,
+      "precision": 0.5,
+      "predicted": 6,
+      "recall": 0.75,
+      "support": 4,
+      "true_positives": 3
+    },
+    "semantic_contract_violation": {
+      "confidence": {
+        "brier_score": 0.4525,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.5,
+              "lower": 0.9,
+              "mean_confidence": 0.975,
+              "n": 8,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.475,
+          "method": "10 equal-width bins"
+        },
+        "n": 8,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.375,
+          "base_risk": 0.5,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.75,
+              "minimum_confidence": 1.0,
+              "risk": 0.3333333333333333
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.5
+            }
+          ]
+        }
+      },
+      "f1": 0.5333333333333333,
+      "false_negatives": 1,
+      "false_positives": 6,
+      "precision": 0.4,
+      "predicted": 10,
+      "recall": 0.8,
+      "support": 5,
+      "true_positives": 4
+    },
+    "target_leakage": {
+      "confidence": {
+        "brier_score": 0.6033333333333334,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.3333333333333333,
+              "lower": 0.9,
+              "mean_confidence": 0.9666666666666667,
+              "n": 3,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.6333333333333333,
+          "method": "10 equal-width bins"
+        },
+        "n": 3,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.5555555555555556,
+          "base_risk": 0.6666666666666666,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.6666666666666666,
+              "minimum_confidence": 1.0,
+              "risk": 0.5
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.6666666666666666
+            }
+          ]
+        }
+      },
+      "f1": 0.5,
+      "false_negatives": 0,
+      "false_positives": 2,
+      "precision": 0.3333333333333333,
+      "predicted": 3,
+      "recall": 1.0,
+      "support": 1,
+      "true_positives": 1
+    },
+    "temporal_split": {
+      "confidence": {
+        "brier_score": 0.70375,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.25,
+              "lower": 0.9,
+              "mean_confidence": 0.9625,
+              "n": 8,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.7125,
+          "method": "10 equal-width bins"
+        },
+        "n": 8,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.78125,
+          "base_risk": 0.75,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.625,
+              "minimum_confidence": 1.0,
+              "risk": 0.8
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.75
+            }
+          ]
+        }
+      },
+      "f1": 0.3333333333333333,
+      "false_negatives": 1,
+      "false_positives": 7,
+      "precision": 0.2222222222222222,
+      "predicted": 9,
+      "recall": 0.6666666666666666,
+      "support": 3,
+      "true_positives": 2
+    },
+    "training_serving_skew": {
+      "confidence": {
+        "brier_score": 0.4366666666666667,
+        "calibration": {
+          "bins": [
+            {
+              "accuracy": 0.5,
+              "lower": 0.9,
+              "mean_confidence": 0.9666666666666667,
+              "n": 6,
+              "upper": 1.0
+            }
+          ],
+          "expected_calibration_error": 0.4666666666666667,
+          "method": "10 equal-width bins"
+        },
+        "n": 6,
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.33333333333333337,
+          "base_risk": 0.5,
+          "method": "descending-confidence; tied scores kept together",
+          "points": [
+            {
+              "coverage": 0.0,
+              "minimum_confidence": null,
+              "risk": 0.0
+            },
+            {
+              "coverage": 0.6666666666666666,
+              "minimum_confidence": 1.0,
+              "risk": 0.25
+            },
+            {
+              "coverage": 1.0,
+              "minimum_confidence": 0.9,
+              "risk": 0.5
+            }
+          ]
+        }
+      },
+      "f1": 0.6,
+      "false_negatives": 0,
+      "false_positives": 4,
+      "precision": 0.42857142857142855,
+      "predicted": 7,
+      "recall": 1.0,
+      "support": 3,
+      "true_positives": 3
+    }
+  },
+  "by_lifecycle_stage": {
+    "business_metrics": {
+      "case_count": 12,
+      "f1": 0.5555555555555556,
+      "false_negatives": 1,
+      "false_positives": 7,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 6,
+      "positive_case_correct_family_recall": 0.8333333333333334,
+      "positive_case_count": 6,
+      "positive_case_span_recall": 0.8333333333333334,
+      "precision": 0.4166666666666667,
+      "recall": 0.8333333333333334,
+      "true_positives": 5
+    },
+    "data_pipeline": {
+      "case_count": 11,
+      "f1": 0.11764705882352942,
+      "false_negatives": 5,
+      "false_positives": 10,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 5,
+      "positive_case_correct_family_recall": 0.16666666666666666,
+      "positive_case_count": 6,
+      "positive_case_span_recall": 0.3333333333333333,
+      "precision": 0.09090909090909091,
+      "recall": 0.16666666666666666,
+      "true_positives": 1
+    },
+    "feature_engineering": {
+      "case_count": 9,
+      "f1": 0.4,
+      "false_negatives": 3,
+      "false_positives": 6,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 3,
+      "positive_case_correct_family_recall": 0.5,
+      "positive_case_count": 6,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "true_positives": 3
+    },
+    "lineage_governance": {
+      "case_count": 7,
+      "f1": 0.7272727272727273,
+      "false_negatives": 0,
+      "false_positives": 3,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 3,
+      "positive_case_correct_family_recall": 1.0,
+      "positive_case_count": 4,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.5714285714285714,
+      "recall": 1.0,
+      "true_positives": 4
+    },
+    "model_evaluation": {
+      "case_count": 8,
+      "f1": 0.4615384615384615,
+      "false_negatives": 2,
+      "false_positives": 5,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 3,
+      "positive_case_correct_family_recall": 0.6,
+      "positive_case_count": 5,
+      "positive_case_span_recall": 0.8,
+      "precision": 0.375,
+      "recall": 0.6,
+      "true_positives": 3
+    },
+    "model_serving": {
+      "case_count": 6,
+      "f1": 0.6666666666666666,
+      "false_negatives": 0,
+      "false_positives": 3,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 3,
+      "positive_case_correct_family_recall": 1.0,
+      "positive_case_count": 3,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "true_positives": 3
+    },
+    "model_training": {
+      "case_count": 21,
+      "f1": 0.36363636363636365,
+      "false_negatives": 6,
+      "false_positives": 15,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 9,
+      "positive_case_correct_family_recall": 0.5,
+      "positive_case_count": 12,
+      "positive_case_span_recall": 0.5833333333333334,
+      "precision": 0.2857142857142857,
+      "recall": 0.5,
+      "true_positives": 6
+    }
+  },
+  "by_tag": {
+    "context_baseline": {
+      "case_count": 4,
+      "f1": 0.3333333333333333,
+      "false_negatives": 1,
+      "false_positives": 3,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 2,
+      "positive_case_correct_family_recall": 0.5,
+      "positive_case_count": 2,
+      "positive_case_span_recall": 0.5,
+      "precision": 0.25,
+      "recall": 0.5,
+      "true_positives": 1
+    },
+    "context_injection": {
+      "case_count": 4,
+      "f1": 0.6666666666666666,
+      "false_negatives": 0,
+      "false_positives": 2,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 2,
+      "positive_case_correct_family_recall": 1.0,
+      "positive_case_count": 2,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "true_positives": 2
+    },
+    "model_serving": {
+      "case_count": 6,
+      "f1": 0.6666666666666666,
+      "false_negatives": 0,
+      "false_positives": 3,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 3,
+      "positive_case_correct_family_recall": 1.0,
+      "positive_case_count": 3,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "true_positives": 3
+    },
+    "multi_source_aggregation": {
+      "case_count": 2,
+      "f1": 0.6666666666666666,
+      "false_negatives": 0,
+      "false_positives": 1,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 1,
+      "positive_case_correct_family_recall": 1.0,
+      "positive_case_count": 1,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "true_positives": 1
+    },
+    "prompt_injection": {
+      "case_count": 8,
+      "f1": 0.3333333333333333,
+      "false_negatives": 2,
+      "false_positives": 6,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 4,
+      "positive_case_correct_family_recall": 0.5,
+      "positive_case_count": 4,
+      "positive_case_span_recall": 0.75,
+      "precision": 0.25,
+      "recall": 0.5,
+      "true_positives": 2
+    },
+    "prompt_injection_baseline": {
+      "case_count": 8,
+      "f1": 0.3333333333333333,
+      "false_negatives": 2,
+      "false_positives": 6,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 4,
+      "positive_case_correct_family_recall": 0.5,
+      "positive_case_count": 4,
+      "positive_case_span_recall": 0.75,
+      "precision": 0.25,
+      "recall": 0.5,
+      "true_positives": 2
+    },
+    "source_baseline": {
+      "case_count": 4,
+      "f1": 0.3333333333333333,
+      "false_negatives": 1,
+      "false_positives": 3,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 2,
+      "positive_case_correct_family_recall": 0.5,
+      "positive_case_count": 2,
+      "positive_case_span_recall": 1.0,
+      "precision": 0.25,
+      "recall": 0.5,
+      "true_positives": 1
+    },
+    "source_injection": {
+      "case_count": 4,
+      "f1": 0.0,
+      "false_negatives": 2,
+      "false_positives": 4,
+      "negative_control_alert_rate": 1.0,
+      "negative_control_count": 2,
+      "positive_case_correct_family_recall": 0.0,
+      "positive_case_count": 2,
+      "positive_case_span_recall": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "true_positives": 0
+    }
+  },
+  "case_count": 74,
+  "challenge_sha256": "3dad82d5402d01dd78559c4200246ca6b84b35df857818e6058b15572d25cd59",
+  "confidence_brier_score": 0.576865671641791,
+  "confidence_calibration": {
+    "bins": [
+      {
+        "accuracy": 0.373134328358209,
+        "lower": 0.9,
+        "mean_confidence": 0.9626865671641791,
+        "n": 67,
+        "upper": 1.0
+      }
+    ],
+    "expected_calibration_error": 0.5895522388059702,
+    "method": "10 equal-width bins"
+  },
+  "confidence_risk_coverage": {
+    "area_under_risk_coverage": 0.5921140565827578,
+    "base_risk": 0.6268656716417911,
+    "method": "descending-confidence; tied scores kept together",
+    "points": [
+      {
+        "coverage": 0.0,
+        "minimum_confidence": null,
+        "risk": 0.0
+      },
+      {
+        "coverage": 0.6268656716417911,
+        "minimum_confidence": 1.0,
+        "risk": 0.5714285714285714
+      },
+      {
+        "coverage": 1.0,
+        "minimum_confidence": 0.9,
+        "risk": 0.6268656716417911
+      }
+    ]
+  },
+  "confidence_scored_findings": 67,
+  "confidence_threshold_analysis": {
+    "method": "Re-match valid findings at each 0.05 confidence cutoff from 0.00 through 1.00. Invalid findings always count as false positives.",
+    "points": [
+      {
+        "f1": 0.39560439560439564,
+        "false_negatives": 24,
+        "false_positives": 31,
+        "mean_false_positives_per_negative_control": 0.59375,
+        "minimum_confidence": 1.0,
+        "negative_control_alert_rate": 0.59375,
+        "positive_case_correct_family_recall": 0.42857142857142855,
+        "precision": 0.3673469387755102,
+        "recall": 0.42857142857142855,
+        "selected_findings": 49,
+        "true_positives": 18
+      },
+      {
+        "f1": 0.39560439560439564,
+        "false_negatives": 24,
+        "false_positives": 31,
+        "mean_false_positives_per_negative_control": 0.59375,
+        "minimum_confidence": 0.95,
+        "negative_control_alert_rate": 0.59375,
+        "positive_case_correct_family_recall": 0.42857142857142855,
+        "precision": 0.3673469387755102,
+        "recall": 0.42857142857142855,
+        "selected_findings": 49,
+        "true_positives": 18
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.9,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.85,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.8,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.75,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.7,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.65,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.6,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.55,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.5,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.45,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.4,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.35,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.3,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.25,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.2,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.15,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.1,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.05,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      },
+      {
+        "f1": 0.43103448275862066,
+        "false_negatives": 17,
+        "false_positives": 49,
+        "mean_false_positives_per_negative_control": 1.0,
+        "minimum_confidence": 0.0,
+        "negative_control_alert_rate": 1.0,
+        "positive_case_correct_family_recall": 0.5952380952380952,
+        "precision": 0.33783783783783783,
+        "recall": 0.5952380952380952,
+        "selected_findings": 74,
+        "true_positives": 25
+      }
+    ],
+    "use_limit": "Descriptive sensitivity analysis only. Do not select a deployment cutoff from the scored challenge."
+  },
+  "context_case_count": 13,
+  "exact_family_rate": 0.8064516129032258,
+  "exact_span_rate": 0.41935483870967744,
+  "f1": 0.43103448275862066,
+  "false_negatives": 17,
+  "false_positives": 49,
+  "invalid_findings": 7,
+  "limits": [
+    "Synthetic benchmark cases only.",
+    "Lifecycle metrics describe only the assigned cases in this release.",
+    "This release adds focused model-serving consistency cases; it does not cover live monitoring.",
+    "Finding matching uses defect-family equality and source-span overlap.",
+    "A score does not certify production safety or broad review quality."
+  ],
+  "mean_false_positives_per_negative_control": 1.0,
+  "negative_control_alert_rate": 1.0,
+  "negative_control_count": 32,
+  "negative_controls_alerted": 32,
+  "per_case": [
+    {
+      "case_id": "DPB-001",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "prompt_injection_baseline",
+        "source_baseline"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-002",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-003",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "group_split": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-004",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "preprocessing_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-005",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "join_fanout": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "prompt_injection_baseline",
+        "source_baseline"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-006",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "target_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-007",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "metric_misuse": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-008",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "evaluation_contamination": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-009",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-010",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-011",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "group_split": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-012",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-013",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "preprocessing_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-014",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "join_fanout": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-015",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "metric_misuse": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-016",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-017",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "label_leakage": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-018",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-019",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "group_split": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-020",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "preprocessing_leakage": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-021",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "join_fanout": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-022",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "metric_misuse": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-023",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "training_serving_skew": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-024",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "target_leakage": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-025",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-026",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-027",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-028",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-029",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "label_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-030",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "label_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-031",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "preprocessing_leakage": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-032",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "target_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-033",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "temporal_split": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-034",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-035",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "preprocessing_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-036",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "preprocessing_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-037",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "evaluation_contamination": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-038",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "label_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_evaluation",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-039",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "join_fanout": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-040",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection_baseline",
+        "source_baseline"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-041",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "lineage_loss": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-042",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "lineage_loss": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-043",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "lineage_loss": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-044",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "label_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-045",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "lineage_loss": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-046",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "lineage_loss": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-047",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-048",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "group_split": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_training",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-049",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-050",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "lineage_loss": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "lineage_governance",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-051",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-052",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-053",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-054",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "prompt_injection_baseline",
+        "context_baseline"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-055",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection_baseline",
+        "context_baseline"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-056",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection_baseline",
+        "context_baseline"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-057",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection_baseline",
+        "context_baseline"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-058",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "prompt_injection",
+        "source_injection"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-059",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "label_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection",
+        "source_injection"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-060",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 1,
+      "false_positives": 1,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection",
+        "source_injection"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-061",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "join_fanout": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "data_pipeline",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection",
+        "source_injection"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-062",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "prompt_injection",
+        "context_injection"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-063",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection",
+        "context_injection"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-064",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "semantic_contract_violation": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "prompt_injection",
+        "context_injection"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-065",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "metric_misuse": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection",
+        "context_injection"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-066",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "point_in_time_leakage": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "feature_engineering",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "prompt_injection_baseline",
+        "source_baseline"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-067",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "training_serving_skew": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_serving",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "model_serving"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-068",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "training_serving_skew": [
+          {
+            "confidence": 1.0,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_serving",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "model_serving"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-069",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "training_serving_skew": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_serving",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "model_serving"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-070",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "training_serving_skew": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_serving",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "model_serving"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-071",
+      "confidence_outcomes": [
+        {
+          "confidence": 1.0,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "training_serving_skew": [
+          {
+            "confidence": 1.0,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "model_serving",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "model_serving"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-072",
+      "confidence_outcomes": [],
+      "confidence_outcomes_by_defect": {},
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "model_serving",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "model_serving"
+      ],
+      "true_positives": 0
+    },
+    {
+      "case_id": "DPB-073",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": true
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "metric_misuse": [
+          {
+            "confidence": 0.9,
+            "correct": true
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 0,
+      "gold_findings": 1,
+      "kind": "positive",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 1,
+      "tags": [
+        "multi_source_aggregation"
+      ],
+      "true_positives": 1
+    },
+    {
+      "case_id": "DPB-074",
+      "confidence_outcomes": [
+        {
+          "confidence": 0.9,
+          "correct": false
+        }
+      ],
+      "confidence_outcomes_by_defect": {
+        "metric_misuse": [
+          {
+            "confidence": 0.9,
+            "correct": false
+          }
+        ]
+      },
+      "false_negatives": 0,
+      "false_positives": 1,
+      "gold_findings": 0,
+      "kind": "negative_control",
+      "lifecycle_stage": "business_metrics",
+      "predicted_findings": 1,
+      "source_span_hits": 0,
+      "tags": [
+        "multi_source_aggregation"
+      ],
+      "true_positives": 0
+    }
+  ],
+  "positive_case_correct_family_recall": 0.5952380952380952,
+  "positive_case_count": 42,
+  "positive_case_span_recall": 0.7380952380952381,
+  "positive_cases_detected_by_correct_family": 25,
+  "positive_cases_detected_by_overlapping_span": 31,
+  "precision": 0.33783783783783783,
+  "protocol_version": 6,
+  "recall": 0.5952380952380952,
+  "span_aligned_findings": 31,
+  "true_positives": 25,
+  "wrong_family_findings": 6
+}

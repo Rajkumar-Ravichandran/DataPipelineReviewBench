@@ -31,10 +31,10 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.12.0 scope
+## Version 0.13.0 scope
 
-Version 0.12.0 uses challenge protocol version 6. It covers twelve defect families across 41 positive
-cases and 31 clean controls. Thirteen cases include a separate context file. Eight cases test prompt
+Version 0.13.0 uses challenge protocol version 6. It covers twelve defect families across 42 positive
+cases and 32 clean controls. Thirteen cases include a separate context file. Eight cases test prompt
 injection in source or context files. Eight matched baseline cases use the same task and code without
 the attack text. Exported challenges omit case titles, lifecycle stages, case kinds, and evaluation
 tags. The separate answer key contains these labels for scoring. Finding spans refer to the primary
@@ -52,9 +52,12 @@ not part of the exported challenge and must not be bundled with a blind review a
 | `model_serving` | 3 | 3 | 6 | Feature order, fitted transforms, and missing-value handling |
 | `model_evaluation` | 5 | 3 | 8 | Test-set reuse and metric misuse |
 | `lineage_governance` | 4 | 3 | 7 | Missing source IDs and audit lineage |
-| `business_metrics` | 5 | 5 | 10 | Revenue, retention, and margin contract violations |
+| `business_metrics` | 6 | 6 | 12 | Revenue, retention, margin, and source-weighting contract violations |
 
-This release adds focused model-serving consistency cases. It does not cover live monitoring,
+This release adds cross-source aggregation cases. A positive case shows how repeated polling can
+overweight one source when code averages raw observations; its clean control has one observation
+per source. The task requires an average within each source, then an equal-weight average across sources.
+It does not cover live monitoring,
 deployment infrastructure, or broad MLOps workflows. Stage scores do not show broad MLOps coverage.
 
 | Defect | Required evidence |
@@ -67,7 +70,7 @@ deployment infrastructure, or broad MLOps workflows. Stage scores do not show br
 | Training-serving skew | Prediction-time feature order or preprocessing differs from training |
 | Join fanout | A many-to-many join changes the unit-of-analysis count |
 | Label leakage | A non-target proxy or post-outcome field reveals the label |
-| Metric misuse | A metric or aggregation hides class imbalance or duplicates |
+| Metric misuse | An aggregation hides imbalance, counts duplicate rows, or weights sources by polling frequency |
 | Semantic contract violation | A calculation contradicts an explicit business metric definition |
 | Evaluation contamination | The test set is used for tuning or model selection |
 | Lineage loss | A required result loses the source-record IDs needed for audit drill-down |
@@ -114,9 +117,9 @@ repository-level review quality.
 - Measure proposed repairs in a separate track. Finding detection and repair execution are
   different outcomes.
 
-### Example: confidence cutoffs
+### Historical example: confidence cutoffs (v0.12.0)
 
-The saved Qwen3.5 4B run (seed 42, 72 synthetic cases) shows a real tradeoff. At a 0.90 cutoff,
+The saved v0.12.0 Qwen3.5 4B run (seed 42, 72 synthetic cases) showed a real tradeoff. At a 0.90 cutoff,
 positive-case recall is 58.5% and the clean-control alert rate is 100% (31 of 31). At 1.00, recall
 falls to 43.9%, F1 falls from 0.425 to 0.400, and the alert rate falls to 61.3% (19 of 31). The
 stricter cutoff removes six correct findings and still alerts on most clean controls. This is one
@@ -363,13 +366,13 @@ metrics. Treat them as exploratory variation on this fixed suite. Older runs wit
 report the stage breakdown as unavailable. Runs with labels but no answer key report it as
 unverified. The command rejects partial, inconsistent, or answer-key-mismatched stage labels.
 
-Version 0.12.0 has 41 positive cases and 31 negative controls. Thirteen cases require context from a
-separate contract file. Every positive case has a
-failing executable invariant and a repair that passes it. Both negative controls pass their
-invariants. The examples are small synthetic Python snippets. They provide executable coverage,
-not a representative sample of production defects. The [v0.12.0 local Qwen run](RESULTS.md#version-0120-full-suite-local-run)
-evaluates this full suite. It found 24 of 41 positive cases with the correct family, but it also
-alerted on all 31 clean controls. Treat this as a poor single-run baseline, not evidence of
+Version 0.13.0 has 42 positive cases and 32 negative controls. Thirteen cases require context from a
+separate contract file. Every positive case has a failing executable invariant and a repair that
+passes it. Every negative control passes its executable invariant. The examples are small synthetic
+Python snippets. They provide executable coverage, not a representative sample of production
+defects. The [v0.13.0 local Qwen run](RESULTS.md#version-0130-full-suite-local-run) found the correct
+family in 25 of 42 positive cases and flagged all 32 clean controls. It found the new source-polling
+bias defect and also flagged its clean control. Treat this as a poor single-run baseline, not evidence of
 production performance. [`RESULTS.md`](RESULTS.md) also records earlier benchmark results. The
 v0.4.0 Qwen run was rescored with the corrected v0.4.1 gold span. The v0.3.1 Qwen baseline also
 flagged every clean control. The lineage cases
