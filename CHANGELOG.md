@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0
+
+Date: 2027-01-01
+
+- Add a temporal aggregation case and clean control. Require the latest in-window observation per source before calculating equal-weight story scores.
+
 ## 0.13.0
 
 - Add a positive case and a clean control for cross-source aggregation bias caused by polling frequency.
