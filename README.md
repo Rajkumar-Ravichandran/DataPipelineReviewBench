@@ -28,7 +28,8 @@ flowchart LR
 1. A data scientist compares review agents on common data-pipeline failure modes.
 2. An engineering team checks whether a prompt or tool change improves detection without
    increasing false alarms.
-3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
+3. A reviewer practices each defect through guided contract, evidence, and alternative-explanation
+   questions, then studies a reproducible failing test and repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
 ## Version 0.14.0 scope
@@ -147,6 +148,24 @@ reviewbench run-local --challenge /tmp/reviewbench-challenge \
 ```
 
 Run the local checks with `python3 -m unittest discover -s tests -v`.
+
+### Practice code review
+
+Use `practice` for a local learning session. It asks you to state the contract, identify source
+evidence, and check an alternative explanation before you enter a defect family and line range.
+It then grades the finding against the answer key and shows the reference repair. It also includes
+clean controls, so practice includes cases where the right answer is no finding.
+
+```sh
+reviewbench practice --case DPB-002
+reviewbench practice --case DPB-002 --case DPB-010
+reviewbench practice --rounds 5 --seed 42
+```
+
+When you use `--rounds`, ReviewBench samples cases without replacement for the seeded session.
+Practice uses no model or API, and it does not save the learner's free-text responses. Its session
+tally is a learning aid, not a benchmark result. The prompts support review practice; they do not
+grade the quality of the learner's written reasoning.
 
 ### Verify a reviewer patch
 

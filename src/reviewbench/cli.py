@@ -19,6 +19,7 @@ from reviewbench.local_model import run_local_model
 from reviewbench.ocr_suggestion_verification import verify_open_code_review_suggestions
 from reviewbench.open_code_review import score_open_code_review
 from reviewbench.patch_verification import verify_patches
+from reviewbench.practice import practice_cases
 from reviewbench.repeatability import analyze_repeatability
 from reviewbench.replicate_comparison import compare_replicates
 from reviewbench.sarif import score_sarif
@@ -45,6 +46,18 @@ def main(argv: list[str] | None = None) -> int:
     validate.add_argument("--root", type=Path, default=_default_root())
     verify = commands.add_parser("verify-cases", help="reproduce each defect and check its repair")
     verify.add_argument("--root", type=Path, default=_default_root())
+    practice = commands.add_parser(
+        "practice", help="practice code review with local Socratic prompts and feedback"
+    )
+    practice.add_argument("--root", type=Path, default=_default_root())
+    practice.add_argument("--rounds", type=int, default=1)
+    practice.add_argument("--seed", type=int, default=42)
+    practice.add_argument(
+        "--case",
+        action="append",
+        dest="case_ids",
+        help="practice a selected case ID; repeat to select multiple cases",
+    )
     verify_patches_parser = commands.add_parser(
         "verify-patches",
         help="run submitted source replacements in restricted Docker containers",
@@ -144,6 +157,12 @@ def main(argv: list[str] | None = None) -> int:
             result = {"status": "valid", "catalog_version": manifest["catalog_version"], "cases": len(cases)}
         elif args.command == "verify-cases":
             result = verify_cases(args.root)
+        elif args.command == "practice":
+            if args.case_ids and args.rounds != 1:
+                raise ReviewBenchError("practice --rounds cannot be combined with --case")
+            result = practice_cases(
+                args.root, rounds=args.rounds, seed=args.seed, case_ids=args.case_ids
+            )
         elif args.command == "verify-patches":
             if args.out:
                 if args.out.is_symlink():
