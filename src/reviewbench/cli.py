@@ -7,6 +7,10 @@ import json
 import sys
 from pathlib import Path
 
+from reviewbench.annotation_agreement import (
+    compare_annotations,
+    create_annotation_template,
+)
 from reviewbench.comparison import compare_run_metrics
 from reviewbench.core import (
     ReviewBenchError,
@@ -90,6 +94,20 @@ def main(argv: list[str] | None = None) -> int:
     score.add_argument("--predictions", type=Path, required=True)
     score.add_argument("--answer-key", type=Path, required=True)
     score.add_argument("--out", type=Path)
+    annotation_template = commands.add_parser(
+        "prepare-annotations",
+        help="create a blinded reviewer template bound to an exported challenge",
+    )
+    annotation_template.add_argument("--challenge", type=Path, required=True)
+    annotation_template.add_argument("--out", type=Path, required=True)
+    annotation_compare = commands.add_parser(
+        "compare-annotations",
+        help="measure agreement between two blinded reviewer annotation sets",
+    )
+    annotation_compare.add_argument("--challenge", type=Path, required=True)
+    annotation_compare.add_argument("--reviewer-a", type=Path, required=True)
+    annotation_compare.add_argument("--reviewer-b", type=Path, required=True)
+    annotation_compare.add_argument("--out", type=Path)
     score_ocr = commands.add_parser(
         "score-open-code-review",
         help="score saved Open Code Review JSON comments by source-span localization",
@@ -219,6 +237,23 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.command == "export":
             result = export_challenge(args.root, args.out)
+        elif args.command == "prepare-annotations":
+            result = create_annotation_template(args.challenge, args.out)
+        elif args.command == "compare-annotations":
+            if args.out:
+                output_path = args.out.resolve()
+                input_directories = (
+                    args.challenge.resolve(),
+                    args.reviewer_a.resolve(),
+                    args.reviewer_b.resolve(),
+                )
+                if any(output_path.is_relative_to(path) for path in input_directories):
+                    raise ReviewBenchError(
+                        "agreement output cannot overwrite or enter an input directory"
+                    )
+            result = compare_annotations(
+                args.challenge, args.reviewer_a, args.reviewer_b
+            )
         elif args.command == "run-local":
             result = run_local_model(
                 args.challenge, args.out, args.model, args.answer_key,
@@ -259,11 +294,23 @@ def main(argv: list[str] | None = None) -> int:
         rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if getattr(args, "out", None) and args.command in {
             "score", "score-open-code-review", "score-sarif", "verify-patches", "compare-runs",
-            "verify-open-code-review-suggestions", "compare-replicates", "analyze-repeatability"
+            "verify-open-code-review-suggestions", "compare-replicates", "analyze-repeatability",
+            "compare-annotations",
         }:
-            if args.command in {"compare-runs", "compare-replicates", "analyze-repeatability"}:
+            if args.command in {
+                "compare-runs", "compare-replicates", "analyze-repeatability",
+                "compare-annotations",
+            }:
                 if args.command == "compare-runs":
                     input_paths = (args.baseline, args.candidate)
+                elif args.command == "compare-annotations":
+                    input_paths = (
+                        args.challenge / "challenge.json",
+                        args.reviewer_a / "annotation.json",
+                        args.reviewer_a / "predictions.jsonl",
+                        args.reviewer_b / "annotation.json",
+                        args.reviewer_b / "predictions.jsonl",
+                    )
                 elif args.command == "compare-replicates":
                     input_paths = tuple(
                         file
@@ -285,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
                         operation = (
                             "comparison"
                             if args.command == "compare-runs"
+                            else "annotation agreement report"
+                            if args.command == "compare-annotations"
                             else "replicate comparison"
                             if args.command == "compare-replicates"
                             else "repeatability analysis"

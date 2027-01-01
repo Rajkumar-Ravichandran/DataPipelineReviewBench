@@ -383,6 +383,54 @@ pairs before it reports Bonferroni-adjusted intervals. Use `compare-runs` for ca
 sensitivity. Both methods use this fixed synthetic suite and do not establish performance on
 production repositories. More seed pairs give more information.
 
+### Check independent annotation agreement
+
+Use this workflow to check whether two reviewers agree on the benchmark's blind cases. Export a
+challenge, create one annotation directory for each reviewer, and send each reviewer the challenge
+and one separate annotation directory. Do not share the answer key or either reviewer's annotations.
+
+```sh
+reviewbench export --out ./artifacts/blind-challenge
+reviewbench prepare-annotations \
+  --challenge ./artifacts/blind-challenge --out ./artifacts/reviewer-a
+reviewbench prepare-annotations \
+  --challenge ./artifacts/blind-challenge --out ./artifacts/reviewer-b
+```
+
+Each reviewer fills `predictions.jsonl`. Keep one record per case and set `reviewed` to `true` only
+after checking that case. Use an empty `findings` list when the reviewer reports no defect. A finding
+needs a defect family and one-based inclusive source line bounds. The annotation metadata binds the
+records to the challenge hash and gives each template a separate ID. The command rejects pending or
+missing cases, duplicate cases, invalid spans, and templates from another challenge.
+
+For example, one case with a finding is:
+
+```json
+{"case_id":"DPB-002","findings":[{"defect":"temporal_split","start_line":4,"end_line":4}],"reviewed":true}
+```
+
+Keep the template directory names unique. The command does not overwrite an existing directory.
+
+After both reviewers finish, compare their annotations:
+
+```sh
+reviewbench compare-annotations \
+  --challenge ./artifacts/blind-challenge \
+  --reviewer-a ./artifacts/reviewer-a \
+  --reviewer-b ./artifacts/reviewer-b \
+  --out ./artifacts/annotation-agreement.json
+```
+
+The report gives raw case-presence agreement, Cohen's kappa for that binary decision, finding-span
+overlap precision/recall/F1, exact annotation agreement by case, exact-span matches, defect-family
+matches, and case IDs that need adjudication. It contains no source text, reviewer notes, answer key,
+or finding summaries. Kappa is undefined when both reviewers use only one case-presence category.
+Agreement does not prove that either reviewer is correct. Use a separate adjudication step to
+resolve disagreements, then score the agreed labels against the answer key.
+
+See [independent annotation agreement](docs/annotation-agreement.md) for the complete procedure,
+metric definitions, and evidence limits.
+
 When every run has lifecycle labels, pass the matching `--answer-key`. The command checks its hash
 against every run and verifies each stage label against that answer key. `by_lifecycle_stage` then
 reports baseline and candidate metrics for each stage, paired seed differences, and pointwise
@@ -408,3 +456,5 @@ row repeats only. It does not detect near-duplicates or semantic duplicates.
 
 See the [market scan and evidence gates](docs/market-scan.md) for nearby projects, the current
 scope difference, and the checks required before any broad benchmark claim.
+See the [annotation agreement workflow](docs/annotation-agreement.md) for the new independent-label
+review path.

@@ -192,6 +192,29 @@ and its repository metadata showed a push on the same date. Its published design
 terms and measures in source data. This benchmark adapts the useful review question to a
 dependency-free case format. It does not call Auto Ontology or copy its implementation.
 
+## Trend check, 2027-01-01
+
+The [January 1 GitHub trend board](https://trend.ondo.sh/github/r/en.html) placed
+[NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) in its weekly agent-skill
+ranking. Its current README separates skill validation, harness compatibility, security scans, and
+live task-impact evaluation. It also states that static checks do not prove publication readiness
+or task benefit. The trend board reported 473 new stars in seven days. This is an attention signal,
+not evidence that the project or its methods are correct.
+
+[Cloudflare's security-audit skill](https://github.com/cloudflare/security-audit-skill) describes a
+separate reviewer that checks each finding and distinguishes confirmed results from leads that need
+more validation. ReviewBench already has executable case invariants, repair checks, and model-score
+comparisons. The missing high-value evidence is independent review of the benchmark's own labels.
+The new `prepare-annotations` and `compare-annotations` commands create challenge-bound reviewer
+templates and report case-presence kappa, line-span overlap, exact spans, defect-family agreement,
+and cases to adjudicate. The report does not read the answer key. It does not claim that agreement
+proves correctness. It adds no model service, scanner, hosted data path, or GitHub Actions.
+
+This workflow prepares a study; it does not provide the study results. Two qualified, independent
+reviewers and a documented adjudication pass are still required before the benchmark can claim
+independent expert validation. See [annotation agreement](annotation-agreement.md) for the
+procedure and metric limits.
+
 ## Historical distinction, checked 2026-12-28
 
 Version 0.12.0 evaluates Python data-pipeline snippets. The validated catalog has 41 positive
