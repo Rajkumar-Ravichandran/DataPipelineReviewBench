@@ -3,6 +3,8 @@
 ## 2027-01-01
 
 - Refresh the market scan with the v0.14.0 catalog and local-model results. Record the current false-alert and validation limits, plus the next evidence gaps.
+- Add local Socratic practice. It asks for the contract, evidence, and alternative explanation
+  before it grades a finding and shows the reference repair.
 
 ## 0.14.0
 
