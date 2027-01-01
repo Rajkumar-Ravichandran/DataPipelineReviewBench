@@ -5,6 +5,7 @@
 Date: 2027-01-01
 
 - Add a temporal aggregation case and clean control. Require the latest in-window observation per source before calculating equal-weight story scores.
+- Update review-score regression expectations for the expanded positive and clean-control counts.
 
 ## 0.13.0
 
