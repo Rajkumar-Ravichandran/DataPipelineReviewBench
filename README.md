@@ -31,14 +31,19 @@ flowchart LR
 3. A reviewer studies each defect through a reproducible failing test and a minimal repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.13.0 scope
+## Version 0.14.0 scope
 
-Version 0.13.0 uses challenge protocol version 6. It covers twelve defect families across 42 positive
-cases and 32 clean controls. Thirteen cases include a separate context file. Eight cases test prompt
+Version 0.14.0 uses challenge protocol version 6. It covers twelve defect families across 43 positive
+cases and 33 clean controls. Fifteen cases include a separate context file. Eight cases test prompt
 injection in source or context files. Eight matched baseline cases use the same task and code without
 the attack text. Exported challenges omit case titles, lifecycle stages, case kinds, and evaluation
 tags. The separate answer key contains these labels for scoring. Finding spans refer to the primary
 source file. Context files do not change span numbering.
+
+The new cases test stale observations in time-aware source aggregation. The positive case averages
+all in-window history instead of selecting the latest observation per source. The matched clean
+control applies the source snapshot contract. The latest published model evaluation remains the
+historical v0.13.0 run; no model-performance result yet covers these two cases.
 
 Each answer-key case also has one lifecycle stage. The score report uses these stages to show where a
 review agent performs well or poorly. The table below describes the full maintainer catalog. It is
@@ -52,12 +57,12 @@ not part of the exported challenge and must not be bundled with a blind review a
 | `model_serving` | 3 | 3 | 6 | Feature order, fitted transforms, and missing-value handling |
 | `model_evaluation` | 5 | 3 | 8 | Test-set reuse and metric misuse |
 | `lineage_governance` | 4 | 3 | 7 | Missing source IDs and audit lineage |
-| `business_metrics` | 6 | 6 | 12 | Revenue, retention, margin, and source-weighting contract violations |
+| `business_metrics` | 7 | 7 | 14 | Revenue, retention, margin, source weighting, and temporal snapshot contracts |
 
-This release adds cross-source aggregation cases. A positive case shows how repeated polling can
+Version 0.13.0 added cross-source aggregation cases. A positive case shows how repeated polling can
 overweight one source when code averages raw observations; its clean control has one observation
 per source. The task requires an average within each source, then an equal-weight average across sources.
-It does not cover live monitoring,
+This version also adds a separate latest-snapshot contract. It does not cover live monitoring,
 deployment infrastructure, or broad MLOps workflows. Stage scores do not show broad MLOps coverage.
 
 | Defect | Required evidence |
