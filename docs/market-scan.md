@@ -1,5 +1,27 @@
 # Market scan and scope check
 
+## Current benchmark state, checked 2027-01-01
+
+The current public release is v0.14.0. It has 76 synthetic cases: 43 positive cases and 33 clean
+controls across twelve defect families. Fifteen cases include separate context files. The current
+release has one saved local run each for Qwen 3.5 4B and Marlin 4B. Both runs missed the new
+temporal-aggregation defect in DPB-075 and reported a finding on the clean control DPB-076. Both
+also reported findings on all 33 clean controls. These are single runs on author-written cases.
+They show a high false-alert rate in this experiment. They do not support unattended review or
+claims about production performance. See the [v0.14.0 results](../RESULTS.md#version-0140-matched-local-model-run).
+
+The weekly AI repository snapshot for Dec. 25, 2026 through Jan. 1, 2027 lists [Agent-Reach](https://github.com/Panniantong/Agent-Reach)
+at 8,409 gained stars, [ECC](https://github.com/affaan-m/ECC) at 4,462,
+[Graphify](https://github.com/Graphify-Labs/graphify) at 2,946, and [Jane Street's agent skills](https://github.com/janestreet/agent_skills)
+at 1,916. These are third-party tracker counts and discovery signals. The projects focus on agent
+access to web sources, coding-agent workflows, AST-based code graphs, and reusable skills. Their
+growth does not establish benchmark validity. ReviewBench already has broad agent-result import
+support; a new adapter or skill pack would not address its main evidence gap. The current priority
+is a deterministic, auditable reviewer baseline and independent review of the case labels,
+invariants, and clean controls. [Weekly snapshot](https://meetnewai.com/github-ai).
+
+## Earlier market scan
+
 Checked through 2026-12-28. This note records the adjacent projects that affect the benchmark
 design. Star counts change. They are not evidence of product quality.
 
@@ -170,7 +192,7 @@ and its repository metadata showed a push on the same date. Its published design
 terms and measures in source data. This benchmark adapts the useful review question to a
 dependency-free case format. It does not call Auto Ontology or copy its implementation.
 
-## Current distinction
+## Historical distinction, checked 2026-12-28
 
 Version 0.12.0 evaluates Python data-pipeline snippets. The validated catalog has 41 positive
 cases and 31 clean controls across twelve defect families. Each positive case has an executable
@@ -185,12 +207,14 @@ synthetic, and author-selected. There is no independent expert annotation study,
 model results do not evaluate the current version 0.12.0 catalog. This is a protocol benchmark;
 it does not establish repository-level review ability or production performance.
 
-## Evidence needed before a broad benchmark claim
+## Evidence still needed before a broad benchmark claim
 
 1. Obtain independent expert review of task context, gold spans, invariants, and repairs.
-2. Run several model families and enough seeds to report variation across both models and runs.
+2. Repeat runs across multiple model families and seeds. The v0.14.0 results contain one run per
+   family, so they do not measure run-to-run variation.
 3. Add a deterministic reviewer baseline and report its results beside model runs.
-4. Evaluate the current catalog, including its paired injection cases, across models and seeds.
+4. Improve or replace clean controls only after an independent reviewer confirms a labeling or
+   task-design problem. Do not weaken controls because a model reports a false finding.
 5. Add audited repository-level tasks before making claims about repository-level review quality.
 
 The current saved pilot results do not show that the attack text caused errors or that a model is
