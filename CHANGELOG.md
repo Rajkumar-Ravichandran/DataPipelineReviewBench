@@ -6,6 +6,7 @@ Date: 2027-01-01
 
 - Add a temporal aggregation case and clean control. Require the latest in-window observation per source before calculating equal-weight story scores.
 - Update review-score regression expectations for the expanded positive and clean-control counts.
+- Record matched local Qwen 3.5 4B and Marlin 4B evaluations on the 76-case release. Both models missed the new positive case and flagged its clean control; save the challenge, separate answer key, run records, and paired bootstrap comparison.
 
 ## 0.13.0
 

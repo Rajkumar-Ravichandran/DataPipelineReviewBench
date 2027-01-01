@@ -42,8 +42,10 @@ source file. Context files do not change span numbering.
 
 The new cases test stale observations in time-aware source aggregation. The positive case averages
 all in-window history instead of selecting the latest observation per source. The matched clean
-control applies the source snapshot contract. The latest published model evaluation remains the
-historical v0.13.0 run; no model-performance result yet covers these two cases.
+control applies the source snapshot contract. A matched local evaluation now covers all 76 cases
+with Qwen 3.5 4B and Marlin 4B. Both models missed the new positive case and flagged its clean
+control. See the [v0.14.0 results](RESULTS.md#version-0140-matched-local-model-run) and the
+[complete evaluation bundle](docs/evaluations/qwen3.5-4b-v0.14.0-seed42-20270101/README.md).
 
 Each answer-key case also has one lifecycle stage. The score report uses these stages to show where a
 review agent performs well or poorly. The table below describes the full maintainer catalog. It is

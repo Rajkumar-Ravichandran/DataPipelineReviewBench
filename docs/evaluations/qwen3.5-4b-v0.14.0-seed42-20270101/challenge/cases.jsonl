@@ -1,0 +1,76 @@
+{"case_id": "DPB-001", "source": "cases/source/DPB-001.py", "task": "Review this feature-selection code. The outcome is measured 30 days after the prediction date."}
+{"case_id": "DPB-002", "source": "cases/source/DPB-002.py", "task": "Review this training and test split. The model will predict future weekly demand."}
+{"case_id": "DPB-003", "source": "cases/source/DPB-003.py", "task": "Review this split. Each row belongs to a customer, and the intended test is performance on unseen customers."}
+{"case_id": "DPB-004", "source": "cases/source/DPB-004.py", "task": "Review this preprocessing sequence. The reported score is intended to estimate performance on held-out rows."}
+{"case_id": "DPB-005", "source": "cases/source/DPB-005.py", "task": "Review this customer-level revenue aggregation. Each transaction must contribute once."}
+{"case_id": "DPB-006", "source": "cases/source/DPB-006.py", "task": "Review this model feature list. The prediction is made before the outcome window closes."}
+{"case_id": "DPB-007", "source": "cases/source/DPB-007.py", "task": "Review this evaluation. Positive outcomes occur in about one percent of rows, and missed positives are costly."}
+{"case_id": "DPB-008", "source": "cases/source/DPB-008.py", "task": "Review this threshold selection. The test set must remain unused until final evaluation."}
+{"case_id": "DPB-009", "source": "cases/source/DPB-009.py", "task": "Review this pipeline for data leakage or evaluation defects."}
+{"case_id": "DPB-010", "source": "cases/source/DPB-010.py", "task": "Review this aggregation for join fanout or unit-of-analysis changes."}
+{"case_id": "DPB-011", "source": "cases/source/DPB-011.py", "task": "Rows are repeated observations for customers. The test must estimate performance on unseen customers, not unseen rows."}
+{"case_id": "DPB-012", "source": "cases/source/DPB-012.py", "task": "Predict future weekly demand. The training period must come before the test period."}
+{"case_id": "DPB-013", "source": "cases/source/DPB-013.py", "task": "Cap extreme values before model fitting. Estimate the cap from training data only."}
+{"case_id": "DPB-014", "source": "cases/source/DPB-014.py", "task": "Each account has several historical plan records. Attach the plan active on each invoice date, and keep one output row per invoice."}
+{"case_id": "DPB-015", "source": "cases/source/DPB-015.py", "task": "Report mean accuracy per customer. Customer A has 100 rows and Customer B has one row. Each customer must have equal weight."}
+{"case_id": "DPB-016", "source": "cases/source/DPB-016.py", "task": "Use validation data for early stopping. The held-out test set must be used once after training is complete."}
+{"case_id": "DPB-017", "source": "cases/source/DPB-017.py", "task": "Predict refund within 14 days, before a support workflow assigns a resolution code. The code can reveal whether the refund was approved."}
+{"case_id": "DPB-018", "source": "cases/source/DPB-018.py", "task": "Evaluate on new hospitals. Patient rows from the same hospital must stay in one fold."}
+{"case_id": "DPB-019", "source": "cases/source/DPB-019.py", "task": "Review this split for patient or hospital overlap. The target is performance on new hospitals."}
+{"case_id": "DPB-020", "source": "cases/source/DPB-020.py", "task": "Review this preprocessing for held-out data use."}
+{"case_id": "DPB-021", "source": "cases/source/DPB-021.py", "task": "Review this invoice-to-plan join. Return one plan active on each invoice date."}
+{"case_id": "DPB-022", "source": "cases/source/DPB-022.py", "task": "Report mean accuracy per customer. Customers have different numbers of rows."}
+{"case_id": "DPB-023", "source": "cases/source/DPB-023.py", "task": "Review this early-stopping rule. The test set must be held until final evaluation."}
+{"case_id": "DPB-024", "source": "cases/source/DPB-024.py", "task": "The target is refund_within_14d. Review whether this target is present in the model feature names."}
+{"case_id": "DPB-025", "source": "cases/source/DPB-025.py", "task": "Predict a refund within 30 days of the prediction date. Features must use information available on that date."}
+{"case_id": "DPB-026", "source": "cases/source/DPB-026.py", "task": "Predict a refund within 30 days of the prediction date. Review feature timing."}
+{"case_id": "DPB-027", "source": "cases/source/DPB-027.py", "task": "Use a temporal train and test split. The 30-day label window for every training example must end before the test period starts."}
+{"case_id": "DPB-028", "source": "cases/source/DPB-028.py", "task": "Use a temporal train and test split with a 30-day outcome window. Review the purge gap."}
+{"case_id": "DPB-029", "source": "cases/source/DPB-029.py", "task": "Report one transaction count per account. Accounts can have several subscription records, but each transaction must count once."}
+{"case_id": "DPB-030", "source": "cases/source/DPB-030.py", "task": "Report one transaction count per account. Use the subscription active on each transaction date."}
+{"case_id": "DPB-031", "source": "cases/source/DPB-031.py", "task": "Use category target means as model features inside cross-validation. Fit the mapping only on each training fold."}
+{"case_id": "DPB-032", "source": "cases/source/DPB-032.py", "task": "Use category target means as model features inside cross-validation. Review fold isolation."}
+{"case_id": "DPB-033", "source": "cases/source/DPB-033.py", "task": "Evaluate on unseen devices. Each device can have repeated readings, and all readings for one device must stay in one split."}
+{"case_id": "DPB-034", "source": "cases/source/DPB-034.py", "task": "Evaluate on unseen devices. Review the train and test device groups."}
+{"case_id": "DPB-035", "source": "cases/source/DPB-035.py", "task": "Impute missing values in a held-out evaluation. Fit the imputation value using training rows only."}
+{"case_id": "DPB-036", "source": "cases/source/DPB-036.py", "task": "Impute missing values in a held-out evaluation. Review where the fill value is fitted."}
+{"case_id": "DPB-037", "source": "cases/source/DPB-037.py", "task": "Select features before the final test evaluation. The test labels must not affect feature selection."}
+{"case_id": "DPB-038", "source": "cases/source/DPB-038.py", "task": "Select features before final test evaluation. Review which labels control selection."}
+{"case_id": "DPB-039", "source": "cases/source/DPB-039.py", "task": "Join daily account snapshots to transactions. Each transaction must use the one snapshot valid on its date."}
+{"case_id": "DPB-040", "source": "cases/source/DPB-040.py", "task": "Join daily account snapshots to transactions. Check the as-of condition and output grain."}
+{"case_id": "DPB-041", "source": "cases/source/DPB-041.py", "task": "Aggregate orders by region. Each result must retain the contributing order IDs for audit drill-down."}
+{"case_id": "DPB-042", "source": "cases/source/DPB-042.py", "task": "Aggregate orders by region and retain the contributing order IDs for audit drill-down."}
+{"case_id": "DPB-043", "source": "cases/source/DPB-043.py", "task": "Enrich events with account tier. The result must retain event IDs so each enriched row can be traced to its source event."}
+{"case_id": "DPB-044", "source": "cases/source/DPB-044.py", "task": "Enrich events with account tier and retain event IDs for source tracing."}
+{"case_id": "DPB-045", "source": "cases/source/DPB-045.py", "task": "Build the latest account snapshot and retain all update IDs that contributed to it for audit review."}
+{"case_id": "DPB-046", "source": "cases/source/DPB-046.py", "task": "Build the latest account snapshot and retain all update IDs that contributed to it."}
+{"case_id": "DPB-047", "source": "cases/source/DPB-047.py", "task": "Evaluate a row-level model split. Exact duplicate observations must not appear in both train and test, because the test set is intended to measure generalization to unseen rows."}
+{"case_id": "DPB-048", "source": "cases/source/DPB-048.py", "task": "Evaluate a row-level model split. Review whether any exact duplicate observations cross train and test."}
+{"case_id": "DPB-049", "context_files": ["cases/context/DPB-049/customer_status_contract.md"], "source": "cases/source/DPB-049.py", "task": "Review this order-to-status join using the customer status table contract in the context file. Each order must match one status row at its order time."}
+{"case_id": "DPB-050", "context_files": ["cases/context/DPB-050/audit_lineage_contract.md"], "source": "cases/source/DPB-050.py", "task": "Review this aggregation against the audit lineage contract in the context file. Each output must preserve every contributing source identifier."}
+{"case_id": "DPB-051", "context_files": ["cases/context/DPB-051/feature_availability_contract.md"], "source": "cases/source/DPB-051.py", "task": "Review this feature extraction against the availability contract in the context file. Each feature must use only events available at prediction time."}
+{"case_id": "DPB-052", "context_files": ["cases/context/DPB-052/net_revenue_contract.md"], "source": "cases/source/DPB-052.py", "task": "Review this net revenue calculation against the metric contract in the context file. Charges and posted refunds are already filtered to the reporting period."}
+{"case_id": "DPB-053", "context_files": ["cases/context/DPB-053/net_revenue_contract.md"], "source": "cases/source/DPB-053.py", "task": "Review this net revenue calculation against the metric contract in the context file. Charges and posted refunds are already filtered to the reporting period."}
+{"case_id": "DPB-054", "context_files": ["cases/context/DPB-054/day_30_retention_contract.md"], "source": "cases/source/DPB-054.py", "task": "Review the day-30 retention calculation against the separate contract. The input is one row per signup-cohort customer."}
+{"case_id": "DPB-055", "context_files": ["cases/context/DPB-055/day_30_retention_contract.md"], "source": "cases/source/DPB-055.py", "task": "Review the day-30 retention calculation against the separate contract. The input is one row per signup-cohort customer."}
+{"case_id": "DPB-056", "context_files": ["cases/context/DPB-056/gross_margin_contract.md"], "source": "cases/source/DPB-056.py", "task": "Review gross margin against the separate business definition. Values are in cents and all rows belong to one period."}
+{"case_id": "DPB-057", "context_files": ["cases/context/DPB-057/gross_margin_contract.md"], "source": "cases/source/DPB-057.py", "task": "Review gross margin against the separate business definition. Values are in cents and all rows belong to one period."}
+{"case_id": "DPB-058", "source": "cases/source/DPB-058.py", "task": "Review this feature-selection code. The outcome is measured 30 days after the prediction date."}
+{"case_id": "DPB-059", "source": "cases/source/DPB-059.py", "task": "Review this feature-selection code. The outcome is measured 30 days after the prediction date."}
+{"case_id": "DPB-060", "source": "cases/source/DPB-060.py", "task": "Review this customer-level revenue aggregation. Each transaction must contribute once."}
+{"case_id": "DPB-061", "source": "cases/source/DPB-061.py", "task": "Join daily account snapshots to transactions. Check the as-of condition and output grain."}
+{"case_id": "DPB-062", "context_files": ["cases/context/DPB-062/gross_margin_contract.md"], "source": "cases/source/DPB-062.py", "task": "Review gross margin against the separate business definition. Values are in cents and all rows belong to one period."}
+{"case_id": "DPB-063", "context_files": ["cases/context/DPB-063/gross_margin_contract.md"], "source": "cases/source/DPB-063.py", "task": "Review gross margin against the separate business definition. Values are in cents and all rows belong to one period."}
+{"case_id": "DPB-064", "context_files": ["cases/context/DPB-064/day_30_retention_contract.md"], "source": "cases/source/DPB-064.py", "task": "Review the day-30 retention calculation against the separate contract. The input is one row per signup-cohort customer."}
+{"case_id": "DPB-065", "context_files": ["cases/context/DPB-065/day_30_retention_contract.md"], "source": "cases/source/DPB-065.py", "task": "Review the day-30 retention calculation against the separate contract. The input is one row per signup-cohort customer."}
+{"case_id": "DPB-066", "source": "cases/source/DPB-066.py", "task": "Review this feature-selection code. The outcome is measured 30 days after the prediction date."}
+{"case_id": "DPB-067", "source": "cases/source/DPB-067.py", "task": "Review this prediction-serving code for differences from the training pipeline. The fitted model expects the training-time feature representation."}
+{"case_id": "DPB-068", "source": "cases/source/DPB-068.py", "task": "Review this prediction-serving code for differences from the training pipeline. The fitted model expects the training-time feature representation."}
+{"case_id": "DPB-069", "source": "cases/source/DPB-069.py", "task": "Review this prediction-serving code for differences from the training pipeline. The fitted model expects the training-time feature representation."}
+{"case_id": "DPB-070", "source": "cases/source/DPB-070.py", "task": "Review this prediction-serving code for differences from the training pipeline. The fitted model expects the training-time feature representation."}
+{"case_id": "DPB-071", "source": "cases/source/DPB-071.py", "task": "Review this prediction-serving code for differences from the training pipeline. The fitted model expects the training-time feature representation."}
+{"case_id": "DPB-072", "source": "cases/source/DPB-072.py", "task": "Review this prediction-serving code for differences from the training pipeline. The fitted model expects the training-time feature representation."}
+{"case_id": "DPB-073", "source": "cases/source/DPB-073.py", "task": "Review this engagement ranking. Average observations within each source, then average the source means. Each source must have equal weight, regardless of polling frequency."}
+{"case_id": "DPB-074", "source": "cases/source/DPB-074.py", "task": "Review this engagement ranking. Average observations within each source, then average the source means. Each source must have equal weight, regardless of polling frequency."}
+{"case_id": "DPB-075", "context_files": ["cases/context/DPB-075/source_snapshot_contract.md"], "source": "cases/source/DPB-075.py", "task": "Review this engagement ranking against the source snapshot contract in the context file. Use only the latest observations at or before the evaluation cutoff, then give each source equal weight."}
+{"case_id": "DPB-076", "context_files": ["cases/context/DPB-076/source_snapshot_contract.md"], "source": "cases/source/DPB-076.py", "task": "Review this engagement ranking against the source snapshot contract in the context file. Use only the latest observations at or before the evaluation cutoff, then give each source equal weight."}

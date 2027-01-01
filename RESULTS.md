@@ -5,6 +5,36 @@ feature case. Version 0.6.0 added a semantic-contract defect and a matching clea
 Version 0.7.0 added day-30 retention and gross-margin contracts with matching clean controls.
 Version 0.8.0 adds prompt-injection probes with matched un-attacked cases.
 
+## Version 0.14.0 matched local model run
+
+Date: 2027-01-01. Two deterministic local runs used the same 76-case challenge: 43 positive cases,
+33 clean controls, and 15 cases with separate context files. Both used Ollama 0.40.26, temperature 0,
+seed 42, the built-in prompt, and no thinking output. Qwen 3.5 4B and Marlin 4B returned valid JSON
+for every case with no request errors. No hosted model API was used.
+
+| Measure | Qwen 3.5 4B | Marlin 4B |
+| --- | ---: | ---: |
+| Precision | 0.329 | 0.276 |
+| Recall / correct-family recall | 0.581 | 0.488 |
+| F1 | 0.420 | 0.353 |
+| Positive-case span recall | 0.744 | 0.558 |
+| Clean controls with alerts | 33/33 | 33/33 |
+| Confidence Brier score | 0.586 | 0.616 |
+
+Both models missed the new temporal-aggregation positive case (DPB-075) and flagged the matched
+clean control (DPB-076). Neither run supports unattended review. Qwen had 51 false positives and
+missed 18 positive cases. Marlin had 55 false positives and missed 22 positive cases.
+
+The paired, stratified bootstrap used 10,000 draws over cases. The candidate-minus-baseline order is
+Marlin minus Qwen. The 95% interval for positive-case span recall was -0.326 to -0.070. The 95%
+interval for F1 was -0.185 to 0.050. The Bonferroni-adjusted interval for span recall was -0.372 to
+-0.023. These intervals describe case-sampling sensitivity. They do not measure run-to-run model
+variation. Each model ran once. The 76 author-written synthetic cases are not a random sample of
+production reviews.
+
+The [evaluation bundle](docs/evaluations/qwen3.5-4b-v0.14.0-seed42-20270101/README.md) contains the
+blind challenge, separate answer key, both runs, and the paired comparison.
+
 ## Version 0.13.0 full-suite local run
 
 Date: 2026-12-30. One deterministic local run used all 74 cases: 42 positive cases, 32 clean
