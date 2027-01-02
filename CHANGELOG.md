@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02
+
+- Correct DPB-074 so its clean-control code explicitly averages within each source before it averages source means. Keep the existing v0.14.0 model run identified as historical because it used the previous control implementation.
+
 ## 2027-01-01
 
 - Refresh the market scan with the v0.14.0 catalog and local-model results. Record the current false-alert and validation limits, plus the next evidence gaps.
