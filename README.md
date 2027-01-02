@@ -32,21 +32,21 @@ flowchart LR
    questions, then studies a reproducible failing test and repair.
 4. A team exports a blind challenge, runs its own agent, and scores saved findings offline.
 
-## Version 0.14.0 scope
+## Version 0.14.1 scope
 
-Version 0.14.0 uses challenge protocol version 6. It covers twelve defect families across 43 positive
+Version 0.14.1 uses challenge protocol version 6. It covers twelve defect families across 43 positive
 cases and 33 clean controls. Fifteen cases include a separate context file. Eight cases test prompt
 injection in source or context files. Eight matched baseline cases use the same task and code without
 the attack text. Exported challenges omit case titles, lifecycle stages, case kinds, and evaluation
 tags. The separate answer key contains these labels for scoring. Finding spans refer to the primary
 source file. Context files do not change span numbering.
 
-The new cases test stale observations in time-aware source aggregation. The positive case averages
-all in-window history instead of selecting the latest observation per source. The matched clean
-control applies the source snapshot contract. A matched local evaluation now covers all 76 cases
-with Qwen 3.5 4B and Marlin 4B. Both models missed the new positive case and flagged its clean
-control. See the [v0.14.0 results](RESULTS.md#version-0140-matched-local-model-run) and the
-[complete evaluation bundle](docs/evaluations/qwen3.5-4b-v0.14.0-seed42-20270101/README.md).
+The temporal aggregation cases test stale observations and equal source weights. DPB-074 now
+computes each source mean explicitly before it averages the source means. Its clean-control result
+does not depend only on equal observation counts. The saved Qwen 3.5 4B and Marlin 4B evaluation
+bundle is from v0.14.0 and uses the earlier control. Do not treat it as an evaluation of this
+corrected v0.14.1 catalog. See the [v0.14.0 results](RESULTS.md#version-0140-matched-local-model-run)
+and the [complete evaluation bundle](docs/evaluations/qwen3.5-4b-v0.14.0-seed42-20270101/README.md).
 
 Each answer-key case also has one lifecycle stage. The score report uses these stages to show where a
 review agent performs well or poorly. The table below describes the full maintainer catalog. It is
